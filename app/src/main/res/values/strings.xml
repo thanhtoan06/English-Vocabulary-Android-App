@@ -1,3 +1,14 @@
 <resources>
     <string name="app_name">EnglishVocabularyApp</string>
+    <string name="register_title">Tạo tài khoản mới</string>
+    <string name="register_subtitle">Bắt đầu hành trình chinh phục từ vựng tiếng Anh</string>
+    <string name="hint_full_name">Họ tên hiển thị</string>
+    <string name="hint_username">Tên đăng nhập</string>
+    <string name="hint_phone">Số điện thoại</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_password">Mật khẩu</string>
+    <string name="hint_confirm_password">Xác nhận mật khẩu</string>
+    <string name="btn_register">Đăng ký</string>
+    <string name="already_have_account">Đã có tài khoản? </string>
+    <string name="login_now">Đăng nhập ngay</string>
 </resources>
