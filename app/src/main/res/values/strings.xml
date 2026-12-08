@@ -1,14 +1,26 @@
 <resources>
     <string name="app_name">EnglishVocabularyApp</string>
+    <string name="app_tagline">Học từ vựng tiếng Anh thông minh mỗi ngày</string>
     <string name="register_title">Tạo tài khoản mới</string>
     <string name="register_subtitle">Bắt đầu hành trình chinh phục từ vựng tiếng Anh</string>
+    <string name="login_title">Chào mừng trở lại</string>
+    <string name="login_subtitle">Đăng nhập để tiếp tục lộ trình học từ vựng của bạn</string>
+    <string name="forgot_password_title">Quên mật khẩu</string>
+    <string name="forgot_password_subtitle">Nhập email đã đăng ký để nhận liên kết đặt lại mật khẩu</string>
     <string name="hint_full_name">Họ tên hiển thị</string>
     <string name="hint_username">Tên đăng nhập</string>
     <string name="hint_phone">Số điện thoại</string>
     <string name="hint_email">Email</string>
+    <string name="hint_identifier">Email, tên đăng nhập hoặc SĐT</string>
     <string name="hint_password">Mật khẩu</string>
     <string name="hint_confirm_password">Xác nhận mật khẩu</string>
     <string name="btn_register">Đăng ký</string>
+    <string name="btn_login">Đăng nhập</string>
+    <string name="btn_send_reset_link">Gửi liên kết đặt lại mật khẩu</string>
+    <string name="forgot_password_link">Quên mật khẩu?</string>
     <string name="already_have_account">Đã có tài khoản? </string>
     <string name="login_now">Đăng nhập ngay</string>
+    <string name="no_account_yet">Chưa có tài khoản? </string>
+    <string name="register_now">Đăng ký ngay</string>
+    <string name="btn_logout">Đăng xuất</string>
 </resources>

@@ -1,0 +1,224 @@
+package com.example.englishvocabularyapp.ui.auth;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.util.Patterns;
+import android.view.View;
+import android.widget.Toast;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+import com.example.englishvocabularyapp.R;
+import com.example.englishvocabularyapp.databinding.ActivityLoginBinding;
+import com.example.englishvocabularyapp.models.User;
+import com.example.englishvocabularyapp.ui.admin.AdminHomeActivity;
+import com.example.englishvocabularyapp.ui.user.UserHomeActivity;
+import com.example.englishvocabularyapp.utils.Constants;
+import com.example.englishvocabularyapp.utils.FirebaseManager;
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
+import com.google.firebase.auth.FirebaseAuthInvalidUserException;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentSnapshot;
+
+import java.util.Locale;
+
+public class LoginActivity extends AppCompatActivity {
+
+    private ActivityLoginBinding binding;
+    private FirebaseManager firebaseManager;
+
+    private final ActivityResultLauncher<Intent> registerLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    String registeredEmail = result.getData().getStringExtra(RegisterActivity.EXTRA_REGISTERED_EMAIL);
+                    if (!TextUtils.isEmpty(registeredEmail)) {
+                        binding.etIdentifier.setText(registeredEmail);
+                        binding.etPassword.requestFocus();
+                    }
+                }
+            }
+    );
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        WindowCompat.enableEdgeToEdge(getWindow());
+        binding = ActivityLoginBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.loginRoot, (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(
+                    v.getPaddingLeft(),
+                    systemBars.top + 40,
+                    v.getPaddingRight(),
+                    systemBars.bottom + 28
+            );
+            return insets;
+        });
+
+        firebaseManager = FirebaseManager.getInstance();
+
+        binding.btnLogin.setOnClickListener(v -> handleLogin());
+        binding.tvRegisterLink.setOnClickListener(v ->
+                registerLauncher.launch(new Intent(this, RegisterActivity.class)));
+        binding.tvForgotPassword.setOnClickListener(v ->
+                startActivity(new Intent(this, ForgotPasswordActivity.class)));
+    }
+
+    private void handleLogin() {
+        binding.tilIdentifier.setError(null);
+        binding.tilPassword.setError(null);
+
+        String identifier = binding.etIdentifier.getText() != null
+                ? binding.etIdentifier.getText().toString().trim()
+                : "";
+        String password = binding.etPassword.getText() != null
+                ? binding.etPassword.getText().toString().trim()
+                : "";
+
+        if (TextUtils.isEmpty(identifier)) {
+            binding.tilIdentifier.setError("Vui lòng nhập email, tên đăng nhập hoặc số điện thoại");
+            binding.etIdentifier.requestFocus();
+            return;
+        }
+
+        if (TextUtils.isEmpty(password)) {
+            binding.tilPassword.setError("Vui lòng nhập mật khẩu");
+            binding.etPassword.requestFocus();
+            return;
+        }
+
+        setLoading(true);
+
+        if (Patterns.EMAIL_ADDRESS.matcher(identifier).matches()) {
+            signInWithEmail(identifier.toLowerCase(Locale.ROOT), password);
+            return;
+        }
+
+        String normalizedPhone = identifier.replaceAll("[\\s-]+", "");
+        String queryField;
+        String queryValue;
+
+        if (normalizedPhone.matches("^(0|\\+84)[0-9]{8,10}$")) {
+            queryField = Constants.FIELD_PHONE;
+            queryValue = normalizedPhone;
+        } else {
+            queryField = Constants.FIELD_USERNAME;
+            queryValue = identifier.toLowerCase(Locale.ROOT);
+        }
+
+        firebaseManager.getUsersRef()
+                .whereEqualTo(queryField, queryValue)
+                .limit(1)
+                .get()
+                .addOnSuccessListener(querySnapshot -> {
+                    if (querySnapshot.isEmpty()) {
+                        setLoading(false);
+                        binding.tilIdentifier.setError("Không tìm thấy tài khoản khớp với thông tin đã nhập");
+                        binding.etIdentifier.requestFocus();
+                        return;
+                    }
+
+                    DocumentSnapshot doc = querySnapshot.getDocuments().get(0);
+                    User user = doc.toObject(User.class);
+                    if (user == null || TextUtils.isEmpty(user.getEmail())) {
+                        setLoading(false);
+                        Toast.makeText(this, "Dữ liệu tài khoản không hợp lệ", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    if (user.isLocked()) {
+                        setLoading(false);
+                        Toast.makeText(this, "Tài khoản của bạn đã bị khóa bởi quản trị viên", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+
+                    signInWithEmail(user.getEmail(), password);
+                })
+                .addOnFailureListener(e -> {
+                    setLoading(false);
+                    Toast.makeText(this, "Lỗi kết nối: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+    }
+
+    private void signInWithEmail(String email, String password) {
+        firebaseManager.getAuth().signInWithEmailAndPassword(email, password)
+                .addOnSuccessListener(authResult -> {
+                    FirebaseUser firebaseUser = authResult.getUser();
+                    if (firebaseUser == null) {
+                        setLoading(false);
+                        Toast.makeText(this, "Đăng nhập thất bại", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    fetchRoleAndNavigate(firebaseUser.getUid());
+                })
+                .addOnFailureListener(e -> {
+                    setLoading(false);
+                    if (e instanceof FirebaseAuthInvalidUserException) {
+                        binding.tilIdentifier.setError("Tài khoản không tồn tại");
+                        binding.etIdentifier.requestFocus();
+                    } else if (e instanceof FirebaseAuthInvalidCredentialsException) {
+                        binding.tilPassword.setError("Mật khẩu không chính xác");
+                        binding.etPassword.requestFocus();
+                    } else {
+                        Toast.makeText(this, "Đăng nhập thất bại: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private void fetchRoleAndNavigate(String uid) {
+        firebaseManager.getUsersRef().document(uid).get()
+                .addOnSuccessListener(documentSnapshot -> {
+                    setLoading(false);
+                    if (!documentSnapshot.exists()) {
+                        firebaseManager.getAuth().signOut();
+                        Toast.makeText(this, "Không tìm thấy hồ sơ người dùng", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    User user = documentSnapshot.toObject(User.class);
+                    if (user == null) {
+                        firebaseManager.getAuth().signOut();
+                        Toast.makeText(this, "Lỗi đọc dữ liệu tài khoản", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    if (user.isLocked()) {
+                        firebaseManager.getAuth().signOut();
+                        Toast.makeText(this, "Tài khoản của bạn đã bị khóa bởi quản trị viên", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+
+                    Class<?> destination = Constants.ROLE_ADMIN.equalsIgnoreCase(user.getRole())
+                            ? AdminHomeActivity.class
+                            : UserHomeActivity.class;
+
+                    Intent intent = new Intent(this, destination);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    finish();
+                })
+                .addOnFailureListener(e -> {
+                    setLoading(false);
+                    firebaseManager.getAuth().signOut();
+                    Toast.makeText(this, "Không thể xác minh quyền truy cập: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+    }
+
+    private void setLoading(boolean loading) {
+        binding.progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
+        binding.btnLogin.setText(loading ? "" : getString(R.string.btn_login));
+        binding.btnLogin.setEnabled(!loading);
+        binding.tvRegisterLink.setEnabled(!loading);
+        binding.tvForgotPassword.setEnabled(!loading);
+    }
+}

@@ -1,6 +1,8 @@
 package com.example.englishvocabularyapp;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -8,7 +10,17 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.englishvocabularyapp.models.User;
+import com.example.englishvocabularyapp.ui.admin.AdminHomeActivity;
+import com.example.englishvocabularyapp.ui.auth.LoginActivity;
+import com.example.englishvocabularyapp.ui.user.UserHomeActivity;
+import com.example.englishvocabularyapp.utils.Constants;
+import com.example.englishvocabularyapp.utils.FirebaseManager;
+import com.google.firebase.auth.FirebaseUser;
+
 public class MainActivity extends AppCompatActivity {
+
+    private FirebaseManager firebaseManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -20,5 +32,49 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        firebaseManager = FirebaseManager.getInstance();
+        routeSession();
+    }
+
+    private void routeSession() {
+        FirebaseUser currentUser = firebaseManager.getCurrentUser();
+        if (currentUser == null) {
+            navigateTo(LoginActivity.class);
+            return;
+        }
+
+        firebaseManager.getUsersRef().document(currentUser.getUid()).get()
+                .addOnSuccessListener(documentSnapshot -> {
+                    if (!documentSnapshot.exists()) {
+                        firebaseManager.getAuth().signOut();
+                        navigateTo(LoginActivity.class);
+                        return;
+                    }
+
+                    User user = documentSnapshot.toObject(User.class);
+                    if (user == null || user.isLocked()) {
+                        firebaseManager.getAuth().signOut();
+                        if (user != null && user.isLocked()) {
+                            Toast.makeText(this, "Tài khoản của bạn đã bị khóa bởi quản trị viên", Toast.LENGTH_LONG).show();
+                        }
+                        navigateTo(LoginActivity.class);
+                        return;
+                    }
+
+                    if (Constants.ROLE_ADMIN.equalsIgnoreCase(user.getRole())) {
+                        navigateTo(AdminHomeActivity.class);
+                    } else {
+                        navigateTo(UserHomeActivity.class);
+                    }
+                })
+                .addOnFailureListener(e -> navigateTo(LoginActivity.class));
+    }
+
+    private void navigateTo(Class<?> targetActivity) {
+        Intent intent = new Intent(this, targetActivity);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 }
