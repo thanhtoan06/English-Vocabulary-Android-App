@@ -68,7 +68,10 @@ public class MainActivity extends AppCompatActivity {
                         navigateTo(UserHomeActivity.class);
                     }
                 })
-                .addOnFailureListener(e -> navigateTo(LoginActivity.class));
+                .addOnFailureListener(e -> {
+                    Toast.makeText(this, "Không thể kết nối máy chủ, vui lòng đăng nhập lại", Toast.LENGTH_SHORT).show();
+                    navigateTo(LoginActivity.class);
+                });
     }
 
     private void navigateTo(Class<?> targetActivity) {

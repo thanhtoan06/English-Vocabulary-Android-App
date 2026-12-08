@@ -86,13 +86,15 @@ public class LoginActivity extends AppCompatActivity {
                 : "";
 
         if (TextUtils.isEmpty(identifier)) {
-            binding.tilIdentifier.setError("Vui lòng nhập email, tên đăng nhập hoặc số điện thoại");
+            binding.tilIdentifier.setError("Vui lòng nhập email hoặc tên đăng nhập");
+            Toast.makeText(this, "Vui lòng nhập email hoặc tên đăng nhập", Toast.LENGTH_SHORT).show();
             binding.etIdentifier.requestFocus();
             return;
         }
 
         if (TextUtils.isEmpty(password)) {
             binding.tilPassword.setError("Vui lòng nhập mật khẩu");
+            Toast.makeText(this, "Vui lòng nhập mật khẩu", Toast.LENGTH_SHORT).show();
             binding.etPassword.requestFocus();
             return;
         }
@@ -104,26 +106,15 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        String normalizedPhone = identifier.replaceAll("[\\s-]+", "");
-        String queryField;
-        String queryValue;
-
-        if (normalizedPhone.matches("^(0|\\+84)[0-9]{8,10}$")) {
-            queryField = Constants.FIELD_PHONE;
-            queryValue = normalizedPhone;
-        } else {
-            queryField = Constants.FIELD_USERNAME;
-            queryValue = identifier.toLowerCase(Locale.ROOT);
-        }
-
         firebaseManager.getUsersRef()
-                .whereEqualTo(queryField, queryValue)
+                .whereEqualTo(Constants.FIELD_USERNAME, identifier.toLowerCase(Locale.ROOT))
                 .limit(1)
                 .get()
                 .addOnSuccessListener(querySnapshot -> {
                     if (querySnapshot.isEmpty()) {
                         setLoading(false);
                         binding.tilIdentifier.setError("Không tìm thấy tài khoản khớp với thông tin đã nhập");
+                        Toast.makeText(this, "Tài khoản không tồn tại", Toast.LENGTH_SHORT).show();
                         binding.etIdentifier.requestFocus();
                         return;
                     }
@@ -165,9 +156,11 @@ public class LoginActivity extends AppCompatActivity {
                     setLoading(false);
                     if (e instanceof FirebaseAuthInvalidUserException) {
                         binding.tilIdentifier.setError("Tài khoản không tồn tại");
+                        Toast.makeText(this, "Tài khoản không tồn tại", Toast.LENGTH_SHORT).show();
                         binding.etIdentifier.requestFocus();
                     } else if (e instanceof FirebaseAuthInvalidCredentialsException) {
                         binding.tilPassword.setError("Mật khẩu không chính xác");
+                        Toast.makeText(this, "Mật khẩu không chính xác", Toast.LENGTH_SHORT).show();
                         binding.etPassword.requestFocus();
                     } else {
                         Toast.makeText(this, "Đăng nhập thất bại: " + e.getMessage(), Toast.LENGTH_SHORT).show();
@@ -198,6 +191,7 @@ public class LoginActivity extends AppCompatActivity {
                         return;
                     }
 
+                    Toast.makeText(this, "Đăng nhập thành công!", Toast.LENGTH_SHORT).show();
                     Class<?> destination = Constants.ROLE_ADMIN.equalsIgnoreCase(user.getRole())
                             ? AdminHomeActivity.class
                             : UserHomeActivity.class;

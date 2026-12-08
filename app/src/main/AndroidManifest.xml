@@ -17,6 +17,25 @@
             android:name=".ui.admin.AdminHomeActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.user.DailyGoalActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.ChangePasswordActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.user.EditFullNameActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.user.EditProfileActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.user.ProfileActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".ui.user.UserHomeActivity"
             android:exported="false" />
         <activity

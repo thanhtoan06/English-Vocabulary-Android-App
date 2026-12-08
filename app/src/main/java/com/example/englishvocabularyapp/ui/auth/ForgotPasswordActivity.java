@@ -56,6 +56,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
 
         if (TextUtils.isEmpty(email) || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             binding.tilEmail.setError("Vui lòng nhập đúng định dạng email đã đăng ký");
+            Toast.makeText(this, "Định dạng email không hợp lệ", Toast.LENGTH_SHORT).show();
             binding.etEmail.requestFocus();
             return;
         }

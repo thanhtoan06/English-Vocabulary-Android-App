@@ -1,0 +1,118 @@
+package com.example.englishvocabularyapp.ui.user;
+
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+import com.example.englishvocabularyapp.R;
+import com.example.englishvocabularyapp.databinding.ActivityProfileBinding;
+import com.example.englishvocabularyapp.models.User;
+import com.example.englishvocabularyapp.utils.Constants;
+import com.example.englishvocabularyapp.utils.FirebaseManager;
+import com.example.englishvocabularyapp.utils.ImageUtils;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+public class ProfileActivity extends AppCompatActivity {
+
+    private ActivityProfileBinding binding;
+    private FirebaseManager firebaseManager;
+    private int currentDailyGoal = Constants.DEFAULT_DAILY_GOAL_MINUTES;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        WindowCompat.enableEdgeToEdge(getWindow());
+        binding = ActivityProfileBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.profileRoot, (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(
+                    v.getPaddingLeft(),
+                    systemBars.top + 16,
+                    v.getPaddingRight(),
+                    systemBars.bottom + 28
+            );
+            return insets;
+        });
+
+        firebaseManager = FirebaseManager.getInstance();
+
+        binding.btnBack.setOnClickListener(v -> finish());
+        binding.menuEditAccount.setOnClickListener(v ->
+                startActivity(new Intent(this, EditProfileActivity.class)));
+        binding.menuDailyGoal.setOnClickListener(v -> {
+            Intent intent = new Intent(this, DailyGoalActivity.class);
+            intent.putExtra(DailyGoalActivity.EXTRA_CURRENT_GOAL, currentDailyGoal);
+            startActivity(intent);
+        });
+        binding.menuFavorites.setOnClickListener(v ->
+                Toast.makeText(this, "Sổ tay yêu thích sẽ được tích hợp ở Bước 5", Toast.LENGTH_SHORT).show());
+        binding.menuStats.setOnClickListener(v ->
+                Toast.makeText(this, "Thống kê cá nhân (Module của Sang)", Toast.LENGTH_SHORT).show());
+        binding.menuNotificationSettings.setOnClickListener(v ->
+                Toast.makeText(this, "Cài đặt thông báo nhắc học (Module của Sang)", Toast.LENGTH_SHORT).show());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadProfile();
+    }
+
+    private void loadProfile() {
+        String uid = firebaseManager.getCurrentUid();
+        if (uid == null) {
+            finish();
+            return;
+        }
+
+        binding.progressBar.setVisibility(View.VISIBLE);
+        firebaseManager.getUsersRef().document(uid).get()
+                .addOnSuccessListener(doc -> {
+                    binding.progressBar.setVisibility(View.GONE);
+                    if (!doc.exists()) {
+                        return;
+                    }
+                    User user = doc.toObject(User.class);
+                    if (user == null) {
+                        return;
+                    }
+
+                    binding.tvProfileName.setText(user.getFullName());
+                    binding.tvProfileEmail.setText(user.getEmail());
+
+                    String joinedDate = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+                            .format(new Date(user.getCreatedAt()));
+                    binding.tvJoinedDate.setText("Ngày tham gia: " + joinedDate);
+
+                    Bitmap bitmap = ImageUtils.base64ToBitmap(user.getAvatarBase64());
+                    if (bitmap != null) {
+                        binding.ivProfileAvatar.setImageBitmap(bitmap);
+                    } else {
+                        binding.ivProfileAvatar.setImageResource(R.drawable.ic_default_avatar);
+                    }
+
+                    int goal = user.getDailyGoalMinutes();
+                    currentDailyGoal = (goal == 5 || goal == 15 || goal == 30)
+                            ? goal
+                            : Constants.DEFAULT_DAILY_GOAL_MINUTES;
+                    binding.tvDailyGoalValue.setText(currentDailyGoal + " phút / ngày");
+                })
+                .addOnFailureListener(e -> {
+                    binding.progressBar.setVisibility(View.GONE);
+                    Toast.makeText(this, "Không thể tải hồ sơ: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+    }
+}

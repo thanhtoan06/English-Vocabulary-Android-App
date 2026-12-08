@@ -18,7 +18,6 @@ public final class Constants {
     public static final String FIELD_UID = "uid";
     public static final String FIELD_EMAIL = "email";
     public static final String FIELD_USERNAME = "username";
-    public static final String FIELD_PHONE = "phone";
     public static final String FIELD_FULL_NAME = "fullName";
     public static final String FIELD_ROLE = "role";
     public static final String FIELD_AVATAR_BASE64 = "avatarBase64";

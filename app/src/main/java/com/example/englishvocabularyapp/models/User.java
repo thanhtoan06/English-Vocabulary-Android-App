@@ -6,7 +6,6 @@ public class User {
     private String uid;
     private String fullName;
     private String username;
-    private String phone;
     private String email;
     private String role;
     private String avatarBase64;
@@ -19,11 +18,10 @@ public class User {
     public User() {
     }
 
-    public User(String uid, String fullName, String username, String phone, String email) {
+    public User(String uid, String fullName, String username, String email) {
         this.uid = uid;
         this.fullName = fullName;
         this.username = username;
-        this.phone = phone;
         this.email = email;
         this.role = Constants.ROLE_USER;
         this.avatarBase64 = "";
@@ -56,14 +54,6 @@ public class User {
 
     public void setUsername(String username) {
         this.username = username;
-    }
-
-    public String getPhone() {
-        return phone;
-    }
-
-    public void setPhone(String phone) {
-        this.phone = phone;
     }
 
     public String getEmail() {

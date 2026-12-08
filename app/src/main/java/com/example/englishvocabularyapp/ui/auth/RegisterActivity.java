@@ -63,59 +63,56 @@ public class RegisterActivity extends AppCompatActivity {
 
         String fullName = getText(binding.etFullName);
         String username = getText(binding.etUsername).toLowerCase(Locale.ROOT);
-        String phone = getText(binding.etPhone).replaceAll("[\\s-]+", "");
         String email = getText(binding.etEmail).toLowerCase(Locale.ROOT);
         String password = getText(binding.etPassword);
         String confirmPassword = getText(binding.etConfirmPassword);
 
-        if (!validateInputs(fullName, username, phone, email, password, confirmPassword)) {
+        if (!validateInputs(fullName, username, email, password, confirmPassword)) {
             return;
         }
 
         setLoading(true);
-        checkDuplicatesAndCreateAccount(fullName, username, phone, email, password);
+        checkDuplicatesAndCreateAccount(fullName, username, email, password);
     }
 
     private boolean validateInputs(
             String fullName,
             String username,
-            String phone,
             String email,
             String password,
             String confirmPassword
     ) {
         if (TextUtils.isEmpty(fullName) || fullName.length() < 2) {
             binding.tilFullName.setError("Vui lòng nhập họ tên hợp lệ (tối thiểu 2 ký tự)");
+            Toast.makeText(this, "Vui lòng nhập họ tên hợp lệ", Toast.LENGTH_SHORT).show();
             binding.etFullName.requestFocus();
             return false;
         }
 
         if (!username.matches("^[a-z0-9_]{3,20}$")) {
             binding.tilUsername.setError("Tên đăng nhập gồm 3–20 ký tự (chữ thường, số hoặc _)");
+            Toast.makeText(this, "Tên đăng nhập không hợp lệ", Toast.LENGTH_SHORT).show();
             binding.etUsername.requestFocus();
-            return false;
-        }
-
-        if (!phone.matches("^(0|\\+84)[0-9]{8,10}$")) {
-            binding.tilPhone.setError("Số điện thoại không hợp lệ");
-            binding.etPhone.requestFocus();
             return false;
         }
 
         if (TextUtils.isEmpty(email) || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             binding.tilEmail.setError("Định dạng email không hợp lệ");
+            Toast.makeText(this, "Định dạng email không hợp lệ", Toast.LENGTH_SHORT).show();
             binding.etEmail.requestFocus();
             return false;
         }
 
         if (password.length() < 6) {
             binding.tilPassword.setError("Mật khẩu phải có ít nhất 6 ký tự");
+            Toast.makeText(this, "Mật khẩu phải có ít nhất 6 ký tự", Toast.LENGTH_SHORT).show();
             binding.etPassword.requestFocus();
             return false;
         }
 
         if (!password.equals(confirmPassword)) {
             binding.tilConfirmPassword.setError("Mật khẩu xác nhận không trùng khớp");
+            Toast.makeText(this, "Mật khẩu xác nhận không trùng khớp", Toast.LENGTH_SHORT).show();
             binding.etConfirmPassword.requestFocus();
             return false;
         }
@@ -126,18 +123,16 @@ public class RegisterActivity extends AppCompatActivity {
     private void checkDuplicatesAndCreateAccount(
             String fullName,
             String username,
-            String phone,
             String email,
             String password
     ) {
         CollectionReference usersRef = firebaseManager.getUsersRef();
         Task<QuerySnapshot> emailTask = usersRef.whereEqualTo(Constants.FIELD_EMAIL, email).limit(1).get();
         Task<QuerySnapshot> usernameTask = usersRef.whereEqualTo(Constants.FIELD_USERNAME, username).limit(1).get();
-        Task<QuerySnapshot> phoneTask = usersRef.whereEqualTo(Constants.FIELD_PHONE, phone).limit(1).get();
 
-        Tasks.whenAllComplete(emailTask, usernameTask, phoneTask)
+        Tasks.whenAllComplete(emailTask, usernameTask)
                 .addOnSuccessListener(tasks -> {
-                    if (!emailTask.isSuccessful() || !usernameTask.isSuccessful() || !phoneTask.isSuccessful()) {
+                    if (!emailTask.isSuccessful() || !usernameTask.isSuccessful()) {
                         setLoading(false);
                         Toast.makeText(this, "Không thể kiểm tra dữ liệu, vui lòng thử lại", Toast.LENGTH_SHORT).show();
                         return;
@@ -155,17 +150,13 @@ public class RegisterActivity extends AppCompatActivity {
                         hasDuplicate = true;
                     }
 
-                    if (phoneTask.getResult() != null && !phoneTask.getResult().isEmpty()) {
-                        binding.tilPhone.setError("Số điện thoại này đã được đăng ký");
-                        hasDuplicate = true;
-                    }
-
                     if (hasDuplicate) {
                         setLoading(false);
+                        Toast.makeText(this, "Thông tin đăng ký bị trùng, vui lòng kiểm tra lại", Toast.LENGTH_SHORT).show();
                         return;
                     }
 
-                    createFirebaseAuthAccount(fullName, username, phone, email, password);
+                    createFirebaseAuthAccount(fullName, username, email, password);
                 })
                 .addOnFailureListener(e -> {
                     setLoading(false);
@@ -176,7 +167,6 @@ public class RegisterActivity extends AppCompatActivity {
     private void createFirebaseAuthAccount(
             String fullName,
             String username,
-            String phone,
             String email,
             String password
     ) {
@@ -190,7 +180,7 @@ public class RegisterActivity extends AppCompatActivity {
                     }
 
                     String uid = firebaseUser.getUid();
-                    User user = new User(uid, fullName, username, phone, email);
+                    User user = new User(uid, fullName, username, email);
 
                     firebaseManager.getUsersRef().document(uid).set(user)
                             .addOnSuccessListener(unused -> {
@@ -212,6 +202,7 @@ public class RegisterActivity extends AppCompatActivity {
                     setLoading(false);
                     if (e instanceof FirebaseAuthUserCollisionException) {
                         binding.tilEmail.setError("Email này đã tồn tại trên hệ thống");
+                        Toast.makeText(this, "Email này đã tồn tại trên hệ thống", Toast.LENGTH_SHORT).show();
                         binding.etEmail.requestFocus();
                     } else {
                         Toast.makeText(this, "Đăng ký thất bại: " + e.getMessage(), Toast.LENGTH_SHORT).show();
@@ -222,7 +213,6 @@ public class RegisterActivity extends AppCompatActivity {
     private void clearErrors() {
         binding.tilFullName.setError(null);
         binding.tilUsername.setError(null);
-        binding.tilPhone.setError(null);
         binding.tilEmail.setError(null);
         binding.tilPassword.setError(null);
         binding.tilConfirmPassword.setError(null);
