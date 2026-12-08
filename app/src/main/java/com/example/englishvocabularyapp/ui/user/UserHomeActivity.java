@@ -3,7 +3,6 @@ package com.example.englishvocabularyapp.ui.user;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -31,7 +30,6 @@ public class UserHomeActivity extends AppCompatActivity {
     private FirebaseManager firebaseManager;
     private int currentGoalMinutes = Constants.DEFAULT_DAILY_GOAL_MINUTES;
     private int todayLearnedMinutes = 0;
-    private int activeTabId = R.id.nav_home;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -59,33 +57,23 @@ public class UserHomeActivity extends AppCompatActivity {
     }
 
     private void setupBottomNavigation() {
+        binding.bottomNav.setSelectedItemId(R.id.nav_home);
         binding.bottomNav.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
             if (itemId == R.id.nav_home) {
-                activeTabId = R.id.nav_home;
-                showTab(R.id.nav_home);
                 return true;
             } else if (itemId == R.id.nav_study) {
-                activeTabId = R.id.nav_study;
-                showTab(R.id.nav_study);
-                return true;
+                startActivityNoAnimation(StudyActivity.class);
+                return false;
             } else if (itemId == R.id.nav_practice) {
-                activeTabId = R.id.nav_practice;
-                showTab(R.id.nav_practice);
-                return true;
+                startActivityNoAnimation(PracticeActivity.class);
+                return false;
             } else if (itemId == R.id.nav_profile) {
                 openProfile();
                 return false;
             }
             return false;
         });
-        showTab(activeTabId);
-    }
-
-    private void showTab(int tabId) {
-        binding.tabHome.setVisibility(tabId == R.id.nav_home ? View.VISIBLE : View.GONE);
-        binding.tabStudy.setVisibility(tabId == R.id.nav_study ? View.VISIBLE : View.GONE);
-        binding.tabPractice.setVisibility(tabId == R.id.nav_practice ? View.VISIBLE : View.GONE);
     }
 
     private void setupFeatureClicks() {
@@ -109,48 +97,15 @@ public class UserHomeActivity extends AppCompatActivity {
         binding.cardHomePractice.setOnClickListener(v ->
                 Toast.makeText(this, "Luyện tập phản xạ 5 dạng bài (Module của Trinh)", Toast.LENGTH_SHORT).show());
 
-        binding.cardHomeLeechWords.setOnClickListener(v ->
-                Toast.makeText(this, "Sổ tay từ hay sai (Module của Trinh)", Toast.LENGTH_SHORT).show());
-
         binding.cardHomeTest.setOnClickListener(v ->
                 Toast.makeText(this, "Kiểm tra thử tổng hợp (Module của Sang)", Toast.LENGTH_SHORT).show());
-
-        binding.cardHomeFavorites.setOnClickListener(v ->
-                Toast.makeText(this, "Sổ tay yêu thích sẽ được tích hợp ở Bước 5", Toast.LENGTH_SHORT).show());
-
-        binding.cardHomeStats.setOnClickListener(v ->
-                Toast.makeText(this, "Thống kê cá nhân & Biểu đồ (Module của Sang)", Toast.LENGTH_SHORT).show());
-
-        binding.cardTopics.setOnClickListener(v ->
-                Toast.makeText(this, "Kho bộ từ mẫu theo chủ đề (Module của Toản)", Toast.LENGTH_SHORT).show());
-
-        binding.cardDecks.setOnClickListener(v ->
-                Toast.makeText(this, "Bộ từ vựng cá nhân & Import/Export CSV (Module của Toản)", Toast.LENGTH_SHORT).show());
-
-        binding.cardFlashcard.setOnClickListener(v ->
-                Toast.makeText(this, "Học Flashcard & Ôn tập SRS (Module của Toản)", Toast.LENGTH_SHORT).show());
-
-        binding.cardFavorites.setOnClickListener(v ->
-                Toast.makeText(this, "Sổ tay yêu thích sẽ được tích hợp ở Bước 5", Toast.LENGTH_SHORT).show());
-
-        binding.cardPractice.setOnClickListener(v ->
-                Toast.makeText(this, "Luyện tập phản xạ 5 dạng bài (Module của Trinh)", Toast.LENGTH_SHORT).show());
-
-        binding.cardLeechWords.setOnClickListener(v ->
-                Toast.makeText(this, "Sổ tay từ hay sai (Module của Trinh)", Toast.LENGTH_SHORT).show());
-
-        binding.cardTest.setOnClickListener(v ->
-                Toast.makeText(this, "Kiểm tra thử tổng hợp (Module của Sang)", Toast.LENGTH_SHORT).show());
-
-        binding.cardStats.setOnClickListener(v ->
-                Toast.makeText(this, "Thống kê cá nhân & Biểu đồ (Module của Sang)", Toast.LENGTH_SHORT).show());
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (binding.bottomNav.getSelectedItemId() != activeTabId) {
-            binding.bottomNav.setSelectedItemId(activeTabId);
+        if (binding.bottomNav.getSelectedItemId() != R.id.nav_home) {
+            binding.bottomNav.setSelectedItemId(R.id.nav_home);
         }
         loadUserAndDailyProgress();
     }
@@ -175,7 +130,8 @@ public class UserHomeActivity extends AppCompatActivity {
                         return;
                     }
 
-                    binding.tvUserName.setText(user.getFullName());
+                    binding.tvHeaderSubtitle.setText("Xin chào,");
+                    binding.tvHeaderTitle.setText(user.getFullName() != null ? user.getFullName() : "Người học");
                     binding.tvStreak.setText(String.valueOf(user.getCurrentStreak()));
 
                     Bitmap avatarBitmap = ImageUtils.base64ToBitmap(user.getAvatarBase64());
@@ -232,5 +188,12 @@ public class UserHomeActivity extends AppCompatActivity {
 
     private void openProfile() {
         startActivity(new Intent(this, ProfileActivity.class));
+    }
+
+    private void startActivityNoAnimation(Class<?> target) {
+        Intent intent = new Intent(this, target);
+        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        startActivity(intent);
+        overridePendingTransition(0, 0);
     }
 }
