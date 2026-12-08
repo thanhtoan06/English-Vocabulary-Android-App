@@ -130,7 +130,7 @@ public class ProfileActivity extends AppCompatActivity {
     private void showAppInfoDialog() {
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.app_name)
-                .setMessage("Phiên bản: 1.0\n\nỨng dụng hỗ trợ học và rèn luyện từ vựng tiếng Anh thông minh với Flashcard SRS, Luyện tập phản xạ và Kiểm tra thử.\n\nNhóm thực hiện: Toàn, Toản, Trinh, Sang")
+                .setMessage("Phiên bản: 1.0\n\nỨng dụng hỗ trợ học và rèn luyện từ vựng tiếng Anh thông minh với Flashcard SRS, Luyện tập phản xạ và Kiểm tra thử")
                 .setPositiveButton("Đóng", null)
                 .show();
     }

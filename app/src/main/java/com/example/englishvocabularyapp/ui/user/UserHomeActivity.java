@@ -82,23 +82,32 @@ public class UserHomeActivity extends AppCompatActivity {
         binding.btnNotifications.setOnClickListener(v ->
                 Toast.makeText(this, "Thông báo & Cập nhật bộ từ mới (Module của Sang)", Toast.LENGTH_SHORT).show());
 
+        binding.cardDailyGoal.setOnClickListener(v ->
+                startActivity(new Intent(this, DailyGoalActivity.class)));
+
         binding.cardDueReview.setOnClickListener(v ->
                 Toast.makeText(this, "Ôn tập từ vựng đến hạn hôm nay SRS (Module của Toản)", Toast.LENGTH_SHORT).show());
 
-        binding.cardHomeTopics.setOnClickListener(v ->
-                Toast.makeText(this, "Kho bộ từ mẫu theo chủ đề (Module của Toản)", Toast.LENGTH_SHORT).show());
+        binding.cardStatMastered.setOnClickListener(v ->
+                Toast.makeText(this, "Chi tiết từ vựng đã thuộc (Sẽ gắn dữ liệu sau)", Toast.LENGTH_SHORT).show());
 
-        binding.cardHomeDecks.setOnClickListener(v ->
-                Toast.makeText(this, "Bộ từ vựng cá nhân & Import/Export CSV (Module của Toản)", Toast.LENGTH_SHORT).show());
+        binding.cardStatToday.setOnClickListener(v ->
+                Toast.makeText(this, "Chi tiết từ đã học hôm nay (Sẽ gắn dữ liệu sau)", Toast.LENGTH_SHORT).show());
 
-        binding.cardHomeFlashcard.setOnClickListener(v ->
-                Toast.makeText(this, "Học Flashcard & Ôn tập SRS (Module của Toản)", Toast.LENGTH_SHORT).show());
+        binding.cardStatAccuracy.setOnClickListener(v ->
+                startActivityNoAnimation(PracticeActivity.class));
 
-        binding.cardHomePractice.setOnClickListener(v ->
-                Toast.makeText(this, "Luyện tập phản xạ 5 dạng bài (Module của Trinh)", Toast.LENGTH_SHORT).show());
+        binding.tvSeeAllStudy.setOnClickListener(v ->
+                startActivityNoAnimation(StudyActivity.class));
 
-        binding.cardHomeTest.setOnClickListener(v ->
-                Toast.makeText(this, "Kiểm tra thử tổng hợp (Module của Sang)", Toast.LENGTH_SHORT).show());
+        binding.cardContinueLearning.setOnClickListener(v ->
+                Toast.makeText(this, "Tiếp tục học bộ từ gần đây (Module của Toản)", Toast.LENGTH_SHORT).show());
+
+        binding.cardWordOfTheDay.setOnClickListener(v ->
+                Toast.makeText(this, "Chi tiết từ vựng của ngày (Sẽ gắn dữ liệu sau)", Toast.LENGTH_SHORT).show());
+
+        binding.btnWotdFavorite.setOnClickListener(v ->
+                Toast.makeText(this, "Đã lưu vào Sổ tay từ vựng yêu thích (Sẽ gắn dữ liệu sau)", Toast.LENGTH_SHORT).show());
     }
 
     @Override
