@@ -10,6 +10,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.databinding.ActivityEditFullNameBinding;
@@ -28,17 +29,24 @@ public class EditFullNameActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         WindowCompat.enableEdgeToEdge(getWindow());
+        new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(false);
         binding = ActivityEditFullNameBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.editFullNameRoot, (v, insets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.headerBar, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(
                     v.getPaddingLeft(),
-                    systemBars.top + 16,
+                    systemBars.top + 12,
                     v.getPaddingRight(),
-                    systemBars.bottom + 28
+                    v.getPaddingBottom()
             );
+            return insets;
+        });
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.editFullNameRoot, (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, 0, systemBars.right, systemBars.bottom);
             return insets;
         });
 
