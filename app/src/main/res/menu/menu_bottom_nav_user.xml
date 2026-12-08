@@ -6,11 +6,11 @@
         android:title="Trang chủ" />
     <item
         android:id="@+id/nav_study"
-        android:icon="@drawable/ic_book"
+        android:icon="@drawable/ic_study_book"
         android:title="Học từ" />
     <item
         android:id="@+id/nav_practice"
-        android:icon="@drawable/ic_quiz"
+        android:icon="@drawable/ic_brain"
         android:title="Luyện tập" />
     <item
         android:id="@+id/nav_profile"

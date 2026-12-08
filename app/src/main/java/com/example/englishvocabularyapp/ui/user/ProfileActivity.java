@@ -19,6 +19,7 @@ import com.example.englishvocabularyapp.models.User;
 import com.example.englishvocabularyapp.utils.Constants;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.example.englishvocabularyapp.utils.ImageUtils;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -65,12 +66,11 @@ public class ProfileActivity extends AppCompatActivity {
             intent.putExtra(DailyGoalActivity.EXTRA_CURRENT_GOAL, currentDailyGoal);
             startActivity(intent);
         });
-        binding.menuFavorites.setOnClickListener(v ->
-                Toast.makeText(this, "Sổ tay yêu thích sẽ được tích hợp ở Bước 5", Toast.LENGTH_SHORT).show());
-        binding.menuStats.setOnClickListener(v ->
-                Toast.makeText(this, "Thống kê cá nhân (Module của Sang)", Toast.LENGTH_SHORT).show());
         binding.menuNotificationSettings.setOnClickListener(v ->
-                Toast.makeText(this, "Cài đặt thông báo nhắc học (Module của Sang)", Toast.LENGTH_SHORT).show());
+                Toast.makeText(this, "Cài đặt nhắc nhở học tập (Module của Sang)", Toast.LENGTH_SHORT).show());
+        binding.menuWidgetSettings.setOnClickListener(v ->
+                Toast.makeText(this, "Widget màn hình chính Từ vựng của ngày (Module của Sang)", Toast.LENGTH_SHORT).show());
+        binding.menuAppInfo.setOnClickListener(v -> showAppInfoDialog());
     }
 
     @Override
@@ -99,7 +99,10 @@ public class ProfileActivity extends AppCompatActivity {
                     }
 
                     binding.tvProfileName.setText(user.getFullName());
+                    binding.tvProfileUsername.setText("@" + user.getUsername());
                     binding.tvProfileEmail.setText(user.getEmail());
+                    binding.tvCurrentStreak.setText(user.getCurrentStreak() + " ngày");
+                    binding.tvLongestStreak.setText(user.getLongestStreak() + " ngày");
 
                     String joinedDate = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
                             .format(new Date(user.getCreatedAt()));
@@ -122,5 +125,13 @@ public class ProfileActivity extends AppCompatActivity {
                     binding.progressBar.setVisibility(View.GONE);
                     Toast.makeText(this, "Không thể tải hồ sơ: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
+    }
+
+    private void showAppInfoDialog() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.app_name)
+                .setMessage("Phiên bản: 1.0\n\nỨng dụng hỗ trợ học và rèn luyện từ vựng tiếng Anh thông minh với Flashcard SRS, Luyện tập phản xạ và Kiểm tra thử")
+                .setPositiveButton("Đóng", null)
+                .show();
     }
 }
