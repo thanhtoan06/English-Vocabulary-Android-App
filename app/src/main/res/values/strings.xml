@@ -1,3 +1,36 @@
 <resources>
     <string name="app_name">EnglishVocabularyApp</string>
+    <string name="app_tagline">Học từ vựng tiếng Anh thông minh mỗi ngày</string>
+    <string name="register_title">Tạo tài khoản mới</string>
+    <string name="register_subtitle">Bắt đầu hành trình chinh phục từ vựng tiếng Anh</string>
+    <string name="login_title">Chào mừng trở lại</string>
+    <string name="login_subtitle">Đăng nhập để tiếp tục lộ trình học từ vựng của bạn</string>
+    <string name="forgot_password_title">Quên mật khẩu</string>
+    <string name="forgot_password_subtitle">Nhập email đã đăng ký để nhận liên kết đặt lại mật khẩu</string>
+    <string name="hint_full_name">Họ tên hiển thị</string>
+    <string name="hint_username">Tên đăng nhập</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_identifier">Email hoặc tên đăng nhập</string>
+    <string name="hint_password">Mật khẩu</string>
+    <string name="hint_confirm_password">Xác nhận mật khẩu</string>
+    <string name="hint_old_password">Mật khẩu hiện tại</string>
+    <string name="hint_new_password">Mật khẩu mới</string>
+    <string name="hint_confirm_new_password">Xác nhận mật khẩu mới</string>
+    <string name="btn_register">Đăng ký</string>
+    <string name="btn_login">Đăng nhập</string>
+    <string name="btn_send_reset_link">Gửi liên kết đặt lại mật khẩu</string>
+    <string name="forgot_password_link">Quên mật khẩu?</string>
+    <string name="already_have_account">Đã có tài khoản? </string>
+    <string name="login_now">Đăng nhập ngay</string>
+    <string name="no_account_yet">Chưa có tài khoản? </string>
+    <string name="register_now">Đăng ký ngay</string>
+    <string name="btn_logout">Đăng xuất</string>
+    <string name="profile_title">Hồ sơ cá nhân</string>
+    <string name="edit_profile_title">Thông tin tài khoản</string>
+    <string name="daily_goal_title">Mục tiêu học tập hôm nay</string>
+    <string name="goal_5_min">5 phút</string>
+    <string name="goal_15_min">15 phút</string>
+    <string name="goal_30_min">30 phút</string>
+    <string name="btn_save_changes">Lưu thay đổi</string>
+    <string name="btn_change_password">Đổi mật khẩu</string>
 </resources>
