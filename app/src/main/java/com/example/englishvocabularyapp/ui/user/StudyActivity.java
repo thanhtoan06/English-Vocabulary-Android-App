@@ -2,7 +2,6 @@ package com.example.englishvocabularyapp.ui.user;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -65,16 +64,16 @@ public class StudyActivity extends AppCompatActivity {
 
     private void setupClicks() {
         binding.cardTopics.setOnClickListener(v ->
-                Toast.makeText(this, "Kho bộ từ mẫu theo chủ đề (Module của Toản)", Toast.LENGTH_SHORT).show());
+                startActivity(new Intent(this, TopicsActivity.class)));
 
         binding.cardDecks.setOnClickListener(v ->
-                Toast.makeText(this, "Bộ từ vựng cá nhân & Import/Export CSV (Module của Toản)", Toast.LENGTH_SHORT).show());
+                startActivity(VocabularyActivity.intent(this, VocabularyActivity.DECKS)));
 
         binding.cardFlashcard.setOnClickListener(v ->
-                Toast.makeText(this, "Học Flashcard & Ôn tập SRS (Module của Toản)", Toast.LENGTH_SHORT).show());
+                startActivity(VocabularyActivity.intent(this, VocabularyActivity.FLASH)));
 
         binding.cardFavorites.setOnClickListener(v ->
-                Toast.makeText(this, "Sổ tay yêu thích sẽ được tích hợp ở Bước 5", Toast.LENGTH_SHORT).show());
+                startActivity(VocabularyActivity.intent(this, VocabularyActivity.FAVORITES)));
     }
 
     @Override
