@@ -1,0 +1,101 @@
+topic,word,meaning,ipa,part_of_speech,example_en,example_vi
+Đồ ăn,apple,quả táo,ˈæpəl,n,I eat an apple at lunch.,Tôi ăn một quả táo vào bữa trưa.
+Đồ ăn,bread,bánh mì,bred,n,We buy fresh bread every morning.,Chúng tôi mua bánh mì mới mỗi sáng.
+Đồ ăn,rice,cơm,raɪs,n,She cooks rice for dinner.,Cô ấy nấu cơm cho bữa tối.
+Đồ ăn,banana,quả chuối,bəˈnænə,n,Put a banana in your bag.,Hãy bỏ một quả chuối vào túi.
+Đồ ăn,egg,trứng,eɡ,n,I boiled an egg for breakfast.,Tôi luộc một quả trứng cho bữa sáng.
+Đồ ăn,cheese,phô mai,tʃiːz,n,This sandwich has cheese in it.,Bánh mì kẹp này có phô mai.
+Đồ ăn,milk,sữa,mɪlk,n,The milk is in the fridge.,Sữa ở trong tủ lạnh.
+Đồ ăn,carrot,cà rốt,ˈkærət,n,Cut the carrot into small pieces.,Hãy cắt cà rốt thành miếng nhỏ.
+Đồ ăn,potato,khoai tây,pəˈteɪtoʊ,n,I baked a potato for dinner.,Tôi nướng một củ khoai tây cho bữa tối.
+Đồ ăn,chicken,thịt gà,ˈtʃɪkɪn,n,They served chicken with rice.,Họ dọn món thịt gà ăn với cơm.
+Trường học,notebook,vở ghi,ˈnoʊtbʊk,n,Write the new words in your notebook.,Hãy ghi các từ mới vào vở.
+Trường học,teacher,giáo viên,ˈtiːtʃər,n,Our teacher explained the lesson.,Giáo viên của chúng tôi đã giải thích bài học.
+Trường học,library,thư viện,ˈlaɪbreri,n,We studied at the library.,Chúng tôi học ở thư viện.
+Trường học,pencil,bút chì,ˈpensəl,n,Draw a line with your pencil.,Hãy dùng bút chì vẽ một đường.
+Trường học,lesson,bài học,ˈlesən,n,The first lesson starts at eight.,Bài học đầu tiên bắt đầu lúc tám giờ.
+Trường học,classroom,phòng học,ˈklæsruːm,n,The classroom is on the second floor.,Phòng học ở tầng hai.
+Trường học,homework,bài tập về nhà,ˈhoʊmwɜːrk,n,I finished my homework before dinner.,Tôi làm xong bài tập về nhà trước bữa tối.
+Trường học,dictionary,từ điển,ˈdɪkʃəneri,n,Check the word in a dictionary.,Hãy tra từ này trong từ điển.
+Trường học,student,học sinh,ˈstuːdənt,n,A new student joined our class.,Một học sinh mới vào lớp chúng tôi.
+Trường học,exam,kỳ thi,ɪɡˈzæm,n,He has an exam on Friday.,Anh ấy có một kỳ thi vào thứ Sáu.
+Du lịch,ticket,vé,ˈtɪkɪt,n,Keep your ticket until the end of the trip.,Hãy giữ vé đến cuối chuyến đi.
+Du lịch,luggage,hành lý,ˈlʌɡɪdʒ,n,We left our luggage at the hotel.,Chúng tôi để hành lý tại khách sạn.
+Du lịch,station,nhà ga,ˈsteɪʃən,n,I will meet you at the station.,Tôi sẽ gặp bạn tại nhà ga.
+Du lịch,airport,sân bay,ˈerpɔːrt,n,The bus goes to the airport.,Xe buýt đi đến sân bay.
+Du lịch,passport,hộ chiếu,ˈpæspɔːrt,n,She showed her passport at the airport.,Cô ấy xuất trình hộ chiếu tại sân bay.
+Du lịch,journey,chuyến đi,ˈdʒɜːrni,n,Our journey took three hours.,Chuyến đi của chúng tôi mất ba giờ.
+Du lịch,hotel,khách sạn,hoʊˈtel,n,We booked a hotel near the beach.,Chúng tôi đặt khách sạn gần bãi biển.
+Du lịch,map,bản đồ,mæp,n,Use the map to find the museum.,Hãy dùng bản đồ để tìm bảo tàng.
+Du lịch,platform,sân ga,ˈplætfɔːrm,n,The train leaves from platform two.,Tàu khởi hành từ sân ga số hai.
+Du lịch,departure,sự khởi hành,dɪˈpɑːrtʃər,n,Check the departure time on your ticket.,Hãy kiểm tra giờ khởi hành trên vé.
+Gia đình,parent,cha hoặc mẹ,ˈperənt,n,A parent must sign this form.,Cha hoặc mẹ phải ký vào mẫu này.
+Gia đình,mother,mẹ,ˈmʌðər,n,My mother grows flowers in the garden.,Mẹ tôi trồng hoa trong vườn.
+Gia đình,father,cha,ˈfɑːðər,n,My father drives to work.,Bố tôi lái xe đi làm.
+Gia đình,sister,chị hoặc em gái,ˈsɪstər,n,My sister plays the guitar.,Chị gái tôi chơi đàn ghi-ta.
+Gia đình,brother,anh hoặc em trai,ˈbrʌðər,n,My brother is learning to swim.,Em trai tôi đang học bơi.
+Gia đình,daughter,con gái,ˈdɔːtər,n,Their daughter starts school next week.,Con gái họ bắt đầu đi học vào tuần tới.
+Gia đình,son,con trai,sʌn,n,Her son likes drawing.,Con trai cô ấy thích vẽ.
+Gia đình,cousin,anh chị em họ,ˈkʌzən,n,My cousin lives in another city.,Anh họ tôi sống ở một thành phố khác.
+Gia đình,grandmother,bà,ˈɡrænmʌðər,n,I visit my grandmother on Sunday.,Tôi đến thăm bà vào Chủ nhật.
+Gia đình,grandfather,ông,ˈɡrænfɑːðər,n,My grandfather tells funny stories.,Ông tôi kể những chuyện vui.
+Nhà cửa,kitchen,nhà bếp,ˈkɪtʃən,n,Dad is making soup in the kitchen.,Bố đang nấu súp trong bếp.
+Nhà cửa,bedroom,phòng ngủ,ˈbedruːm,n,There is a desk in my bedroom.,Có một bàn học trong phòng ngủ của tôi.
+Nhà cửa,bathroom,phòng tắm,ˈbæθruːm,n,The bathroom is next to the bedroom.,Phòng tắm ở cạnh phòng ngủ.
+Nhà cửa,window,cửa sổ,ˈwɪndoʊ,n,Please open the window.,Bạn hãy mở cửa sổ.
+Nhà cửa,door,cửa ra vào,dɔːr,n,Please close the door quietly.,Bạn hãy đóng cửa nhẹ nhàng.
+Nhà cửa,chair,ghế,tʃer,n,Take a chair and sit with us.,Hãy lấy ghế và ngồi cùng chúng tôi.
+Nhà cửa,table,bàn,ˈteɪbəl,n,The keys are on the table.,Chìa khóa ở trên bàn.
+Nhà cửa,blanket,chăn,ˈblæŋkɪt,n,Use a blanket if you feel cold.,Hãy đắp chăn nếu bạn thấy lạnh.
+Nhà cửa,pillow,gối,ˈpɪloʊ,n,She put a clean pillow on the bed.,Cô ấy đặt một chiếc gối sạch lên giường.
+Nhà cửa,mirror,gương,ˈmɪrər,n,I looked in the mirror before leaving.,Tôi soi gương trước khi đi.
+Thời tiết,rain,mưa,reɪn,n,The rain stopped before noon.,Mưa tạnh trước buổi trưa.
+Thời tiết,snow,tuyết,snoʊ,n,Snow covered the road.,Tuyết phủ kín con đường.
+Thời tiết,wind,gió,wɪnd,n,The wind blew the leaves away.,Gió thổi bay những chiếc lá.
+Thời tiết,cloud,mây,klaʊd,n,A dark cloud covered the sun.,Một đám mây đen che mặt trời.
+Thời tiết,storm,bão,stɔːrm,n,Stay inside during the storm.,Hãy ở trong nhà khi có bão.
+Thời tiết,sunshine,ánh nắng,ˈsʌnʃaɪn,n,We sat outside in the sunshine.,Chúng tôi ngồi ngoài trời dưới ánh nắng.
+Thời tiết,fog,sương mù,fɑːɡ,n,The fog made it hard to see.,Sương mù khiến mọi thứ khó nhìn.
+Thời tiết,warm,ấm áp,wɔːrm,adj,The soup is still warm.,Món súp vẫn còn ấm.
+Thời tiết,cold,lạnh,koʊld,adj,The water feels cold.,Nước có cảm giác lạnh.
+Thời tiết,dry,khô,draɪ,adj,Put on some dry clothes.,Hãy mặc quần áo khô.
+Mua sắm,shop,cửa hàng,ʃɑːp,n,The shop closes at nine.,Cửa hàng đóng cửa lúc chín giờ.
+Mua sắm,price,giá,praɪs,n,The price is on the label.,Giá nằm trên nhãn.
+Mua sắm,cash,tiền mặt,kæʃ,n,Can I pay in cash?,Tôi có thể trả bằng tiền mặt không?
+Mua sắm,receipt,biên lai,rɪˈsiːt,n,Keep the receipt in your bag.,Hãy giữ biên lai trong túi.
+Mua sắm,discount,giảm giá,ˈdɪskaʊnt,n,They gave me a discount.,Họ giảm giá cho tôi.
+Mua sắm,wallet,ví,ˈwɑːlɪt,n,My wallet is in my pocket.,Ví của tôi ở trong túi áo.
+Mua sắm,customer,khách hàng,ˈkʌstəmər,n,A customer asked for help.,Một khách hàng yêu cầu giúp đỡ.
+Mua sắm,size,kích cỡ,saɪz,n,Do you have this shirt in my size?,Bạn có chiếc áo này đúng cỡ của tôi không?
+Mua sắm,cheap,rẻ,tʃiːp,adj,This bag is cheap and useful.,Chiếc túi này rẻ và hữu ích.
+Mua sắm,expensive,đắt,ɪkˈspensɪv,adj,Those shoes are expensive.,Đôi giày kia đắt.
+Hoạt động,walk,đi bộ,wɔːk,v,I walk to school every day.,Tôi đi bộ đến trường mỗi ngày.
+Hoạt động,run,chạy,rʌn,v,They run around the park.,Họ chạy quanh công viên.
+Hoạt động,swim,bơi,swɪm,v,We swim in the pool on Saturday.,Chúng tôi bơi ở hồ bơi vào thứ Bảy.
+Hoạt động,read,đọc,riːd,v,She likes to read before bed.,Cô ấy thích đọc sách trước khi ngủ.
+Hoạt động,write,viết,raɪt,v,Please write your name here.,Hãy viết tên của bạn vào đây.
+Hoạt động,listen,nghe,ˈlɪsən,v,Listen to the recording twice.,Hãy nghe bản ghi âm hai lần.
+Hoạt động,speak,nói,spiːk,v,Can you speak more slowly?,Bạn có thể nói chậm hơn không?
+Hoạt động,cook,nấu ăn,kʊk,v,I cook dinner on weekdays.,Tôi nấu bữa tối vào các ngày trong tuần.
+Hoạt động,dance,nhảy,dæns,v,They dance to their favorite song.,Họ nhảy theo bài hát yêu thích.
+Hoạt động,draw,vẽ,drɔː,v,He can draw a tree quickly.,Anh ấy có thể vẽ một cái cây rất nhanh.
+Sức khỏe,doctor,bác sĩ,ˈdɑːktər,n,The doctor checked my temperature.,Bác sĩ đo nhiệt độ cho tôi.
+Sức khỏe,nurse,y tá,nɜːrs,n,A nurse brought her some water.,Một y tá mang nước đến cho cô ấy.
+Sức khỏe,hospital,bệnh viện,ˈhɑːspɪtəl,n,The hospital is near the station.,Bệnh viện ở gần nhà ga.
+Sức khỏe,medicine,thuốc,ˈmedɪsən,n,Take your medicine after breakfast.,Hãy uống thuốc sau bữa sáng.
+Sức khỏe,fever,sốt,ˈfiːvər,n,She stayed home because she had a fever.,Cô ấy ở nhà vì bị sốt.
+Sức khỏe,cough,ho,kɔːf,v,Cover your mouth when you cough.,Hãy che miệng khi ho.
+Sức khỏe,headache,đau đầu,ˈhedeɪk,n,I have a headache after the long trip.,Tôi bị đau đầu sau chuyến đi dài.
+Sức khỏe,toothache,đau răng,ˈtuːθeɪk,n,He went to the dentist with a toothache.,Anh ấy đến nha sĩ vì đau răng.
+Sức khỏe,rest,nghỉ ngơi,rest,v,You should rest after the game.,Bạn nên nghỉ ngơi sau trận đấu.
+Sức khỏe,healthy,khỏe mạnh,ˈhelθi,adj,Fruit can be part of a healthy diet.,Trái cây có thể là một phần của chế độ ăn lành mạnh.
+Công việc,office,văn phòng,ˈɑːfɪs,n,She left her phone at the office.,Cô ấy để điện thoại ở văn phòng.
+Công việc,meeting,cuộc họp,ˈmiːtɪŋ,n,Our meeting starts at ten.,Cuộc họp của chúng tôi bắt đầu lúc mười giờ.
+Công việc,manager,quản lý,ˈmænɪdʒər,n,Ask the manager about the schedule.,Hãy hỏi quản lý về lịch trình.
+Công việc,worker,người lao động,ˈwɜːrkər,n,The worker repaired the door.,Người lao động đã sửa cánh cửa.
+Công việc,email,thư điện tử,ˈiːmeɪl,n,Send me an email after the meeting.,Hãy gửi tôi một thư điện tử sau cuộc họp.
+Công việc,report,báo cáo,rɪˈpɔːrt,n,I finished the report this morning.,Tôi hoàn thành báo cáo sáng nay.
+Công việc,schedule,lịch trình,ˈskedʒuːl,n,Check your schedule for next week.,Hãy kiểm tra lịch của bạn cho tuần tới.
+Công việc,project,dự án,ˈprɑːdʒekt,n,We are working on a group project.,Chúng tôi đang làm một dự án nhóm.
+Công việc,task,nhiệm vụ,tæsk,n,This task takes about ten minutes.,Nhiệm vụ này mất khoảng mười phút.
+Công việc,salary,tiền lương,ˈsæləri,n,His salary is paid once a month.,Lương của anh ấy được trả mỗi tháng một lần.

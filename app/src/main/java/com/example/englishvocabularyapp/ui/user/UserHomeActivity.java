@@ -23,11 +23,14 @@ import com.example.englishvocabularyapp.utils.ImageUtils;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.List;
 
 public class UserHomeActivity extends AppCompatActivity {
 
     private ActivityUserHomeBinding binding;
     private FirebaseManager firebaseManager;
+    private VocabularyStore vocabularyStore;
+    private VocabularyStore.Word featuredWord;
     private int currentGoalMinutes = Constants.DEFAULT_DAILY_GOAL_MINUTES;
     private int todayLearnedMinutes = 0;
 
@@ -86,7 +89,7 @@ public class UserHomeActivity extends AppCompatActivity {
                 startActivity(new Intent(this, DailyGoalActivity.class)));
 
         binding.cardDueReview.setOnClickListener(v ->
-                Toast.makeText(this, "Ôn tập từ vựng đến hạn hôm nay SRS (Module của Toản)", Toast.LENGTH_SHORT).show());
+                startActivity(VocabularyActivity.intent(this, VocabularyActivity.DUE)));
 
         binding.cardStatMastered.setOnClickListener(v ->
                 Toast.makeText(this, "Chi tiết từ vựng đã thuộc (Sẽ gắn dữ liệu sau)", Toast.LENGTH_SHORT).show());
@@ -101,13 +104,17 @@ public class UserHomeActivity extends AppCompatActivity {
                 startActivityNoAnimation(StudyActivity.class));
 
         binding.cardContinueLearning.setOnClickListener(v ->
-                Toast.makeText(this, "Tiếp tục học bộ từ gần đây (Module của Toản)", Toast.LENGTH_SHORT).show());
+                startActivity(VocabularyActivity.intent(this, VocabularyActivity.RECENT)));
 
         binding.cardWordOfTheDay.setOnClickListener(v ->
-                Toast.makeText(this, "Chi tiết từ vựng của ngày (Sẽ gắn dữ liệu sau)", Toast.LENGTH_SHORT).show());
-
-        binding.btnWotdFavorite.setOnClickListener(v ->
-                Toast.makeText(this, "Đã lưu vào Sổ tay từ vựng yêu thích (Sẽ gắn dữ liệu sau)", Toast.LENGTH_SHORT).show());
+                startActivity(VocabularyActivity.intent(this, VocabularyActivity.DAILY)));
+        binding.btnWotdFavorite.setOnClickListener(v -> {
+            if (featuredWord != null) {
+                boolean saved = vocabularyStore.isSaved(VocabularyStore.FAVORITES, featuredWord);
+                vocabularyStore.setSaved(VocabularyStore.FAVORITES, featuredWord, !saved);
+                updateFavoriteButton();
+            }
+        });
     }
 
     @Override
@@ -117,6 +124,43 @@ public class UserHomeActivity extends AppCompatActivity {
             binding.bottomNav.setSelectedItemId(R.id.nav_home);
         }
         loadUserAndDailyProgress();
+        refreshDailyVocabulary();
+    }
+
+    private void refreshDailyVocabulary() {
+        if (firebaseManager.getCurrentUid() == null) {
+            return;
+        }
+        vocabularyStore = new VocabularyStore(this);
+        binding.tvDueCountBadge.setText(vocabularyStore.dueWords().size() + " từ đến hạn hôm nay");
+        List<VocabularyStore.Word> recent = vocabularyStore.lastWords();
+        if (!recent.isEmpty()) {
+            int index = Math.min(vocabularyStore.lastIndex(), recent.size() - 1);
+            binding.tvRecentDeckTitle.setText(recent.get(index).english);
+            binding.tvRecentDeckProgress.setText("Thẻ " + (index + 1) + " / " + recent.size());
+            binding.progressRecentDeck.setProgress((index + 1) * 100 / recent.size());
+        } else {
+            binding.tvRecentDeckTitle.setText("Chưa có bộ từ đang học");
+            binding.tvRecentDeckProgress.setText("Chọn một bộ từ để bắt đầu học");
+            binding.progressRecentDeck.setProgress(0);
+        }
+        int day = vocabularyStore.dayIndex();
+        List<VocabularyStore.Word> words = vocabularyStore.dailyWords(day);
+        featuredWord = words.isEmpty() ? null : words.get(0);
+        binding.tvWotdWord.setText(featuredWord == null ? "Từ vựng hằng ngày" : featuredWord.english);
+        binding.tvWotdPhonetic.setText(featuredWord == null || featuredWord.ipa.isEmpty()
+                ? "" : "/" + featuredWord.ipa + "/");
+        binding.tvWotdMeaning.setText(featuredWord == null ? "Chưa đọc được CSV." : featuredWord.meaning);
+        binding.tvWotdExample.setText(words.isEmpty() ? ""
+                : "Ngày " + (day + 1) + " · Xem " + words.size() + " từ");
+        updateFavoriteButton();
+    }
+
+    private void updateFavoriteButton() {
+        binding.btnWotdFavorite.setEnabled(featuredWord != null);
+        boolean saved = featuredWord != null
+                && vocabularyStore.isSaved(VocabularyStore.FAVORITES, featuredWord);
+        binding.btnWotdFavorite.setText(saved ? "Bỏ lưu" : "Lưu từ");
     }
 
     private void loadUserAndDailyProgress() {

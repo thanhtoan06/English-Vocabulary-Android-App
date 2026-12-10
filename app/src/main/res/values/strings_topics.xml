@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="topics_title">Bộ từ theo chủ đề</string>
+    <string name="topics_back">Quay lại</string>
+    <string name="topics_empty">Chưa có bộ từ mẫu.</string>
+    <string name="topics_load_error">Không đọc được bộ từ mẫu.</string>
+    <string name="topics_word_row">%1$s → %2$s</string>
+</resources>
