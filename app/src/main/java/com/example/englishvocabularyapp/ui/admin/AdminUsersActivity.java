@@ -100,6 +100,8 @@ public class AdminUsersActivity extends AppCompatActivity {
     private void openAdminSection(int section) {
         if (section == R.id.nav_admin_stats) {
             startActivity(new Intent(this, AdminStatsActivity.class));
+        } else if (section == R.id.nav_admin_profile) {
+            startActivity(new Intent(this, AdminProfileActivity.class));
         } else {
             Intent intent = new Intent(this, AdminHomeActivity.class);
             intent.putExtra(AdminHomeActivity.EXTRA_ADMIN_SECTION, section);

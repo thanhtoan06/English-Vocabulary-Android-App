@@ -99,6 +99,8 @@ public class AdminStatsActivity extends AppCompatActivity {
             return;
         } else if (section == R.id.nav_admin_users) {
             intent = new Intent(this, AdminUsersActivity.class);
+        } else if (section == R.id.nav_admin_profile) {
+            intent = new Intent(this, AdminProfileActivity.class);
         } else {
             intent = new Intent(this, AdminHomeActivity.class);
             intent.putExtra(AdminHomeActivity.EXTRA_ADMIN_SECTION, section);

@@ -128,6 +128,11 @@ public class AdminHomeActivity extends AppCompatActivity {
                 finish();
                 return false;
             }
+            if (item.getItemId() == R.id.nav_admin_profile) {
+                startActivity(new Intent(this, AdminProfileActivity.class));
+                finish();
+                return false;
+            }
             adminSection = item.getItemId();
             renderSection();
             return true;
@@ -204,6 +209,11 @@ public class AdminHomeActivity extends AppCompatActivity {
             }
             if (adminSection == R.id.nav_admin_users) {
                 startActivity(new Intent(this, AdminUsersActivity.class));
+                finish();
+                return;
+            }
+            if (adminSection == R.id.nav_admin_profile) {
+                startActivity(new Intent(this, AdminProfileActivity.class));
                 finish();
                 return;
             }

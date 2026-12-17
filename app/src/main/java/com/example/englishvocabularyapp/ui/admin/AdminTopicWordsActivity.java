@@ -191,7 +191,7 @@ public class AdminTopicWordsActivity extends AppCompatActivity {
             String id = matches.get(position);
             Entry entry = catalog.words.get(id);
                 row.title.setText(entry.word + "  ·  " + entry.partOfSpeech);
-                row.detail.setText("/" + entry.ipa + "/  ·  " + entry.meaning);
+                row.detail.setText(entry.meaning);
                 row.edit.setContentDescription(getString(R.string.catalog_edit) + " " + entry.word);
                 row.edit.setOnClickListener(view -> editWord(id));
                 row.delete.setContentDescription(getString(R.string.catalog_delete) + " " + entry.word);

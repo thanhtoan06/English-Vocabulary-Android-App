@@ -27,6 +27,9 @@
             android:name=".ui.admin.AdminStatsActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.admin.AdminProfileActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.admin.AdminUsersActivity"
             android:exported="false" />
         <activity
@@ -44,6 +47,9 @@
             android:exported="false" />
         <activity
             android:name=".ui.user.VocabularyActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.VocabularyWordDetailActivity"
             android:exported="false" />
         <activity
             android:name=".ui.user.TopicsActivity"

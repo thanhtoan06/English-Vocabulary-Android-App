@@ -17,6 +17,7 @@ import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.catalog.CatalogRepository;
 import com.example.englishvocabularyapp.databinding.ActivityTopicsBinding;
 import com.example.englishvocabularyapp.databinding.ItemTopicProgressBinding;
+import com.example.englishvocabularyapp.databinding.ItemVocabularyWordBinding;
 import com.example.englishvocabularyapp.ui.user.VocabularyStore.Word;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 
@@ -152,7 +153,17 @@ public class TopicsActivity extends AppCompatActivity {
         for (Word word : words) {
             lines.add(getString(R.string.topics_word_row, word.english, word.meaning));
         }
-        binding.listTopics.setAdapter(new ArrayAdapter<>(this, R.layout.item_topic_text, lines));
+        binding.listTopics.setAdapter(new ArrayAdapter<String>(this, R.layout.item_vocabulary_word, lines) {
+            @Override
+            public View getView(int position, View oldView, ViewGroup parent) {
+                ItemVocabularyWordBinding row = oldView == null
+                        ? ItemVocabularyWordBinding.inflate(getLayoutInflater(), parent, false)
+                        : ItemVocabularyWordBinding.bind(oldView);
+                row.tvWord.setText(lines.get(position));
+                row.btnDetails.setOnClickListener(view -> openWordDetails(words.get(position)));
+                return row.getRoot();
+            }
+        });
         binding.btnTopicFlashcards.setVisibility(store == null ? View.GONE : View.VISIBLE);
         binding.btnTopicPractice.setVisibility(store == null ? View.GONE : View.VISIBLE);
         binding.btnTopicPractice.setOnClickListener(view -> {
@@ -160,8 +171,12 @@ public class TopicsActivity extends AppCompatActivity {
             startActivity(PracticeActivity.forSelectedVocabulary(this));
         });
         binding.btnTopicFlashcards.setOnClickListener(view -> startActivity(VocabularyActivity.forTopic(this, topic)));
-        binding.listTopics.setOnItemClickListener(store == null ? null : (parent, view, position, id) ->
-                startActivity(VocabularyActivity.forWord(this, words.get(position).id)));
+        binding.listTopics.setOnItemClickListener((parent, view, position, id) ->
+                openWordDetails(words.get(position)));
+    }
+
+    private void openWordDetails(Word word) {
+        startActivity(VocabularyWordDetailActivity.intent(this, word.id));
     }
 
     @Override

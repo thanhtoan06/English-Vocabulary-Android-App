@@ -77,6 +77,11 @@ public class AdminUserDetailActivity extends AppCompatActivity {
             finish();
             return;
         }
+        if (section == R.id.nav_admin_profile) {
+            startActivity(new Intent(this, AdminProfileActivity.class));
+            finish();
+            return;
+        }
         Intent intent = new Intent(this, AdminHomeActivity.class);
         intent.putExtra(AdminHomeActivity.EXTRA_ADMIN_SECTION, section);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);

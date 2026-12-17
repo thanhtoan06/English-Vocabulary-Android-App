@@ -23,6 +23,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.databinding.ActivityVocabularyBinding;
+import com.example.englishvocabularyapp.databinding.ItemVocabularyWordBinding;
 import com.example.englishvocabularyapp.ui.user.VocabularyStore.Word;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.example.englishvocabularyapp.utils.WordSpeaker;
@@ -251,7 +252,26 @@ public class VocabularyActivity extends AppCompatActivity {
         for (Word word : words) {
             labels.add(getString(R.string.topics_word_row, word.english, word.meaning));
         }
-        showRows(labels, onSelect);
+        showVocabularyRows(words, labels, onSelect);
+    }
+
+    private void showVocabularyRows(List<Word> words, List<String> labels, IntConsumer onSelect) {
+        binding.listWords.setVisibility(View.VISIBLE);
+        binding.listWords.setAdapter(new ArrayAdapter<String>(this, R.layout.item_vocabulary_word, labels) {
+            @Override
+            public View getView(int position, View oldView, android.view.ViewGroup parent) {
+                ItemVocabularyWordBinding row = oldView == null
+                        ? ItemVocabularyWordBinding.inflate(getLayoutInflater(), parent, false)
+                        : ItemVocabularyWordBinding.bind(oldView);
+                row.tvWord.setText(labels.get(position));
+                row.btnDetails.setOnClickListener(view ->
+                        startActivity(VocabularyWordDetailActivity.intent(
+                                VocabularyActivity.this, words.get(position).id)));
+                return row.getRoot();
+            }
+        });
+        binding.listWords.setOnItemClickListener(onSelect == null ? null
+                : (parent, view, position, id) -> onSelect.accept(position));
     }
 
     private void showDaily() {
@@ -517,7 +537,7 @@ public class VocabularyActivity extends AppCompatActivity {
             labels.add((selected.contains(word.id) ? "Đã thêm · " : "")
                     + getString(R.string.topics_word_row, word.english, word.meaning));
         }
-        showRows(labels, index -> {
+        showVocabularyRows(available, labels, index -> {
             Word word = available.get(index);
             store.setSaved(key, word, !store.isSaved(key, word));
             int first = binding.listWords.getFirstVisiblePosition();

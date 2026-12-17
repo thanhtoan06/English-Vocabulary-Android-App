@@ -71,6 +71,16 @@
     <string name="word_of_day">Từ vựng của ngày</string>
     <string name="placeholder_ipa">/—/</string>
     <string name="save_word">Lưu từ</string>
+    <string name="remove_saved_word">Bỏ lưu từ</string>
+    <string name="view_word_details">Chi tiết</string>
+    <string name="word_detail_title">Chi tiết từ vựng</string>
+    <string name="word_detail_topic">Chủ đề: %1$s</string>
+    <string name="word_detail_ipa_label">Phiên âm quốc tế (IPA)</string>
+    <string name="word_detail_part_of_speech_label">Loại từ</string>
+    <string name="word_detail_meaning_label">Nghĩa tiếng Việt</string>
+    <string name="word_detail_example_en_label">Câu ví dụ tiếng Anh</string>
+    <string name="word_detail_example_vi_label">Nghĩa câu ví dụ</string>
+    <string name="word_detail_login_to_save">Đăng nhập để lưu từ yêu thích.</string>
     <string name="missing_word">Chưa có dữ liệu từ vựng</string>
     <string name="learning_overview">Tổng quan học tập</string>
     <string name="words_mastered">Từ đã thuộc</string>

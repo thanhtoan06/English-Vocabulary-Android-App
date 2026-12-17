@@ -52,7 +52,7 @@
             android:maxLines="3"
             android:textColor="@color/text_secondary"
             android:textSize="14sp"
-            tools:text="Chủ đề: Chủ đề mẫu&#10;/Phiên âm IPA/ · Nghĩa tiếng Việt" />
+            tools:text="Nghĩa tiếng Việt" />
     </LinearLayout>
 
     <ImageButton

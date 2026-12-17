@@ -29,6 +29,17 @@
     </string-array>
     <string name="admin_stats_loading">Đang tải thống kê…</string>
     <string name="admin_profile_title">Hồ sơ Admin</string>
+    <string name="admin_profile_avatar">Ảnh đại diện quản trị viên</string>
+    <string name="admin_profile_role">Quản trị viên</string>
+    <string name="admin_profile_email_label">Email</string>
+    <string name="admin_profile_created_label">Ngày tạo tài khoản</string>
+    <string name="admin_profile_username_value">@%1$s</string>
+    <string name="admin_profile_unknown">Chưa cập nhật</string>
+    <string name="admin_profile_edit_account">Chỉnh sửa thông tin tài khoản</string>
+    <string name="admin_profile_loading">Đang tải hồ sơ Admin…</string>
+    <string name="admin_profile_load_error">Không tải được hồ sơ Admin.</string>
+    <string name="admin_profile_logout_title">Đăng xuất khỏi tài khoản?</string>
+    <string name="admin_profile_logout_message">Bạn có chắc chắn muốn đăng xuất khỏi tài khoản quản trị viên?</string>
     <string name="admin_section_coming_soon">Mục này sẽ được triển khai sau.</string>
     <string name="admin_user_search">Tìm theo họ tên hoặc email</string>
     <string name="admin_users_loading">Đang tải tài khoản người học…</string>
