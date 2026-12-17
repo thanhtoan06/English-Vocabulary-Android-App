@@ -189,10 +189,20 @@ final class VocabularyStore {
         long today = StudyClock.today();
         List<Word> result = new ArrayList<>();
         for (Word word : allWords()) {
-            long dueDay = number(data.get(key(PROGRESS, word.id)), "dueDay", Long.MAX_VALUE);
+            long dueDay = dueDay(word);
             if (day == today ? dueDay <= today : dueDay == day) result.add(word);
         }
         return result;
+    }
+
+    long dueDay(Word word) {
+        return number(data.get(key(PROGRESS, word.id)), "dueDay", Long.MAX_VALUE);
+    }
+
+    long overdueDays(Word word) {
+        long due = dueDay(word);
+        long today = StudyClock.today();
+        return due < today ? today - due : 0L;
     }
 
     private void saveSelection(String path, List<Word> items, int index) {

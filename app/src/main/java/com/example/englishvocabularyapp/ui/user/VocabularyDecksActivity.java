@@ -3,7 +3,9 @@ package com.example.englishvocabularyapp.ui.user;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
@@ -18,6 +20,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.catalog.CatalogRepository;
@@ -66,6 +69,8 @@ public class VocabularyDecksActivity extends AppCompatActivity {
 
         binding = ActivityVocabularyDecksBinding.inflate(getLayoutInflater());
         WindowCompat.enableEdgeToEdge(getWindow());
+        new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightStatusBars(false);
         setContentView(binding.getRoot());
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (root, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
@@ -83,6 +88,20 @@ public class VocabularyDecksActivity extends AppCompatActivity {
         binding.btnCreateFolder.setOnClickListener(view -> editFolder(null));
         binding.btnCsv.setOnClickListener(view ->
                 csvLauncher.launch(VocabularyCsvActivity.intent(this, null)));
+        binding.deckSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                render();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -137,7 +156,12 @@ public class VocabularyDecksActivity extends AppCompatActivity {
         binding.btnCreateFolder.setVisibility(atRoot ? View.VISIBLE : View.GONE);
         binding.btnCsv.setVisibility(atRoot ? View.VISIBLE : View.GONE);
 
-        binding.listDecks.setAdapter(new VocabularyDecksAdapter(this, store, folder,
+        boolean hasItems = atRoot
+                ? !store.folders.names().isEmpty() || !store.decks().isEmpty()
+                : !store.folders.decks(folder).isEmpty();
+        binding.deckSearchBox.setVisibility(hasItems ? View.VISIBLE : View.GONE);
+        String query = binding.deckSearch.getText() == null ? "" : binding.deckSearch.getText().toString();
+        binding.listDecks.setAdapter(new VocabularyDecksAdapter(this, store, folder, query,
                 this::openFolder,
                 name -> startActivity(VocabularyDeckActivity.intent(this, name)),
                 this::editDeck,
@@ -146,6 +170,9 @@ public class VocabularyDecksActivity extends AppCompatActivity {
 
     private void openFolder(String name) {
         folder = name;
+        if (binding.deckSearch.getText() != null) {
+            binding.deckSearch.setText("");
+        }
         render();
     }
 

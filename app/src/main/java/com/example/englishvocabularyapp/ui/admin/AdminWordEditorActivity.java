@@ -46,6 +46,7 @@ public class AdminWordEditorActivity extends AppCompatActivity {
         WindowCompat.enableEdgeToEdge(getWindow());
         binding = ActivityAdminWordEditorBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        WindowCompat.getInsetsController(getWindow(), binding.getRoot()).setAppearanceLightStatusBars(false);
         repository = new CatalogRepository(this);
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (root, insets) -> {
@@ -61,6 +62,11 @@ public class AdminWordEditorActivity extends AppCompatActivity {
 
         wordId = getIntent().getStringExtra(EXTRA_WORD_ID);
         initialTopicId = getIntent().getStringExtra(EXTRA_TOPIC_ID);
+        if (wordId != null) {
+            binding.screenTitle.setText(R.string.catalog_edit_word);
+        } else {
+            binding.screenTitle.setText(R.string.catalog_add_word);
+        }
         binding.backButton.setOnClickListener(view -> finish());
         binding.cancel.setOnClickListener(view -> finish());
         binding.save.setOnClickListener(view -> save());

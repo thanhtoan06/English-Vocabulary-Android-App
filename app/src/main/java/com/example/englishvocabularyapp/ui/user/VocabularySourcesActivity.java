@@ -102,11 +102,16 @@ public class VocabularySourcesActivity extends AppCompatActivity {
 
     private void render() {
         sources = buildSources();
-        binding.content.tvDescription.setText(sources.isEmpty()
+        boolean empty = sources.isEmpty();
+        binding.content.tvDescription.setText(empty
                 ? R.string.vocabulary_sources_empty
                 : R.string.vocabulary_sources_description);
-        binding.content.listWords.setVisibility(sources.isEmpty() ? View.GONE : View.VISIBLE);
-        binding.content.btnPrimary.setVisibility(sources.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.content.emptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
+        if (empty) {
+            binding.content.tvEmptyMessage.setText(R.string.vocabulary_sources_empty);
+        }
+        binding.content.listWords.setVisibility(empty ? View.GONE : View.VISIBLE);
+        binding.content.btnPrimary.setVisibility(empty ? View.GONE : View.VISIBLE);
 
         List<String> labels = new ArrayList<>();
         for (Source source : sources) labels.add(source.label);
@@ -186,8 +191,7 @@ public class VocabularySourcesActivity extends AppCompatActivity {
             finish();
             return;
         }
-        store.startSession(words, 0);
-        startActivity(new Intent(this, FlashcardActivity.class));
+        FlashcardSessionLauncher.launch(this, store, words);
     }
 
     private static final class Source {

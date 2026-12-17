@@ -84,9 +84,17 @@
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/topicBox"
-                        style="@style/CatalogField"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
                         android:hint="@string/catalog_select_topic"
-                        app:endIconMode="dropdown_menu">
+                        app:boxBackgroundColor="@color/surface"
+                        app:boxCornerRadiusBottomEnd="16dp"
+                        app:boxCornerRadiusBottomStart="16dp"
+                        app:boxCornerRadiusTopEnd="16dp"
+                        app:boxCornerRadiusTopStart="16dp"
+                        app:boxStrokeColor="@color/border">
 
                         <com.google.android.material.textfield.MaterialAutoCompleteTextView
                             android:id="@+id/topicSelector"
@@ -94,6 +102,11 @@
                             android:layout_height="wrap_content"
                             android:inputType="textCapWords|textNoSuggestions"
                             android:maxLines="1"
+                            android:paddingStart="16dp"
+                            android:paddingTop="15dp"
+                            android:paddingEnd="16dp"
+                            android:paddingBottom="15dp"
+                            android:textSize="15sp"
                             tools:text="Chủ đề mẫu" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -259,16 +272,24 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/cancel"
             style="@style/AppButton.Outline"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minHeight="48dp"
             android:text="@string/catalog_cancel" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/save"
             style="@style/AppButton"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:layout_marginStart="8dp"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minHeight="48dp"
             android:text="@string/catalog_save" />
     </LinearLayout>
 </LinearLayout>

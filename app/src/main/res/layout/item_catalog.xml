@@ -4,14 +4,15 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_surface"
+    android:background="@drawable/bg_word_card"
+    android:descendantFocusability="blocksDescendants"
     android:foreground="?attr/selectableItemBackground"
     android:gravity="center_vertical"
     android:minHeight="80dp"
     android:orientation="horizontal"
-    android:descendantFocusability="blocksDescendants"
     android:paddingStart="14dp"
-    android:paddingEnd="6dp">
+    android:paddingEnd="10dp"
+    android:stateListAnimator="@animator/press_feedback">
 
     <ImageView
         android:id="@+id/icon"
@@ -27,6 +28,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
+        android:layout_marginEnd="6dp"
         android:layout_weight="1"
         android:orientation="vertical"
         android:paddingTop="13dp"
@@ -36,9 +38,9 @@
             android:id="@+id/title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/text_primary"
             android:ellipsize="end"
             android:maxLines="2"
+            android:textColor="@color/primary_dark"
             android:textSize="16sp"
             android:textStyle="bold"
             tools:text="Tên chủ đề" />
@@ -48,32 +50,36 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="@color/text_secondary"
             android:ellipsize="end"
+            android:lineSpacingExtra="2dp"
             android:maxLines="3"
-            android:textSize="14sp"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
             tools:text="— từ" />
     </LinearLayout>
 
     <ImageButton
         android:id="@+id/edit"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:layout_marginEnd="6dp"
+        android:background="@drawable/bg_tint"
         android:contentDescription="@string/catalog_edit"
         android:focusable="false"
-        android:padding="12dp"
+        android:padding="9dp"
         android:src="@drawable/ic_edit"
+        android:stateListAnimator="@animator/press_feedback"
         app:tint="@color/primary" />
 
     <ImageButton
         android:id="@+id/delete"
-        android:layout_width="44dp"
-        android:layout_height="48dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:background="@drawable/bg_rose"
         android:contentDescription="@string/catalog_delete"
         android:focusable="false"
-        android:padding="12dp"
+        android:padding="9dp"
         android:src="@drawable/ic_delete"
+        android:stateListAnimator="@animator/press_feedback"
         app:tint="@color/error" />
 </LinearLayout>

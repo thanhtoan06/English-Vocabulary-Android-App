@@ -59,7 +59,6 @@ public class ProfileActivity extends AppCompatActivity {
         firebaseManager = FirebaseManager.getInstance();
 
         TabNavigation.bind(this, R.id.nav_profile);
-        binding.btnBack.setOnClickListener(v -> finish());
         binding.menuEditAccount.setOnClickListener(v ->
                 startActivity(new Intent(this, EditProfileActivity.class)));
         binding.menuDailyGoal.setOnClickListener(v -> {
@@ -105,9 +104,14 @@ public class ProfileActivity extends AppCompatActivity {
                     binding.tvCurrentStreak.setText(user.getCurrentStreak() + " ngày");
                     binding.tvLongestStreak.setText(user.getLongestStreak() + " ngày");
 
-                    String joinedDate = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
-                            .format(new Date(user.getCreatedAt()));
-                    binding.tvJoinedDate.setText("Ngày tham gia: " + joinedDate);
+                    if (user.getCreatedAt() > 0) {
+                        String joinedDate = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+                                .format(new Date(user.getCreatedAt()));
+                        binding.rowJoinedDate.setVisibility(View.VISIBLE);
+                        binding.tvJoinedDate.setText("Ngày tham gia: " + joinedDate);
+                    } else {
+                        binding.rowJoinedDate.setVisibility(View.GONE);
+                    }
 
                     Bitmap bitmap = ImageUtils.base64ToBitmap(user.getAvatarBase64());
                     if (bitmap != null) {

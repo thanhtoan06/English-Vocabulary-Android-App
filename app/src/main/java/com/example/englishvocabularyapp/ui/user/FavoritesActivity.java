@@ -137,9 +137,16 @@ public class FavoritesActivity extends AppCompatActivity {
             binding.tvDescription.setText(getString(
                     R.string.favorites_count, matches.size(), saved.size()));
         }
-        binding.listWords.setVisibility(matches.isEmpty() ? View.GONE : View.VISIBLE);
+        boolean empty = matches.isEmpty();
+        binding.emptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
+        if (empty) {
+            binding.tvEmptyMessage.setText(saved.isEmpty()
+                    ? R.string.favorites_empty : R.string.favorites_no_matches);
+        }
+        binding.listWords.setVisibility(empty ? View.GONE : View.VISIBLE);
         binding.listWords.setAdapter(new FavoriteWordsAdapter(
-                this, matches, store, this::speak, this::removeFavorite));
+                this, matches, store, this::speak, this::removeFavorite,
+                word -> startActivity(VocabularyWordDetailActivity.intent(this, word.id))));
         binding.listWords.setOnItemClickListener((parent, view, position, id) ->
                 startActivity(VocabularyWordDetailActivity.intent(this, matches.get(position).id)));
         boolean hasMatches = !matches.isEmpty();
@@ -149,9 +156,7 @@ public class FavoritesActivity extends AppCompatActivity {
 
     private void openFlashcards() {
         List<Word> matches = visibleFavorites();
-        if (matches.isEmpty()) return;
-        store.startSession(matches, 0);
-        startActivity(new Intent(this, FlashcardActivity.class));
+        FlashcardSessionLauncher.launch(this, store, matches);
     }
 
     private void openPractice() {

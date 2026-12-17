@@ -63,6 +63,7 @@ public class FlashcardActivity extends AppCompatActivity {
             return insets;
         });
         binding.btnBack.setOnClickListener(view -> finish());
+        binding.btnFavorite.setOnClickListener(view -> toggleFavorite());
         binding.cardSurface.setOnClickListener(view -> flipCard());
         binding.cardSurface.setOnTouchListener(new CardSwipe(binding.cardSurface, this::moveCard));
         binding.btnPrevious.setOnClickListener(view -> moveCard(-1));
@@ -102,6 +103,11 @@ public class FlashcardActivity extends AppCompatActivity {
         binding.tvTitle.setText(R.string.flashcard_title);
         binding.tvDescription.setText(getString(
                 R.string.flashcard_description, index + 1, words.size(), word.topic));
+        int percent = (index + 1) * 100 / words.size();
+        binding.progressFlashcard.setProgressCompat(percent, true);
+        binding.tvCardTopic.setText(word.topic.isEmpty()
+                ? getString(R.string.flashcard_word_label) : word.topic);
+        updateFavoriteIcon(word);
         binding.cardSurface.setVisibility(View.VISIBLE);
         binding.cardSurface.setFocusable(true);
         binding.cardSurface.setCameraDistance(8000f * getResources().getDisplayMetrics().density);
@@ -165,6 +171,23 @@ public class FlashcardActivity extends AppCompatActivity {
         binding.btnForgot.setOnClickListener(view -> rateCard(1));
         binding.btnHard.setOnClickListener(view -> rateCard(3));
         binding.btnRemembered.setOnClickListener(view -> rateCard(7));
+    }
+
+    private void toggleFavorite() {
+        if (store == null || words == null || index < 0 || index >= words.size()) return;
+        Word word = words.get(index);
+        boolean saved = store.isSaved(VocabularyStore.FAVORITES, word);
+        store.setSaved(VocabularyStore.FAVORITES, word, !saved);
+        updateFavoriteIcon(word);
+    }
+
+    private void updateFavoriteIcon(Word word) {
+        if (store == null) return;
+        boolean saved = store.isSaved(VocabularyStore.FAVORITES, word);
+        binding.btnFavorite.setImageResource(saved ? R.drawable.ic_star : R.drawable.ic_star_outline);
+        binding.btnFavorite.setColorFilter(getColor(saved ? R.color.warning : R.color.text_hint));
+        binding.btnFavorite.setContentDescription(getString(
+                saved ? R.string.remove_saved_word : R.string.save_word));
     }
 
     private void rateCard(int days) {

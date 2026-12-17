@@ -25,7 +25,10 @@ public class DailyVocabularyActivity extends AppCompatActivity {
     private ActivityDailyVocabularyBinding binding;
     private VocabularyStore store;
     private ListenerRegistration catalogWatch;
+    private List<Word> allWords;
     private List<Word> words;
+    private VocabularyWordAdapter wordAdapter;
+    private WordListFilter wordFilter;
     private final Runnable dataChanged = () -> {
         store.reload();
         render();
@@ -59,6 +62,7 @@ public class DailyVocabularyActivity extends AppCompatActivity {
         });
         binding.btnBack.setOnClickListener(view -> finish());
         binding.content.btnPrimary.setOnClickListener(view -> openFlashcards());
+        wordFilter = new WordListFilter(this, binding.content.wordFilters, this::applyFilters);
         render();
     }
 
@@ -84,17 +88,41 @@ public class DailyVocabularyActivity extends AppCompatActivity {
         super.onPause();
     }
 
+    @Override
+    protected void onDestroy() {
+        if (wordAdapter != null) wordAdapter.close();
+        super.onDestroy();
+    }
+
     private void render() {
         int day = store.dayIndex();
-        words = store.dailyWords(day);
-        binding.content.tvDescription.setText(words.isEmpty()
+        allWords = store.dailyWords(day);
+        wordFilter.bind(allWords, true, true);
+        applyFilters();
+    }
+
+    private void applyFilters() {
+        int day = store.dayIndex();
+        words = wordFilter.apply(allWords, store);
+        boolean empty = words.isEmpty();
+        boolean sourceEmpty = allWords == null || allWords.isEmpty();
+        binding.content.tvDescription.setText(sourceEmpty
                 ? getString(R.string.vocabulary_daily_empty)
                 : getString(R.string.vocabulary_daily_description, day + 1, words.size()));
-        binding.content.btnPrimary.setVisibility(words.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.content.btnPrimary.setVisibility(empty ? View.GONE : View.VISIBLE);
         binding.content.btnPrimary.setText(R.string.vocabulary_study_by_flashcard);
-        binding.content.listWords.setVisibility(words.isEmpty() ? View.GONE : View.VISIBLE);
-        binding.content.listWords.setAdapter(new VocabularyWordAdapter(this, words, store,
-                position -> openWordDetails(words.get(position)), this::openWordDetails));
+        binding.content.emptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
+        if (empty) {
+            binding.content.tvEmptyMessage.setText(sourceEmpty
+                    ? R.string.vocabulary_daily_empty : R.string.favorites_no_matches);
+        }
+        binding.content.listWords.setVisibility(empty ? View.GONE : View.VISIBLE);
+        if (wordAdapter != null) wordAdapter.close();
+        wordAdapter = new VocabularyWordAdapter(this, words, store,
+                position -> openWordDetails(words.get(position)), this::openWordDetails,
+                word -> word.topic.isEmpty() ? null
+                        : new VocabularyWordAdapter.MetaBadge(word.topic, false));
+        binding.content.listWords.setAdapter(wordAdapter);
         binding.content.listWords.setOnItemClickListener((parent, view, position, id) ->
                 openWordDetails(words.get(position)));
     }
@@ -104,8 +132,6 @@ public class DailyVocabularyActivity extends AppCompatActivity {
     }
 
     private void openFlashcards() {
-        if (words.isEmpty()) return;
-        store.startSession(words, 0);
-        startActivity(new Intent(this, FlashcardActivity.class));
+        FlashcardSessionLauncher.launch(this, store, words);
     }
 }

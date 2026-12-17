@@ -2,31 +2,43 @@
     <item android:state_enabled="true" android:state_pressed="true">
         <set android:ordering="together">
             <objectAnimator
-                android:duration="90"
-                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:duration="100"
+                android:interpolator="@android:interpolator/decelerate_cubic"
                 android:propertyName="scaleX"
-                android:valueTo="0.975"
+                android:valueTo="0.96"
                 android:valueType="floatType" />
             <objectAnimator
-                android:duration="90"
-                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:duration="100"
+                android:interpolator="@android:interpolator/decelerate_cubic"
                 android:propertyName="scaleY"
-                android:valueTo="0.975"
+                android:valueTo="0.96"
+                android:valueType="floatType" />
+            <objectAnimator
+                android:duration="100"
+                android:interpolator="@android:interpolator/decelerate_cubic"
+                android:propertyName="alpha"
+                android:valueTo="0.92"
                 android:valueType="floatType" />
         </set>
     </item>
     <item>
         <set android:ordering="together">
             <objectAnimator
-                android:duration="140"
-                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:duration="180"
+                android:interpolator="@android:anim/overshoot_interpolator"
                 android:propertyName="scaleX"
                 android:valueTo="1.0"
                 android:valueType="floatType" />
             <objectAnimator
-                android:duration="140"
-                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:duration="180"
+                android:interpolator="@android:anim/overshoot_interpolator"
                 android:propertyName="scaleY"
+                android:valueTo="1.0"
+                android:valueType="floatType" />
+            <objectAnimator
+                android:duration="150"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="alpha"
                 android:valueTo="1.0"
                 android:valueType="floatType" />
         </set>

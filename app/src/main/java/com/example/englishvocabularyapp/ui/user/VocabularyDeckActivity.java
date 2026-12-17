@@ -12,6 +12,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.catalog.CatalogRepository;
@@ -28,6 +29,9 @@ public class VocabularyDeckActivity extends AppCompatActivity {
 
     private ActivityVocabularyDeckBinding binding;
     private VocabularyStore store;
+    private VocabularyWordAdapter wordAdapter;
+    private WordListFilter wordFilter;
+    private List<Word> allWords;
     private ListenerRegistration catalogWatch;
     private String deckName;
     private final Runnable dataChanged = () -> {
@@ -70,6 +74,8 @@ public class VocabularyDeckActivity extends AppCompatActivity {
 
         binding = ActivityVocabularyDeckBinding.inflate(getLayoutInflater());
         WindowCompat.enableEdgeToEdge(getWindow());
+        new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightStatusBars(false);
         setContentView(binding.getRoot());
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (root, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
@@ -90,6 +96,7 @@ public class VocabularyDeckActivity extends AppCompatActivity {
         binding.btnFlashcards.setOnClickListener(view -> openFlashcards());
         binding.btnPractice.setOnClickListener(view -> openPractice());
         binding.btnManage.setOnClickListener(view -> showManageOptions());
+        wordFilter = new WordListFilter(this, binding.wordFilters, this::applyWordFilter);
     }
 
     @Override
@@ -122,17 +129,51 @@ public class VocabularyDeckActivity extends AppCompatActivity {
             return;
         }
         String key = VocabularyStore.deckKey(deckName);
-        List<Word> words = store.savedWords(key);
+        allWords = store.savedWords(key);
         String description = store.deckDescription(deckName);
         binding.tvTitle.setText(deckName);
         binding.tvDescription.setText(description.isEmpty() ? getString(
-                R.string.total_words, words.size()) : getString(
-                R.string.vocabulary_deck_description_and_count, description, words.size()));
+                R.string.total_words, allWords.size()) : getString(
+                R.string.vocabulary_deck_description_and_count, description, allWords.size()));
+        wordFilter.bind(allWords, true, true);
+        applyWordFilter();
+    }
+
+    private void applyWordFilter() {
+        List<Word> words = wordFilter.apply(allWords, store);
         binding.btnFlashcards.setEnabled(!words.isEmpty());
         binding.btnPractice.setEnabled(!words.isEmpty());
-        binding.listWords.setAdapter(new VocabularyWordAdapter(this, words, store,
+        if (wordAdapter != null) wordAdapter.close();
+        wordAdapter = new VocabularyWordAdapter(this, words, store,
                 position -> openWord(words.get(position)),
-                this::openWord));
+                this::openWord,
+                this::editWord,
+                this::confirmRemoveWord);
+        binding.listWords.setAdapter(wordAdapter);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (wordAdapter != null) wordAdapter.close();
+        super.onDestroy();
+    }
+
+    private void editWord(Word word) {
+        startActivity(VocabularyWordEditorActivity.intent(
+                this, VocabularyStore.deckKey(deckName), word));
+    }
+
+    private void confirmRemoveWord(Word word) {
+        String key = VocabularyStore.deckKey(deckName);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.vocabulary_remove_word_title)
+                .setMessage(getString(R.string.vocabulary_remove_word_message, word.english))
+                .setNegativeButton(R.string.catalog_cancel, null)
+                .setPositiveButton(R.string.catalog_delete, (dialog, which) -> {
+                    store.setSaved(key, word, false);
+                    render();
+                })
+                .show();
     }
 
     private void openWord(Word word) {
@@ -141,15 +182,12 @@ public class VocabularyDeckActivity extends AppCompatActivity {
     }
 
     private void openFlashcards() {
-        List<Word> words = store.savedWords(VocabularyStore.deckKey(deckName));
-        if (words.isEmpty()) return;
-        int nextWord = store.firstUnstudiedIndex(words);
-        store.startSession(words, nextWord < 0 ? 0 : nextWord);
-        startActivity(new Intent(this, FlashcardActivity.class));
+        List<Word> words = wordFilter.apply(allWords, store);
+        FlashcardSessionLauncher.launch(this, store, words);
     }
 
     private void openPractice() {
-        List<Word> words = store.savedWords(VocabularyStore.deckKey(deckName));
+        List<Word> words = wordFilter.apply(allWords, store);
         if (words.isEmpty()) return;
         store.setPracticeWords(words);
         startActivity(PracticeActivity.forSelectedVocabulary(this));

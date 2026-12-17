@@ -327,31 +327,45 @@
                         android:textColor="@color/text_secondary"
                         android:textSize="13sp" />
 
-                    <Spinner
-                        android:id="@+id/dailyActivityRange"
+                    <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:contentDescription="@string/admin_stats_range_label"
-                        android:entries="@array/admin_stats_range_options"
-                        tools:entries="@array/admin_stats_range_options" />
+                        android:background="@drawable/bg_word_card"
+                        android:paddingStart="8dp"
+                        android:paddingTop="4dp"
+                        android:paddingEnd="8dp"
+                        android:paddingBottom="4dp">
+
+                        <Spinner
+                            android:id="@+id/dailyActivityRange"
+                            android:layout_width="match_parent"
+                            android:layout_height="42dp"
+                            android:contentDescription="@string/admin_stats_range_label"
+                            android:entries="@array/admin_stats_range_options"
+                            tools:entries="@array/admin_stats_range_options" />
+                    </FrameLayout>
 
                     <LinearLayout
                         android:id="@+id/customDateRange"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="10dp"
                         android:orientation="horizontal"
                         android:visibility="gone">
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/startDateButton"
+                            style="@style/AppButton.Outline"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
                             android:layout_marginEnd="4dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minHeight="44dp"
                             android:text="@string/admin_stats_start_date"
-                            style="@style/AppButton.Outline" />
+                            android:textSize="13sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/endDateButton"
@@ -360,7 +374,11 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="4dp"
                             android:layout_weight="1"
-                            android:text="@string/admin_stats_end_date" />
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minHeight="44dp"
+                            android:text="@string/admin_stats_end_date"
+                            android:textSize="13sp" />
                     </LinearLayout>
 
                     <FrameLayout

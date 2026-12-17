@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_surface"
+    android:background="@drawable/bg_word_card"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
+    android:stateListAnimator="@animator/press_feedback"
     android:gravity="center_vertical"
-    android:minHeight="72dp"
+    android:minHeight="76dp"
     android:orientation="horizontal"
     android:paddingStart="16dp"
     android:paddingTop="0dp"
@@ -22,13 +24,53 @@
         android:layout_marginEnd="8dp"
         android:layout_weight="1" />
 
-    <com.google.android.material.button.MaterialButton
+    <ImageButton
+        android:id="@+id/btnSpeakWord"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_marginEnd="6dp"
+        android:background="@drawable/bg_tint"
+        android:contentDescription="@string/speak_word"
+        android:focusable="false"
+        android:padding="8dp"
+        android:src="@drawable/ic_volume_up"
+        android:stateListAnimator="@animator/press_feedback"
+        app:tint="@color/primary" />
+
+    <ImageButton
+        android:id="@+id/btnEditWord"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_marginEnd="6dp"
+        android:background="@drawable/bg_tint"
+        android:contentDescription="@string/catalog_edit"
+        android:focusable="false"
+        android:padding="8dp"
+        android:src="@drawable/ic_edit"
+        android:stateListAnimator="@animator/press_feedback"
+        android:visibility="gone"
+        app:tint="@color/primary" />
+
+    <ImageButton
+        android:id="@+id/btnDeleteWord"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:background="@drawable/bg_rose"
+        android:contentDescription="@string/catalog_delete"
+        android:focusable="false"
+        android:padding="8dp"
+        android:src="@drawable/ic_delete"
+        android:stateListAnimator="@animator/press_feedback"
+        android:visibility="gone"
+        app:tint="@color/error" />
+
+    <ImageButton
         android:id="@+id/btnDetails"
-        style="@style/AppButton.Outline"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:minHeight="44dp"
-        android:paddingStart="10dp"
-        android:paddingEnd="10dp"
-        android:text="@string/view_word_details" />
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/view_word_details"
+        android:padding="6dp"
+        android:src="@drawable/ic_chevron_right"
+        app:tint="@color/text_hint" />
 </LinearLayout>

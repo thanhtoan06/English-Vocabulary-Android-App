@@ -1,5 +1,6 @@
 package com.example.englishvocabularyapp.ui.admin;
 
+import android.app.ActivityOptions;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -12,6 +13,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.databinding.ActivityAdminStatsBinding;
@@ -36,6 +38,8 @@ public class AdminStatsActivity extends AppCompatActivity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         WindowCompat.enableEdgeToEdge(getWindow());
+        new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightStatusBars(false);
         binding = ActivityAdminStatsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
@@ -106,7 +110,9 @@ public class AdminStatsActivity extends AppCompatActivity {
             intent.putExtra(AdminHomeActivity.EXTRA_ADMIN_SECTION, section);
         }
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        startActivity(intent);
+        ActivityOptions options = ActivityOptions.makeCustomAnimation(
+                this, R.anim.tab_enter, R.anim.tab_exit);
+        startActivity(intent, options.toBundle());
         finish();
     }
 

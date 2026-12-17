@@ -39,6 +39,9 @@
             android:name=".ui.admin.AdminTopicWordsActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.admin.AdminCatalogCsvActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.admin.AdminWordEditorActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

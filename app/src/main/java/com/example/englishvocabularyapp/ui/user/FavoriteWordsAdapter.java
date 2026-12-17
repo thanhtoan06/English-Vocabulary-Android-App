@@ -20,15 +20,17 @@ final class FavoriteWordsAdapter extends ArrayAdapter<Word> {
     private final VocabularyStore store;
     private final Consumer<Word> onSpeak;
     private final Consumer<Word> onRemove;
+    private final Consumer<Word> onDetails;
 
     FavoriteWordsAdapter(Context context, List<Word> words, VocabularyStore store,
-            Consumer<Word> onSpeak, Consumer<Word> onRemove) {
+            Consumer<Word> onSpeak, Consumer<Word> onRemove, Consumer<Word> onDetails) {
         super(context, R.layout.item_saved_word, words);
         this.context = context;
         this.inflater = LayoutInflater.from(context);
         this.store = store;
         this.onSpeak = onSpeak;
         this.onRemove = onRemove;
+        this.onDetails = onDetails;
     }
 
     @Override
@@ -44,6 +46,8 @@ final class FavoriteWordsAdapter extends ArrayAdapter<Word> {
         row.wordSummary.wordBadges.setVisibility(hasStatus ? View.VISIBLE : View.GONE);
         row.savedPlay.setContentDescription(
                 context.getString(R.string.saved_play) + " " + word.english);
+        row.getRoot().setOnClickListener(onDetails == null
+                ? null : view -> onDetails.accept(word));
         row.savedPlay.setOnClickListener(view -> onSpeak.accept(word));
         row.savedRemove.setContentDescription(
                 context.getString(R.string.saved_remove) + " " + word.english);
