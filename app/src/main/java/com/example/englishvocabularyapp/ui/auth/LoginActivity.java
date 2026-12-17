@@ -155,6 +155,12 @@ public class LoginActivity extends AppCompatActivity {
                 .addOnFailureListener(e -> {
                     setLoading(false);
                     if (e instanceof FirebaseAuthInvalidUserException) {
+                        if ("ERROR_USER_DISABLED".equals(
+                                ((FirebaseAuthInvalidUserException) e).getErrorCode())) {
+                            Toast.makeText(this, "Tài khoản của bạn đã bị khóa bởi quản trị viên",
+                                    Toast.LENGTH_LONG).show();
+                            return;
+                        }
                         binding.tilIdentifier.setError("Tài khoản không tồn tại");
                         Toast.makeText(this, "Tài khoản không tồn tại", Toast.LENGTH_SHORT).show();
                         binding.etIdentifier.requestFocus();

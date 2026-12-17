@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/adminUserDetailRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:orientation="vertical"
+    tools:context=".ui.admin.AdminUserDetailActivity">
+
+    <LinearLayout
+        android:id="@+id/headerBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_header_primary"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingTop="@dimen/header_padding"
+        android:paddingEnd="16dp"
+        android:paddingBottom="@dimen/header_padding">
+
+        <ImageButton
+            android:id="@+id/backButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/admin_user_back"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="@color/white" />
+
+        <TextView
+            style="@style/AppHeaderTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="@string/admin_user_detail_title" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ScrollView
+            android:id="@+id/detailContent"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:paddingStart="16dp"
+            android:paddingTop="18dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="20dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    app:cardBackgroundColor="@color/surface"
+                    app:cardCornerRadius="22dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/divider"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="18dp">
+
+                        <com.google.android.material.imageview.ShapeableImageView
+                            android:id="@+id/detailAvatar"
+                            android:layout_width="96dp"
+                            android:layout_height="96dp"
+                            android:layout_gravity="center_horizontal"
+                            android:layout_marginBottom="10dp"
+                            android:background="@color/primary_light"
+                            android:contentDescription="@string/admin_user_avatar"
+                            android:padding="8dp"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/ic_nav_profile"
+                            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.App.Circle"
+                            app:tint="@color/primary" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/admin_user_account_information"
+                            android:textColor="@color/text_primary"
+                            android:textSize="17sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            style="@style/AdminUserDetailLabel"
+                            android:text="@string/hint_full_name" />
+
+                        <TextView
+                            android:id="@+id/detailNameValue"
+                            style="@style/AdminUserDetailValue"
+                            tools:text="Họ tên người học" />
+
+                        <TextView
+                            style="@style/AdminUserDetailLabel"
+                            android:text="@string/admin_user_username_label" />
+
+                        <TextView
+                            android:id="@+id/detailUsername"
+                            style="@style/AdminUserDetailValue"
+                            tools:text="Tên đăng nhập người học" />
+
+                        <TextView
+                            style="@style/AdminUserDetailLabel"
+                            android:text="@string/admin_user_email_label" />
+
+                        <TextView
+                            android:id="@+id/detailEmailValue"
+                            style="@style/AdminUserDetailValue"
+                            tools:text="Email người học" />
+
+                        <TextView
+                            style="@style/AdminUserDetailLabel"
+                            android:text="@string/admin_user_created_label" />
+
+                        <TextView
+                            android:id="@+id/detailCreatedAt"
+                            style="@style/AdminUserDetailValue"
+                            tools:text="Ngày tạo tài khoản" />
+
+                        <TextView
+                            style="@style/AdminUserDetailLabel"
+                            android:text="@string/admin_user_status_label" />
+
+                        <TextView
+                            android:id="@+id/detailStatus"
+                            style="@style/AdminUserDetailValue"
+                            tools:text="Trạng thái tài khoản" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/toggleLockButton"
+                    style="@style/AppButton.Outline"
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:layout_marginTop="18dp"
+                    android:text="@string/admin_user_lock"
+                    app:cornerRadius="16dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/deleteButton"
+                    style="@style/AppButton.Outline"
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/catalog_delete"
+                    android:textColor="@color/error"
+                    app:cornerRadius="16dp"
+                    app:strokeColor="@color/error" />
+            </LinearLayout>
+        </ScrollView>
+
+        <LinearLayout
+            android:id="@+id/detailLoading"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            tools:visibility="gone">
+
+            <ProgressBar
+                android:id="@+id/detailProgress"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:indeterminateTint="@color/primary" />
+
+            <TextView
+                android:id="@+id/detailMessage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="20dp"
+                android:gravity="center"
+                android:text="@string/admin_user_detail_loading"
+                android:textColor="@color/text_secondary"
+                android:textSize="15sp"
+                tools:text="Đang tải thông tin tài khoản…" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/retryDetail"
+                style="@style/AppButton.Outline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_retry"
+                android:visibility="gone" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <include
+        android:id="@+id/bottomNav"
+        layout="@layout/bottom_nav_admin" />
+</LinearLayout>
