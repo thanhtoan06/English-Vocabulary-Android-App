@@ -191,8 +191,7 @@ public class VocabularySourcesActivity extends AppCompatActivity {
             finish();
             return;
         }
-        store.startSession(words, 0);
-        startActivity(new Intent(this, FlashcardActivity.class));
+        FlashcardSessionLauncher.launch(this, store, words);
     }
 
     private static final class Source {

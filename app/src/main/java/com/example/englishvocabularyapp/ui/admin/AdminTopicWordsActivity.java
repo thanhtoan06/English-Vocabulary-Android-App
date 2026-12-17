@@ -42,6 +42,7 @@ public class AdminTopicWordsActivity extends AppCompatActivity {
             });
     private CatalogRepository repository;
     private ActivityAdminTopicWordsBinding binding;
+    private AdminTopicWordsAdapter wordsAdapter;
     private Snapshot snapshot;
     private String topicId;
     private boolean loading;
@@ -53,6 +54,7 @@ public class AdminTopicWordsActivity extends AppCompatActivity {
         WindowCompat.enableEdgeToEdge(getWindow());
         binding = ActivityAdminTopicWordsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        WindowCompat.getInsetsController(getWindow(), binding.getRoot()).setAppearanceLightStatusBars(false);
         repository = new CatalogRepository(this);
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (root, insets) -> {
@@ -101,6 +103,12 @@ public class AdminTopicWordsActivity extends AppCompatActivity {
         } else {
             load();
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (wordsAdapter != null) wordsAdapter.close();
+        super.onDestroy();
     }
 
     private void load() {
@@ -175,14 +183,30 @@ public class AdminTopicWordsActivity extends AppCompatActivity {
             }
         }
         binding.wordCount.setText(getString(R.string.admin_topic_word_count, matches.size(), total));
-        binding.empty.setText(query.isEmpty() ? R.string.catalog_empty_words
+        binding.emptyText.setText(query.isEmpty() ? R.string.catalog_empty_words
                 : R.string.catalog_empty_search);
         binding.wordRows.setVisibility(matches.isEmpty() ? View.GONE : View.VISIBLE);
         binding.empty.setVisibility(matches.isEmpty() ? View.VISIBLE : View.GONE);
-        binding.wordRows.setAdapter(new AdminTopicWordsAdapter(this, catalog, matches,
-                this::editWord, this::confirmDeleteWord));
+        if (wordsAdapter != null) wordsAdapter.close();
+        wordsAdapter = new AdminTopicWordsAdapter(this, catalog, matches,
+                this::editWord, this::confirmDeleteWord);
+        binding.wordRows.setAdapter(wordsAdapter);
         binding.wordRows.setOnItemClickListener((parent, view, position, itemId) ->
-                editWord(matches.get(position)));
+                openWordDetail(matches.get(position)));
+    }
+
+    private void openWordDetail(String id) {
+        if (snapshot == null || loadError != null) {
+            return;
+        }
+        Entry entry = snapshot.catalog.words.get(id);
+        if (entry == null) {
+            return;
+        }
+        String topic = snapshot.catalog.topics.getOrDefault(entry.topicId, "");
+        startActivity(com.example.englishvocabularyapp.ui.user.VocabularyWordDetailActivity
+                .previewIntent(this, topic, entry.word, entry.meaning,
+                        entry.ipa, entry.partOfSpeech, entry.exampleEn, entry.exampleVi));
     }
 
     private void editWord(String id) {

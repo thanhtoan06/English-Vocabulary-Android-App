@@ -54,8 +54,7 @@
             android:textSize="11sp"
             android:textStyle="bold"
             android:visibility="gone"
-            tools:text="@string/saved_learning"
-            tools:visibility="visible" />
+            tools:text="@string/saved_learning" />
 
         <TextView
             android:id="@+id/wordMeta"
@@ -74,7 +73,7 @@
             android:textSize="11sp"
             android:textStyle="bold"
             android:visibility="gone"
-            tools:text="Quá hạn 2 ngày"
+            tools:text="Du lịch"
             tools:visibility="visible" />
 
         <TextView

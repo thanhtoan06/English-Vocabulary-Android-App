@@ -1,5 +1,6 @@
 package com.example.englishvocabularyapp.ui.admin;
 
+import android.app.ActivityOptions;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -46,6 +47,12 @@ public class AdminHomeActivity extends AppCompatActivity {
 
     private final ActivityResultLauncher<String[]> picker = registerForActivityResult(
             new ActivityResultContracts.OpenDocument(), this::preview);
+    private final ActivityResultLauncher<Intent> csvLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK) {
+                    load();
+                }
+            });
     private final ActivityResultLauncher<Intent> topicWordsLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK) {
@@ -64,6 +71,7 @@ public class AdminHomeActivity extends AppCompatActivity {
     private ActivityAdminHomeBinding binding;
     private CatalogRepository repository;
     private Snapshot snapshot;
+    private AdminCatalogAdapter catalogAdapter;
     private boolean showWords;
     private boolean busy;
     private int adminSection = R.id.nav_admin_content;
@@ -90,8 +98,7 @@ public class AdminHomeActivity extends AppCompatActivity {
                     header.getPaddingRight(), header.getPaddingBottom());
             boolean typing = insets.isVisible(WindowInsetsCompat.Type.ime());
             binding.actions.setVisibility(typing ? View.GONE : View.VISIBLE);
-            binding.catalogTopics.count.setVisibility(typing ? View.GONE : View.VISIBLE);
-            binding.catalogWords.count.setVisibility(typing ? View.GONE : View.VISIBLE);
+            binding.catalogList.count.setVisibility(typing ? View.GONE : View.VISIBLE);
             binding.headerBar.setVisibility(typing ? View.GONE : View.VISIBLE);
             v.setPadding(bars.left, typing ? bars.top : 0, bars.right, bars.bottom);
             return insets;
@@ -117,18 +124,15 @@ public class AdminHomeActivity extends AppCompatActivity {
         binding.adminBottomNav.getRoot().setSelectedItemId(adminSection);
         binding.adminBottomNav.getRoot().setOnItemSelectedListener(item -> {
             if (item.getItemId() == R.id.nav_admin_users) {
-                startActivity(new Intent(this, AdminUsersActivity.class));
-                finish();
+                openAdminTab(AdminUsersActivity.class);
                 return false;
             }
             if (item.getItemId() == R.id.nav_admin_stats) {
-                startActivity(new Intent(this, AdminStatsActivity.class));
-                finish();
+                openAdminTab(AdminStatsActivity.class);
                 return false;
             }
             if (item.getItemId() == R.id.nav_admin_profile) {
-                startActivity(new Intent(this, AdminProfileActivity.class));
-                finish();
+                openAdminTab(AdminProfileActivity.class);
                 return false;
             }
             adminSection = item.getItemId();
@@ -149,9 +153,8 @@ public class AdminHomeActivity extends AppCompatActivity {
                 display();
             }
         });
-        binding.catalogTopics.rows.setEmptyView(binding.catalogTopics.empty);
-        binding.catalogWords.rows.setEmptyView(binding.catalogWords.empty);
-        binding.catalogWords.filter.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+        binding.catalogList.rows.setEmptyView(binding.catalogList.empty);
+        binding.catalogList.filter.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 filterId = position == 0 ? null : topicIds.get(position - 1);
@@ -189,7 +192,10 @@ public class AdminHomeActivity extends AppCompatActivity {
             return true;
         });
         binding.btnAdd.setOnClickListener(v -> edit(null));
-        binding.btnImport.setOnClickListener(v -> chooseFile());
+        binding.btnImport.setOnClickListener(v -> {
+            hideKeyboard();
+            csvLauncher.launch(AdminCatalogCsvActivity.intent(this));
+        });
         binding.retry.setOnClickListener(v -> load());
         load();
     }
@@ -218,6 +224,13 @@ public class AdminHomeActivity extends AppCompatActivity {
             binding.adminBottomNav.getRoot().setSelectedItemId(adminSection);
             renderSection();
         }
+    }
+
+    private void openAdminTab(Class<?> target) {
+        ActivityOptions options = ActivityOptions.makeCustomAnimation(
+                this, R.anim.tab_enter, R.anim.tab_exit);
+        startActivity(new Intent(this, target), options.toBundle());
+        finish();
     }
 
     private void hideKeyboard() {
@@ -316,10 +329,16 @@ public class AdminHomeActivity extends AppCompatActivity {
         }
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, options);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        binding.catalogWords.filter.setAdapter(adapter);
-        binding.catalogWords.filter.setSelection(topicIds.indexOf(filterId) + 1);
+        binding.catalogList.filter.setAdapter(adapter);
+        binding.catalogList.filter.setSelection(topicIds.indexOf(filterId) + 1);
         status(null, false);
         display();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (catalogAdapter != null) catalogAdapter.close();
+        super.onDestroy();
     }
 
     private void display() {
@@ -328,9 +347,7 @@ public class AdminHomeActivity extends AppCompatActivity {
         }
         LearningCatalog data = snapshot.catalog;
         boolean words = showWords;
-        binding.catalogTopics.getRoot().setVisibility(words ? View.GONE : View.VISIBLE);
-        binding.catalogWords.getRoot().setVisibility(words ? View.VISIBLE : View.GONE);
-        binding.catalogWords.filter.setVisibility(words ? View.VISIBLE : View.GONE);
+        binding.catalogList.filterContainer.setVisibility(words ? View.VISIBLE : View.GONE);
         binding.searchBox.setHint(words ? R.string.catalog_search_word : R.string.catalog_search_topic);
         binding.btnAdd.setText(words ? R.string.catalog_add_word : R.string.catalog_add_topic);
         String query = LearningCatalog.searchKey(binding.search.getText().toString());
@@ -346,19 +363,27 @@ public class AdminHomeActivity extends AppCompatActivity {
                 matches.add(id);
             }
         }
-        android.widget.ListView rows = words ? binding.catalogWords.rows : binding.catalogTopics.rows;
-        android.widget.TextView count = words ? binding.catalogWords.count : binding.catalogTopics.count;
-        android.widget.TextView empty = words ? binding.catalogWords.empty : binding.catalogTopics.empty;
-        count.setText(getString(R.string.catalog_total_count, all.size(),
-                words ? "từ vựng" : "chủ đề"));
-        empty.setText(!query.isEmpty() ? R.string.catalog_empty_search
+        String unit = words ? "từ vựng" : "chủ đề";
+        boolean filtered = !query.isEmpty() || (words && filterId != null);
+        binding.catalogList.count.setText(filtered && matches.size() != all.size()
+                ? matches.size() + " / " + all.size() + " " + unit
+                : getString(R.string.catalog_total_count, all.size(), unit));
+        binding.catalogList.emptyText.setText(!query.isEmpty() ? R.string.catalog_empty_search
                 : words ? R.string.catalog_empty_words : R.string.catalog_empty_topics);
-        rows.setAdapter(new AdminCatalogAdapter(this, data, counts, matches, words,
-                this::edit, id -> confirmDeleteCatalogEntry(id, words)));
-        rows.setOnItemClickListener((parent, view, position, id) -> {
+        if (catalogAdapter != null) catalogAdapter.close();
+        catalogAdapter = new AdminCatalogAdapter(this, data, counts, matches, words,
+                this::edit, id -> confirmDeleteCatalogEntry(id, words));
+        binding.catalogList.rows.setAdapter(catalogAdapter);
+        binding.catalogList.rows.setOnItemClickListener((parent, view, position, id) -> {
             String key = matches.get(position);
             if (words) {
-                edit(key);
+                Entry entry = data.words.get(key);
+                if (entry != null) {
+                    String topic = data.topics.getOrDefault(entry.topicId, "");
+                    startActivity(com.example.englishvocabularyapp.ui.user.VocabularyWordDetailActivity
+                            .previewIntent(this, topic, entry.word, entry.meaning,
+                                    entry.ipa, entry.partOfSpeech, entry.exampleEn, entry.exampleVi));
+                }
             } else {
                 Intent intent = new Intent(this, AdminTopicWordsActivity.class);
                 intent.putExtra(AdminTopicWordsActivity.EXTRA_TOPIC_ID, key);

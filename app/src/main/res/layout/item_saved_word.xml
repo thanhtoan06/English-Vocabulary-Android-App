@@ -4,6 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_word_card"
+    android:descendantFocusability="blocksDescendants"
     android:foreground="?attr/selectableItemBackground"
     android:stateListAnimator="@animator/press_feedback"
     android:gravity="center_vertical"

@@ -26,15 +26,43 @@
 
     <ImageButton
         android:id="@+id/btnSpeakWord"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginEnd="4dp"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_marginEnd="6dp"
         android:background="@drawable/bg_tint"
         android:contentDescription="@string/speak_word"
-        android:padding="9dp"
+        android:focusable="false"
+        android:padding="8dp"
         android:src="@drawable/ic_volume_up"
         android:stateListAnimator="@animator/press_feedback"
         app:tint="@color/primary" />
+
+    <ImageButton
+        android:id="@+id/btnEditWord"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_marginEnd="6dp"
+        android:background="@drawable/bg_tint"
+        android:contentDescription="@string/catalog_edit"
+        android:focusable="false"
+        android:padding="8dp"
+        android:src="@drawable/ic_edit"
+        android:stateListAnimator="@animator/press_feedback"
+        android:visibility="gone"
+        app:tint="@color/primary" />
+
+    <ImageButton
+        android:id="@+id/btnDeleteWord"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:background="@drawable/bg_rose"
+        android:contentDescription="@string/catalog_delete"
+        android:focusable="false"
+        android:padding="8dp"
+        android:src="@drawable/ic_delete"
+        android:stateListAnimator="@animator/press_feedback"
+        android:visibility="gone"
+        app:tint="@color/error" />
 
     <ImageButton
         android:id="@+id/btnDetails"

@@ -41,6 +41,29 @@
             android:text="@string/topics_title" />
     </LinearLayout>
 
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/topicSearchBox"
+        style="@style/AppInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/screen_margin"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="@dimen/screen_margin"
+        android:hint="@string/catalog_search_topic"
+        app:boxBackgroundColor="@color/surface"
+        app:endIconMode="clear_text"
+        app:startIconDrawable="@drawable/ic_catalog_search">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/topicSearch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:maxLines="1"
+            android:textSize="14sp" />
+    </com.google.android.material.textfield.TextInputLayout>
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -78,6 +101,15 @@
             android:layout_marginStart="6dp"
             android:visibility="gone" />
     </LinearLayout>
+
+    <include
+        android:id="@+id/wordFilters"
+        layout="@layout/include_word_filters"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/screen_margin"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="@dimen/screen_margin" />
 
     <ListView
         android:id="@+id/listTopics"

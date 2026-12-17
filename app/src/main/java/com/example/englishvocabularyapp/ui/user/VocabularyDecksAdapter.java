@@ -9,6 +9,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 
 import com.example.englishvocabularyapp.R;
+import com.example.englishvocabularyapp.catalog.LearningCatalog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
@@ -24,8 +25,8 @@ final class VocabularyDecksAdapter extends ArrayAdapter<String> {
     private final Runnable refresh;
 
     VocabularyDecksAdapter(VocabularyDecksActivity activity, VocabularyStore store, String folder,
-            Consumer<String> openFolder, Consumer<String> openDeck, Consumer<String> editDeck,
-            Runnable refresh) {
+            String query, Consumer<String> openFolder, Consumer<String> openDeck,
+            Consumer<String> editDeck, Runnable refresh) {
         super(activity, R.layout.item_catalog, new ArrayList<>());
         this.activity = activity;
         this.store = store;
@@ -33,9 +34,20 @@ final class VocabularyDecksAdapter extends ArrayAdapter<String> {
         this.openDeck = openDeck;
         this.editDeck = editDeck;
         this.refresh = refresh;
-        if (folder.isEmpty()) addAll(store.folders.names());
+        String key = LearningCatalog.searchKey(query == null ? "" : query);
+        if (folder.isEmpty()) {
+            for (String folderName : store.folders.names()) {
+                if (key.isEmpty() || LearningCatalog.searchKey(folderName).contains(key)) {
+                    add(folderName);
+                }
+            }
+        }
         folderCount = getCount();
-        addAll(store.folders.decks(folder));
+        for (String deckName : store.folders.decks(folder)) {
+            if (key.isEmpty() || LearningCatalog.searchKey(deckName).contains(key)) {
+                add(deckName);
+            }
+        }
     }
 
     @NonNull

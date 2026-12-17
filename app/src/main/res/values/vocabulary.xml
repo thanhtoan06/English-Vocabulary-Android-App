@@ -105,6 +105,16 @@
     <string name="rating_remembered_days">Nhớ\nSau 7 ngày</string>
     <string name="rating_schedule_hint">Đánh giá để hẹn lịch ôn lại</string>
     <string name="practice_coming_soon">Sắp ra mắt</string>
+    <string name="flashcard_filter_title">Chọn nhóm từ muốn học</string>
+    <string name="flashcard_filter_subtitle">Tập trung vào những từ bạn cần ghi nhớ</string>
+    <string name="flashcard_filter_unmastered_title">Chưa thuộc · Khuyên dùng</string>
+    <string name="flashcard_filter_unmastered_desc">Gồm từ chưa học và đang học</string>
+    <string name="flashcard_filter_new_title">Chưa học</string>
+    <string name="flashcard_filter_learning_title">Đang học</string>
+    <string name="flashcard_filter_mastered_title">Đã thuộc · Ôn lại</string>
+    <string name="flashcard_filter_all_title">Toàn bộ danh sách</string>
+    <string name="flashcard_filter_count">%1$d từ</string>
+    <string name="deck_search_hint">Tìm thư mục hoặc bộ từ</string>
     <string name="vocabulary_reviewed_title">Từ đã học hôm nay</string>
     <string name="vocabulary_mastered_title">Từ đã thuộc</string>
     <string name="vocabulary_study_by_flashcard">Học bằng thẻ</string>

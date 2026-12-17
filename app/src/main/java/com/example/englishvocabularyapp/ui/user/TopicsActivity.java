@@ -2,6 +2,8 @@ package com.example.englishvocabularyapp.ui.user;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 
 import androidx.activity.OnBackPressedCallback;
@@ -14,6 +16,7 @@ import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.catalog.CatalogRepository;
+import com.example.englishvocabularyapp.catalog.LearningCatalog;
 import com.example.englishvocabularyapp.databinding.ActivityTopicsBinding;
 import com.example.englishvocabularyapp.ui.user.VocabularyStore.Word;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
@@ -32,6 +35,7 @@ public class TopicsActivity extends AppCompatActivity {
 
     private final Map<String, List<Word>> wordsByTopic = new LinkedHashMap<>();
     private VocabularyStore store;
+    private WordListFilter wordFilter;
     private com.google.firebase.firestore.ListenerRegistration catalogWatch;
     private final Runnable changed = this::refreshTopics;
 
@@ -44,6 +48,21 @@ public class TopicsActivity extends AppCompatActivity {
         applySystemBarInsets();
 
         binding.listTopics.setEmptyView(binding.tvEmpty);
+        wordFilter = new WordListFilter(this, binding.wordFilters, this::applyTopicWordFilter);
+        binding.topicSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (selectedTopic == null) showTopics();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
         binding.btnBack.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -114,7 +133,17 @@ public class TopicsActivity extends AppCompatActivity {
         }
         selectedTopic = null;
         binding.tvTitle.setText(R.string.topics_title);
-        List<String> topics = new ArrayList<>(wordsByTopic.keySet());
+        binding.topicSearchBox.setVisibility(wordsByTopic.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.wordFilters.getRoot().setVisibility(View.GONE);
+        wordFilter.reset();
+        String query = LearningCatalog.searchKey(
+                binding.topicSearch.getText() == null ? "" : binding.topicSearch.getText().toString());
+        List<String> topics = new ArrayList<>();
+        for (String topic : wordsByTopic.keySet()) {
+            if (query.isEmpty() || LearningCatalog.searchKey(topic).contains(query)) {
+                topics.add(topic);
+            }
+        }
         binding.btnTopicFlashcards.setVisibility(View.GONE);
         binding.btnTopicPractice.setVisibility(View.GONE);
         binding.listTopics.setAdapter(new TopicProgressAdapter(this, topics, wordsByTopic, store));
@@ -133,11 +162,20 @@ public class TopicsActivity extends AppCompatActivity {
         }
         selectedTopic = topic;
         binding.tvTitle.setText(topic);
+        binding.topicSearchBox.setVisibility(View.GONE);
         List<Word> words = wordsByTopic.get(topic);
+        wordFilter.bind(words, store != null, false);
+        applyTopicWordFilter();
+    }
+
+    private void applyTopicWordFilter() {
+        if (selectedTopic == null) return;
+        List<Word> source = wordsByTopic.get(selectedTopic);
+        List<Word> words = wordFilter.apply(source, store);
         binding.listTopics.setAdapter(new VocabularyWordAdapter(this, words, store,
                 position -> openWordDetails(words.get(position)), this::openWordDetails));
-        binding.btnTopicFlashcards.setVisibility(store == null ? View.GONE : View.VISIBLE);
-        binding.btnTopicPractice.setVisibility(store == null ? View.GONE : View.VISIBLE);
+        binding.btnTopicFlashcards.setVisibility(store == null || words.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.btnTopicPractice.setVisibility(store == null || words.isEmpty() ? View.GONE : View.VISIBLE);
         binding.btnTopicPractice.setOnClickListener(view -> {
             store.setPracticeWords(words);
             startActivity(PracticeActivity.forSelectedVocabulary(this));
@@ -148,9 +186,7 @@ public class TopicsActivity extends AppCompatActivity {
     }
 
     private void openTopicFlashcards(List<Word> words) {
-        if (store == null || words == null || words.isEmpty()) return;
-        store.startSession(words, 0);
-        startActivity(new Intent(this, FlashcardActivity.class));
+        FlashcardSessionLauncher.launch(this, store, words);
     }
 
     private void openWordDetails(Word word) {

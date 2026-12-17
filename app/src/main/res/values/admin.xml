@@ -98,6 +98,8 @@
     <string name="catalog_add_topic_option">＋ Thêm chủ đề mới</string>
     <string name="catalog_new_topic_name">Nhập tên chủ đề mới</string>
     <string name="catalog_add_topic">Thêm chủ đề</string>
+    <string name="admin_csv_description">Nhập hàng loạt từ vựng từ tệp CSV hoặc JSON (UTF-8), hoặc xuất toàn bộ kho từ mẫu hiện tại ra tệp CSV để chỉnh sửa.</string>
+    <string name="admin_csv_format_help">Chọn tệp UTF-8 tối đa 2 MB. CSV cần dòng đầu theo thứ tự:\n%1$s\n\nJSON dùng mảng đối tượng có cùng tên trường. Với CSV, tách nhiều nghĩa hoặc ví dụ bằng ||. Chủ đề chưa có sẽ được tạo tự động.</string>
     <string name="catalog_add_word">Thêm từ</string>
     <string name="catalog_import">Nhập tệp</string>
     <string name="catalog_edit">Chỉnh sửa</string>

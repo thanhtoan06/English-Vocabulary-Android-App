@@ -29,6 +29,8 @@ public class VocabularyWordPickerActivity extends AppCompatActivity {
 
     private ActivityVocabularyWordPickerBinding binding;
     private VocabularyStore store;
+    private WordListFilter wordFilter;
+    private List<Word> allWords;
     private ListenerRegistration catalogWatch;
     private String deckKey;
     private final Runnable dataChanged = () -> {
@@ -71,6 +73,7 @@ public class VocabularyWordPickerActivity extends AppCompatActivity {
         binding.listWords.setEmptyView(binding.emptyMessage);
         binding.btnBack.setOnClickListener(view -> finish());
         binding.btnDone.setOnClickListener(view -> finish());
+        wordFilter = new WordListFilter(this, binding.wordFilters, this::applyWordFilter);
     }
 
     @Override
@@ -97,7 +100,14 @@ public class VocabularyWordPickerActivity extends AppCompatActivity {
 
     private void render() {
         if (binding == null || isFinishing()) return;
-        List<Word> words = store.allWords();
+        allWords = store.allWords();
+        wordFilter.bind(allWords, true, true);
+        applyWordFilter();
+    }
+
+    private void applyWordFilter() {
+        if (binding == null || isFinishing() || allWords == null) return;
+        List<Word> words = wordFilter.apply(allWords, store);
         Set<String> selected = new HashSet<>();
         for (Word word : store.savedWords(deckKey)) selected.add(word.id);
 

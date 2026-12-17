@@ -62,6 +62,15 @@
         android:textSize="14sp"
         tools:text="Đã chọn 3 từ. Chạm để thêm hoặc bỏ từ." />
 
+    <include
+        android:id="@+id/wordFilters"
+        layout="@layout/include_word_filters"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/screen_margin"
+        android:layout_marginEnd="@dimen/screen_margin"
+        android:layout_marginBottom="8dp" />
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"

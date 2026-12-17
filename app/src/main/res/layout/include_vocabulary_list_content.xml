@@ -36,6 +36,13 @@
             android:visibility="gone"
             tools:text="Bắt đầu ôn"
             tools:visibility="visible" />
+
+        <include
+            android:id="@+id/wordFilters"
+            layout="@layout/include_word_filters"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" />
     </LinearLayout>
 
     <LinearLayout

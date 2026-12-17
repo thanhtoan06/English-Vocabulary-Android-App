@@ -201,14 +201,8 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <include
-            android:id="@+id/catalogTopics"
-            layout="@layout/include_admin_catalog_topics" />
-
-        <include
-            android:id="@+id/catalogWords"
-            layout="@layout/include_admin_catalog_words"
-            android:visibility="gone"
-            tools:visibility="gone" />
+            android:id="@+id/catalogList"
+            layout="@layout/include_admin_catalog_list" />
 
         <LinearLayout
             android:id="@+id/actions"
@@ -225,10 +219,14 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/catalog_import"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="48dp"
+                android:text="@string/vocabulary_csv_title"
+                android:textSize="14sp"
                 app:icon="@drawable/ic_catalog_upload"
                 app:iconGravity="textStart"
-                app:iconSize="19dp" />
+                app:iconSize="18dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAdd"
@@ -237,10 +235,14 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
                 android:layout_weight="1.25"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="48dp"
                 android:text="@string/catalog_add_topic"
+                android:textSize="14sp"
                 app:icon="@drawable/ic_catalog_add"
                 app:iconGravity="textStart"
-                app:iconSize="19dp" />
+                app:iconSize="18dp" />
         </LinearLayout>
     </LinearLayout>
 

@@ -145,7 +145,8 @@ public class FavoritesActivity extends AppCompatActivity {
         }
         binding.listWords.setVisibility(empty ? View.GONE : View.VISIBLE);
         binding.listWords.setAdapter(new FavoriteWordsAdapter(
-                this, matches, store, this::speak, this::removeFavorite));
+                this, matches, store, this::speak, this::removeFavorite,
+                word -> startActivity(VocabularyWordDetailActivity.intent(this, word.id))));
         binding.listWords.setOnItemClickListener((parent, view, position, id) ->
                 startActivity(VocabularyWordDetailActivity.intent(this, matches.get(position).id)));
         boolean hasMatches = !matches.isEmpty();
@@ -155,9 +156,7 @@ public class FavoritesActivity extends AppCompatActivity {
 
     private void openFlashcards() {
         List<Word> matches = visibleFavorites();
-        if (matches.isEmpty()) return;
-        store.startSession(matches, 0);
-        startActivity(new Intent(this, FlashcardActivity.class));
+        FlashcardSessionLauncher.launch(this, store, matches);
     }
 
     private void openPractice() {
