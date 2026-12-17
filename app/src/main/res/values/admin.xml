@@ -1,0 +1,68 @@
+<resources>
+    <string name="catalog_title">Nội dung học tập</string>
+    <string name="admin_content_nav">Nội dung</string>
+    <string name="admin_users_nav">Người dùng</string>
+    <string name="admin_stats_nav">Thống kê</string>
+    <string name="admin_profile_nav">Hồ sơ</string>
+    <string name="admin_users_title">Quản lý người dùng</string>
+    <string name="admin_stats_title">Thống kê hệ thống</string>
+    <string name="admin_profile_title">Hồ sơ Admin</string>
+    <string name="admin_section_coming_soon">Mục này sẽ được triển khai sau.</string>
+    <string name="catalog_topics">Chủ đề</string>
+    <string name="catalog_words">Từ vựng</string>
+    <string name="catalog_all_topics">Tất cả chủ đề</string>
+    <string name="catalog_search_word">Tìm từ hoặc nghĩa</string>
+    <string name="catalog_search_topic">Tìm chủ đề</string>
+    <string name="catalog_add_topic">Thêm chủ đề</string>
+    <string name="catalog_add_word">Thêm từ</string>
+    <string name="catalog_import">Nhập tệp</string>
+    <string name="catalog_edit">Chỉnh sửa</string>
+    <string name="catalog_edit_topic">Sửa chủ đề</string>
+    <string name="catalog_edit_word">Sửa từ vựng</string>
+    <string name="catalog_add_topic_hint">Tạo chủ đề mới để sắp xếp kho từ vựng mẫu.</string>
+    <string name="catalog_edit_topic_hint">Cập nhật tên chủ đề đang có trong kho học tập.</string>
+    <string name="catalog_add_word_hint">Bổ sung từ mới cùng phiên âm, nghĩa và ví dụ song ngữ.</string>
+    <string name="catalog_edit_word_hint">Cập nhật đầy đủ thông tin từ vựng mẫu.</string>
+    <string name="catalog_word_section">Thông tin từ vựng</string>
+    <string name="catalog_example_section">Ví dụ song ngữ</string>
+    <string name="catalog_select_topic">Chủ đề mẫu</string>
+    <string name="catalog_topic_name">Tên chủ đề</string>
+    <string name="catalog_word">Từ hoặc cụm từ tiếng Anh</string>
+    <string name="catalog_ipa">Phiên âm IPA</string>
+    <string name="catalog_pos">Loại từ</string>
+    <string name="catalog_meaning">Nghĩa tiếng Việt</string>
+    <string name="catalog_example_en">Ví dụ tiếng Anh</string>
+    <string name="catalog_example_vi">Bản dịch tiếng Việt</string>
+    <string name="catalog_retry">Thử lại</string>
+    <string name="catalog_loading">Đang tải kho từ…</string>
+    <string name="catalog_save">Lưu</string>
+    <string name="catalog_delete">Xóa</string>
+    <string name="catalog_cancel">Hủy</string>
+    <string name="catalog_result_count">%1$d / %2$d %3$s</string>
+    <string name="catalog_word_count">%1$d từ</string>
+    <string name="catalog_empty_search">Không tìm thấy kết quả.</string>
+    <string name="catalog_empty_topics">Chưa có chủ đề.</string>
+    <string name="catalog_empty_words">Chưa có từ vựng.</string>
+
+    <style name="CatalogField" parent="AppInput">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+    </style>
+    <style name="CatalogEdit" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+    <style name="CatalogTopicSelector" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:background">@drawable/bg_catalog_selector</item>
+        <item name="android:contentDescription">@string/catalog_topics</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">42dp</item>
+        <item name="android:popupBackground">@color/surface</item>
+    </style>
+</resources>

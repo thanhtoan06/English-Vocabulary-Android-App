@@ -13,6 +13,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.example.englishvocabularyapp.R;
+import com.example.englishvocabularyapp.catalog.CatalogRepository;
 import com.example.englishvocabularyapp.databinding.ActivityUserHomeBinding;
 import com.example.englishvocabularyapp.models.User;
 import com.example.englishvocabularyapp.ui.auth.LoginActivity;
@@ -102,6 +103,7 @@ public class UserHomeActivity extends AppCompatActivity {
         super.onResume();
         loadUserAndDailyProgress();
         refreshDailyVocabulary();
+        CatalogRepository.refresh(this, this::refreshDailyVocabulary);
     }
 
     private void refreshDailyVocabulary() {

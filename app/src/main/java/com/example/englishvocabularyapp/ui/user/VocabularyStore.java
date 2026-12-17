@@ -4,6 +4,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
 
+import com.example.englishvocabularyapp.catalog.CatalogRepository;
+import com.example.englishvocabularyapp.catalog.LearningCatalog;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 
 import java.io.IOException;
@@ -56,6 +58,13 @@ final class VocabularyStore {
     }
 
     static List<Word> readWords(Context context) {
+        LearningCatalog catalog = CatalogRepository.current();
+        if (catalog != null) {
+            List<Word> result = new ArrayList<>(catalog.words.size());
+            catalog.words.forEach((id, item) -> result.add(new Word(id, catalog.topics.get(item.topicId),
+                    item.word, item.meaning, item.ipa, item.partOfSpeech, item.exampleEn, item.exampleVi)));
+            return result;
+        }
         try (Reader reader = new InputStreamReader(
                 context.getAssets().open("sample_topics.csv"), StandardCharsets.UTF_8)) {
             return VocabularyCsv.read(reader);
@@ -104,7 +113,7 @@ final class VocabularyStore {
                     existing.put(normalized, word);
                 }
                 if (deckName == null ? knownWord == null
-                        : deckWords.add((knownWord == null ? word : knownWord).english)) {
+                        : deckWords.add((knownWord == null ? word : knownWord).id)) {
                     added++;
                 }
             }

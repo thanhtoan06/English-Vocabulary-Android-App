@@ -14,6 +14,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.example.englishvocabularyapp.R;
+import com.example.englishvocabularyapp.catalog.CatalogRepository;
 import com.example.englishvocabularyapp.databinding.ActivityTopicsBinding;
 import com.example.englishvocabularyapp.databinding.ItemTopicProgressBinding;
 import com.example.englishvocabularyapp.ui.user.VocabularyStore.Word;
@@ -31,7 +32,6 @@ public class TopicsActivity extends AppCompatActivity {
     private ActivityTopicsBinding binding;
     private String selectedTopic;
 
-    // Giữ thứ tự các chủ đề và các từ theo thứ tự xuất hiện trong CSV.
     private final Map<String, List<Word>> wordsByTopic = new LinkedHashMap<>();
     private VocabularyStore store;
 
@@ -62,6 +62,11 @@ public class TopicsActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        refreshTopics();
+        CatalogRepository.refresh(this, this::refreshTopics);
+    }
+
+    private void refreshTopics() {
         wordsByTopic.clear();
         store = FirebaseManager.getInstance().getCurrentUid() == null
                 ? null : new VocabularyStore(this);
@@ -156,7 +161,7 @@ public class TopicsActivity extends AppCompatActivity {
         });
         binding.btnTopicFlashcards.setOnClickListener(view -> startActivity(VocabularyActivity.forTopic(this, topic)));
         binding.listTopics.setOnItemClickListener(store == null ? null : (parent, view, position, id) ->
-                startActivity(VocabularyActivity.forWord(this, words.get(position).english)));
+                startActivity(VocabularyActivity.forWord(this, words.get(position).id)));
     }
 
     @Override

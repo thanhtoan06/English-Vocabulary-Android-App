@@ -87,8 +87,8 @@ public class VocabularyActivity extends AppCompatActivity {
         return intent(context, TOPIC_FLASH).putExtra(EXTRA_TOPIC, topic);
     }
 
-    static Intent forWord(Context context, String english) {
-        return intent(context, DETAIL).putExtra(EXTRA_WORD, english);
+    static Intent forWord(Context context, String wordId) {
+        return intent(context, DETAIL).putExtra(EXTRA_WORD, wordId);
     }
 
     @Override
@@ -131,9 +131,9 @@ public class VocabularyActivity extends AppCompatActivity {
         String mode = getIntent().getStringExtra(EXTRA_MODE);
         practiceSource = PRACTICE_SOURCE.equals(mode);
         if (DETAIL.equals(mode)) {
-            String english = getIntent().getStringExtra(EXTRA_WORD);
+            String wordId = getIntent().getStringExtra(EXTRA_WORD);
             for (Word word : store.words) {
-                if (word.english.equals(english)) {
+                if (word.id.equals(wordId)) {
                     showWord(word, null);
                     return;
                 }
