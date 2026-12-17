@@ -77,6 +77,10 @@ public class DailyGoalActivity extends AppCompatActivity {
                     }
                 } else {
                     Toast.makeText(this, "Không tải được mục tiêu hiện tại", Toast.LENGTH_LONG).show();
+                    binding.btnSaveGoal.setEnabled(true);
+                    for (int i = 0; i < binding.rgDailyGoal.getChildCount(); i++) {
+                        binding.rgDailyGoal.getChildAt(i).setEnabled(true);
+                    }
                 }
             });
         }

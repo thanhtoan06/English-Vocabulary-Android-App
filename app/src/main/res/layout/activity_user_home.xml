@@ -138,25 +138,66 @@
                 android:focusable="true"
                 android:stateListAnimator="@animator/press_feedback"
                 app:cardBackgroundColor="@color/primary_light"
-                app:strokeWidth="0dp"
+                app:strokeColor="#D5DBFA"
+                app:strokeWidth="1dp"
                 app:cardCornerRadius="24dp">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@drawable/bg_due_hero"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
                     android:paddingStart="18dp"
-                    android:paddingEnd="10dp"
-                    android:paddingTop="20dp"
-                    android:paddingBottom="20dp">
+                    android:paddingEnd="12dp"
+                    android:paddingTop="18dp"
+                    android:paddingBottom="18dp">
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:layout_weight="1">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_surface"
+                                android:paddingStart="10dp"
+                                android:paddingTop="3dp"
+                                android:paddingEnd="10dp"
+                                android:paddingBottom="3dp"
+                                android:text="HÔM NAY"
+                                android:textColor="@color/primary"
+                                android:textSize="11sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvDueOverdueBadge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:background="@drawable/bg_pill_error"
+                                android:paddingStart="10dp"
+                                android:paddingTop="3dp"
+                                android:paddingEnd="10dp"
+                                android:paddingBottom="3dp"
+                                android:textColor="@color/error"
+                                android:textSize="11sp"
+                                android:textStyle="bold"
+                                android:visibility="gone"
+                                tools:text="2 quá hạn"
+                                tools:visibility="visible" />
+                        </LinearLayout>
+
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
                             android:text="@string/review_today"
                             android:textColor="@color/primary_dark"
                             android:textSize="22sp"
@@ -168,10 +209,11 @@
                             android:text="@string/due_placeholder"
                             android:textColor="@color/text_secondary"
                             android:textSize="14sp"
-                            android:layout_marginTop="5dp"
+                            android:layout_marginTop="4dp"
                             android:id="@+id/tvDueCountBadge" />
 
                         <TextView
+                            android:id="@+id/tvDueCta"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/review_now"
@@ -180,17 +222,17 @@
                             android:textStyle="bold"
                             android:background="@drawable/bg_action"
                             android:gravity="center"
-                            android:minHeight="44dp"
-                            android:paddingStart="16dp"
-                            android:paddingEnd="16dp"
+                            android:minHeight="42dp"
+                            android:paddingStart="18dp"
+                            android:paddingEnd="18dp"
                             android:paddingTop="6dp"
                             android:paddingBottom="6dp"
-                            android:layout_marginTop="16dp" />
+                            android:layout_marginTop="14dp" />
                     </LinearLayout>
 
                     <ImageView
-                        android:layout_width="110dp"
-                        android:layout_height="110dp"
+                        android:layout_width="104dp"
+                        android:layout_height="104dp"
                         android:src="@drawable/art_review"
                         android:importantForAccessibility="no"
                         android:layout_marginStart="4dp" />
@@ -234,7 +276,7 @@
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"
                             android:text="@string/placeholder_percent"
-                            android:textColor="@color/primary"
+                            android:textColor="@color/secondary"
                             android:textSize="16sp"
                             android:textStyle="bold" />
                     </FrameLayout>
@@ -288,7 +330,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginTop="10dp">
+                android:layout_marginTop="16dp">
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -346,15 +388,35 @@
                         android:orientation="vertical"
                         android:layout_weight="1"
                         android:layout_marginStart="12dp">
-                        <TextView
-                            android:id="@+id/tvRecentDeckTitle"
-                            android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/no_recent_deck"
-                            android:textColor="@color/text_primary"
-                            android:textSize="15sp"
-                            android:textStyle="bold"
-                            tools:text="Du lịch" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/tvRecentDeckTitle"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="@string/no_recent_deck"
+                                android:textColor="@color/text_primary"
+                                android:textSize="15sp"
+                                android:textStyle="bold"
+                                tools:text="Du lịch" />
+
+                            <TextView
+                                android:id="@+id/tvRecentDeckPercent"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:textColor="@color/primary"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                tools:text="100%" />
+                        </LinearLayout>
 
                         <TextView
                             android:id="@+id/tvRecentDeckProgress"
@@ -423,12 +485,30 @@
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:layout_weight="1">
+
+                            <TextView
+                                android:id="@+id/tvWotdTopic"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_pill_primary"
+                                android:paddingStart="10dp"
+                                android:paddingTop="3dp"
+                                android:paddingEnd="10dp"
+                                android:paddingBottom="3dp"
+                                android:textColor="@color/primary"
+                                android:textSize="11sp"
+                                android:textStyle="bold"
+                                android:visibility="gone"
+                                tools:text="Du lịch"
+                                tools:visibility="visible" />
+
                             <TextView
                                 android:id="@+id/tvWotdWord"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
                                 android:text="@string/placeholder_value"
-                                android:textColor="@color/primary"
+                                android:textColor="@color/primary_dark"
                                 android:textSize="26sp"
                                 android:textStyle="bold"
                                 tools:text="Vocab" />
@@ -444,13 +524,29 @@
                                 tools:text="/IPA/" />
                         </LinearLayout>
 
+                        <ImageButton
+                            android:id="@+id/btnWotdSpeak"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_tint"
+                            android:contentDescription="@string/speak_word"
+                            android:padding="10dp"
+                            android:src="@drawable/ic_volume_up"
+                            android:stateListAnimator="@animator/press_feedback"
+                            app:tint="@color/primary" />
+
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnWotdFavorite"
                             android:stateListAnimator="@animator/press_feedback"
                             style="@style/Widget.Material3.Button.TonalButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:minHeight="48dp"
+                            android:minHeight="44dp"
+                            app:backgroundTint="@color/peach"
+                            app:cornerRadius="14dp"
+                            app:iconTint="@color/warning"
+                            android:textColor="@color/warning"
                             android:text="@string/save_word" />
                     </LinearLayout>
 
@@ -464,22 +560,23 @@
                         android:id="@+id/tvWotdMeaning"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="12dp"
                         android:text="@string/missing_word"
                         android:textColor="@color/text_primary"
                         android:textSize="16sp"
+                        android:textStyle="bold"
                         tools:text="Meaning" />
 
                     <TextView
                         android:id="@+id/tvWotdExample"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="8dp"
                         android:text=""
-                        android:textColor="@color/text_secondary"
+                        android:textColor="@color/primary"
                         android:textSize="13sp"
-                        android:textStyle="italic"
-                        tools:text="Ngày — · Xem — từ" />
+                        android:textStyle="bold"
+                        tools:text="Ngày 1 · Xem tất cả 5 từ hôm nay →" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

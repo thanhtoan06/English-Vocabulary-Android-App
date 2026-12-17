@@ -12,6 +12,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.catalog.CatalogRepository;
@@ -70,6 +71,8 @@ public class VocabularyDeckActivity extends AppCompatActivity {
 
         binding = ActivityVocabularyDeckBinding.inflate(getLayoutInflater());
         WindowCompat.enableEdgeToEdge(getWindow());
+        new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightStatusBars(false);
         setContentView(binding.getRoot());
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (root, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()

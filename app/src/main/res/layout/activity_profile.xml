@@ -16,27 +16,17 @@
         android:background="@drawable/bg_header_primary"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingEnd="@dimen/screen_margin"
         android:paddingTop="@dimen/header_padding"
         android:paddingBottom="@dimen/header_padding">
-
-        <ImageButton
-            android:id="@+id/btnBack"
-            android:stateListAnimator="@animator/press_feedback"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/topics_back"
-            android:src="@drawable/ic_arrow_back"
-            app:tint="@color/white" />
 
         <TextView
             style="@style/AppHeaderTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="12dp"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
             android:accessibilityHeading="true"
             android:text="@string/profile_title" />
     </LinearLayout>
@@ -66,6 +56,7 @@
                     android:orientation="vertical"
                     android:padding="18dp">
                     <LinearLayout
+                        android:id="@+id/rowJoinedDate"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
@@ -99,7 +90,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text=""
+                                android:text="@string/placeholder_value"
                                 android:textColor="@color/primary"
                                 android:textSize="14sp"
                                 android:id="@+id/tvProfileUsername"
@@ -109,16 +100,26 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text=""
+                                android:text="@string/placeholder_value"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="13sp"
                                 android:id="@+id/tvProfileEmail"
                                 tools:text="Email"
                                 android:layout_marginTop="3dp" />
                         </LinearLayout>
+
+                        <ProgressBar
+                            android:id="@+id/progressBar"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="top"
+                            android:layout_marginStart="8dp"
+                            android:indeterminateTint="@color/primary"
+                            android:visibility="gone" />
                     </LinearLayout>
 
                     <LinearLayout
+                        android:id="@+id/rowJoinedDate"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
@@ -148,6 +149,7 @@
                         android:layout_marginTop="16dp" />
 
                     <LinearLayout
+                        android:id="@+id/rowJoinedDate"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
@@ -314,6 +316,7 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
                     <LinearLayout
+                        android:id="@+id/rowJoinedDate"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
@@ -378,6 +381,7 @@
                         android:layout_marginEnd="16dp" />
 
                     <LinearLayout
+                        android:id="@+id/rowJoinedDate"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
@@ -417,13 +421,19 @@
 
                         </LinearLayout>
 
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:src="@drawable/ic_chevron_right"
-                            android:importantForAccessibility="no"
-                            app:tint="@color/text_hint"
-                            android:layout_marginStart="6dp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_word_status_new"
+                            android:paddingStart="10dp"
+                            android:paddingTop="4dp"
+                            android:paddingEnd="10dp"
+                            android:paddingBottom="4dp"
+                            android:text="@string/practice_coming_soon"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
 
                     <View
@@ -434,6 +444,7 @@
                         android:layout_marginEnd="16dp" />
 
                     <LinearLayout
+                        android:id="@+id/rowJoinedDate"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
@@ -473,13 +484,19 @@
 
                         </LinearLayout>
 
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:src="@drawable/ic_chevron_right"
-                            android:importantForAccessibility="no"
-                            app:tint="@color/text_hint"
-                            android:layout_marginStart="6dp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_word_status_new"
+                            android:paddingStart="10dp"
+                            android:paddingTop="4dp"
+                            android:paddingEnd="10dp"
+                            android:paddingBottom="4dp"
+                            android:text="@string/practice_coming_soon"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
 
                     <View
@@ -490,6 +507,7 @@
                         android:layout_marginEnd="16dp" />
 
                     <LinearLayout
+                        android:id="@+id/rowJoinedDate"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
@@ -539,15 +557,6 @@
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
-            <ProgressBar
-                android:id="@+id/progressBar"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="14dp"
-                android:indeterminateTint="@color/primary"
-                android:visibility="gone" />
         </LinearLayout>
     </ScrollView>
 

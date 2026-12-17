@@ -137,7 +137,13 @@ public class FavoritesActivity extends AppCompatActivity {
             binding.tvDescription.setText(getString(
                     R.string.favorites_count, matches.size(), saved.size()));
         }
-        binding.listWords.setVisibility(matches.isEmpty() ? View.GONE : View.VISIBLE);
+        boolean empty = matches.isEmpty();
+        binding.emptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
+        if (empty) {
+            binding.tvEmptyMessage.setText(saved.isEmpty()
+                    ? R.string.favorites_empty : R.string.favorites_no_matches);
+        }
+        binding.listWords.setVisibility(empty ? View.GONE : View.VISIBLE);
         binding.listWords.setAdapter(new FavoriteWordsAdapter(
                 this, matches, store, this::speak, this::removeFavorite));
         binding.listWords.setOnItemClickListener((parent, view, position, id) ->

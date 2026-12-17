@@ -14,9 +14,10 @@
         android:contentDescription="@string/speak_word"
         android:minHeight="48dp"
         android:stateListAnimator="@animator/press_feedback"
+        android:text="@string/word_detail_speak"
         app:icon="@drawable/ic_volume_up"
         app:iconGravity="textStart"
-        app:iconPadding="0dp" />
+        app:iconPadding="8dp" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSlowSpeech"

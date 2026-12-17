@@ -147,6 +147,7 @@
     <string name="meaning_lines">Mỗi dòng một nghĩa</string>
     <string name="paired_lines">Mỗi dòng dịch câu tiếng Anh ở cùng vị trí</string>
     <string name="word_example_number">Ví dụ %1$d</string>
+    <string name="word_example_label">Ví dụ</string>
     <string name="previous_card">Thẻ trước</string>
     <string name="next_card">Thẻ sau</string>
     <string name="folder_name">Tên thư mục</string>

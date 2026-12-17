@@ -11,31 +11,58 @@ import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.catalog.WordContent;
 import com.example.englishvocabularyapp.databinding.ItemVocabularyWordBinding;
 import com.example.englishvocabularyapp.ui.user.VocabularyStore.Word;
+import com.example.englishvocabularyapp.utils.WordSpeaker;
 
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.IntConsumer;
 
 final class VocabularyWordAdapter extends ArrayAdapter<Word> {
+
+    static final class MetaBadge {
+        final String text;
+        final boolean alert;
+
+        MetaBadge(String text, boolean alert) {
+            this.text = text;
+            this.alert = alert;
+        }
+    }
+
     private final LayoutInflater inflater;
     private final List<Boolean> selectedWords;
     private final VocabularyStore store;
     private final IntConsumer onSelect;
     private final Consumer<Word> onDetails;
+    private final Function<Word, MetaBadge> metaProvider;
+    private WordSpeaker speaker;
 
     VocabularyWordAdapter(Context context, List<Word> words, VocabularyStore store,
             IntConsumer onSelect, Consumer<Word> onDetails) {
-        this(context, words, null, store, onSelect, onDetails);
+        this(context, words, null, store, onSelect, onDetails, null);
+    }
+
+    VocabularyWordAdapter(Context context, List<Word> words, VocabularyStore store,
+            IntConsumer onSelect, Consumer<Word> onDetails, Function<Word, MetaBadge> metaProvider) {
+        this(context, words, null, store, onSelect, onDetails, metaProvider);
     }
 
     VocabularyWordAdapter(Context context, List<Word> words, List<Boolean> selectedWords,
             VocabularyStore store, IntConsumer onSelect, Consumer<Word> onDetails) {
+        this(context, words, selectedWords, store, onSelect, onDetails, null);
+    }
+
+    private VocabularyWordAdapter(Context context, List<Word> words, List<Boolean> selectedWords,
+            VocabularyStore store, IntConsumer onSelect, Consumer<Word> onDetails,
+            Function<Word, MetaBadge> metaProvider) {
         super(context, R.layout.item_vocabulary_word, words);
         this.inflater = LayoutInflater.from(context);
         this.selectedWords = selectedWords;
         this.store = store;
         this.onSelect = onSelect;
         this.onDetails = onDetails;
+        this.metaProvider = metaProvider;
     }
 
     @Override
@@ -47,14 +74,37 @@ final class VocabularyWordAdapter extends ArrayAdapter<Word> {
         row.wordSummary.wordTitle.setText(WordContent.wordLabel(word.english, word.partOfSpeech));
         row.wordSummary.wordMeaning.setText(word.summary());
         boolean hasStatus = bindStatus(getContext(), row.wordSummary.wordStatus, store, word);
+        MetaBadge meta = metaProvider == null ? null : metaProvider.apply(word);
+        boolean hasMeta = meta != null && meta.text != null && !meta.text.trim().isEmpty();
+        if (hasMeta) {
+            row.wordSummary.wordMeta.setText(meta.text);
+            row.wordSummary.wordMeta.setBackgroundResource(
+                    meta.alert ? R.drawable.bg_pill_error : R.drawable.bg_pill_primary);
+            row.wordSummary.wordMeta.setTextColor(
+                    getContext().getColor(meta.alert ? R.color.error : R.color.primary));
+            row.wordSummary.wordMeta.setVisibility(View.VISIBLE);
+        } else {
+            row.wordSummary.wordMeta.setVisibility(View.GONE);
+        }
         boolean selected = selectedWords != null && selectedWords.get(position);
         row.wordSummary.wordSelection.setVisibility(selected ? View.VISIBLE : View.GONE);
         row.wordSummary.wordBadges.setVisibility(
-                hasStatus || selected ? View.VISIBLE : View.GONE);
+                hasStatus || hasMeta || selected ? View.VISIBLE : View.GONE);
         row.getRoot().setOnClickListener(onSelect == null
                 ? null : view -> onSelect.accept(position));
+        row.btnSpeakWord.setOnClickListener(view -> {
+            if (speaker == null) speaker = new WordSpeaker(getContext());
+            speaker.speak(word.english, false);
+        });
         row.btnDetails.setOnClickListener(view -> onDetails.accept(word));
         return row.getRoot();
+    }
+
+    void close() {
+        if (speaker != null) {
+            speaker.close();
+            speaker = null;
+        }
     }
 
     static boolean bindStatus(Context context, TextView label, VocabularyStore store, Word word) {

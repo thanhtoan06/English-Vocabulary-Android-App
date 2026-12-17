@@ -90,23 +90,25 @@ public final class DailyActivityChartView extends View {
         Path path = new Path();
         Path area = new Path();
         float step = points.size() == 1 ? 0 : (right - left) / (points.size() - 1);
-        for (int i = 0; i < points.size(); i++) {
-            float x = left + step * i;
-            float value = Math.max(0, Math.min(100, points.get(i).percentage));
-            float y = bottom - (bottom - top) * value / 100f;
-            if (i == 0) {
-                path.moveTo(x, y);
-                area.moveTo(x, bottom);
-                area.lineTo(x, y);
-            } else {
-                path.lineTo(x, y);
-                area.lineTo(x, y);
+        if (points.size() > 1) {
+            for (int i = 0; i < points.size(); i++) {
+                float x = left + step * i;
+                float value = Math.max(0, Math.min(100, points.get(i).percentage));
+                float y = bottom - (bottom - top) * value / 100f;
+                if (i == 0) {
+                    path.moveTo(x, y);
+                    area.moveTo(x, bottom);
+                    area.lineTo(x, y);
+                } else {
+                    path.lineTo(x, y);
+                    area.lineTo(x, y);
+                }
             }
+            area.lineTo(right, bottom);
+            area.close();
+            canvas.drawPath(area, areaPaint);
+            canvas.drawPath(path, linePaint);
         }
-        area.lineTo(right, bottom);
-        area.close();
-        canvas.drawPath(area, areaPaint);
-        canvas.drawPath(path, linePaint);
 
         int labelCount = Math.min(6, points.size());
         int previousLabelIndex = -1;

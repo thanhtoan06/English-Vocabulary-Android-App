@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -21,6 +22,8 @@ import com.example.englishvocabularyapp.ui.auth.LoginActivity;
 import com.example.englishvocabularyapp.utils.Constants;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.example.englishvocabularyapp.utils.ImageUtils;
+import com.example.englishvocabularyapp.utils.WordSpeaker;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import com.google.firebase.firestore.ListenerRegistration;
 
@@ -33,6 +36,7 @@ public class UserHomeActivity extends AppCompatActivity {
     private FirebaseManager firebaseManager;
     private VocabularyStore vocabularyStore;
     private VocabularyStore.Word featuredWord;
+    private WordSpeaker speaker;
     private int currentGoalMinutes = Constants.DEFAULT_DAILY_GOAL_MINUTES;
     private long studiedMillis;
     private ListenerRegistration profile;
@@ -72,8 +76,7 @@ public class UserHomeActivity extends AppCompatActivity {
     private void setupFeatureClicks() {
         binding.ivAvatar.setOnClickListener(v -> openProfile());
 
-        binding.btnNotifications.setOnClickListener(v ->
-                Toast.makeText(this, R.string.feature_unavailable, Toast.LENGTH_SHORT).show());
+        binding.btnNotifications.setOnClickListener(v -> showNotificationsSummary());
 
         binding.cardDailyGoal.setOnClickListener(v ->
                 startActivity(new Intent(this, DailyGoalActivity.class)
@@ -94,11 +97,22 @@ public class UserHomeActivity extends AppCompatActivity {
         binding.tvSeeAllStudy.setOnClickListener(v ->
                 TabNavigation.open(this, StudyActivity.class));
 
-        binding.cardContinueLearning.setOnClickListener(v ->
-                startActivity(new Intent(this, FlashcardActivity.class)));
+        binding.cardContinueLearning.setOnClickListener(v -> {
+            if (vocabularyStore == null || vocabularyStore.lastWords().isEmpty()) {
+                TabNavigation.open(this, StudyActivity.class);
+            } else {
+                startActivity(new Intent(this, FlashcardActivity.class));
+            }
+        });
 
         binding.cardWordOfTheDay.setOnClickListener(v ->
                 startActivity(DailyVocabularyActivity.intent(this)));
+        binding.btnWotdSpeak.setOnClickListener(v -> {
+            if (featuredWord != null) {
+                if (speaker == null) speaker = new WordSpeaker(this);
+                speaker.speak(featuredWord.english, false);
+            }
+        });
         binding.btnWotdFavorite.setOnClickListener(v -> {
             if (featuredWord != null) {
                 boolean saved = vocabularyStore.isSaved(VocabularyStore.FAVORITES, featuredWord);
@@ -128,37 +142,73 @@ public class UserHomeActivity extends AppCompatActivity {
         super.onPause();
     }
 
+    @Override
+    protected void onDestroy() {
+        if (speaker != null) speaker.close();
+        super.onDestroy();
+    }
+
     private void refreshDailyVocabulary() {
         if (firebaseManager.getCurrentUid() == null) {
             return;
         }
-        vocabularyStore = new VocabularyStore(this);
+        if (vocabularyStore == null) {
+            vocabularyStore = new VocabularyStore(this);
+        } else {
+            vocabularyStore.reload();
+        }
         binding.tvStatMastered.setText(String.valueOf(vocabularyStore.reviewed(true).size()));
         binding.tvStatTodayWords.setText(String.valueOf(vocabularyStore.reviewed(false).size()));
-        binding.tvDueCountBadge.setText(getString(R.string.due_word_count, vocabularyStore.dueWords().size()));
+        List<VocabularyStore.Word> dueWords = vocabularyStore.dueWords();
+        int overdueCount = 0;
+        for (VocabularyStore.Word word : dueWords) {
+            if (vocabularyStore.overdueDays(word) > 0) overdueCount++;
+        }
+        binding.tvDueCountBadge.setText(dueWords.isEmpty()
+                ? getString(R.string.home_due_empty_short)
+                : getString(R.string.due_word_count, dueWords.size()));
+        if (overdueCount > 0) {
+            binding.tvDueOverdueBadge.setVisibility(View.VISIBLE);
+            binding.tvDueOverdueBadge.setText(getString(R.string.home_due_overdue_chip, overdueCount));
+        } else {
+            binding.tvDueOverdueBadge.setVisibility(View.GONE);
+        }
+        binding.tvDueCta.setText(dueWords.isEmpty() ? R.string.review_view_schedule : R.string.review_now);
         List<VocabularyStore.Word> recent = vocabularyStore.lastWords();
         if (!recent.isEmpty()) {
             int index = Math.min(vocabularyStore.lastIndex(), recent.size() - 1);
+            int percent = (index + 1) * 100 / recent.size();
             VocabularyStore.Word currentWord = recent.get(index);
             binding.tvRecentDeckTitle.setText(currentWord.topic);
+            binding.tvRecentDeckPercent.setText(percent + "%");
             binding.tvRecentDeckProgress.setText(getString(
                     R.string.continue_learning_progress,
                     currentWord.english, index + 1, recent.size()));
-            binding.progressRecentDeck.setProgressCompat((index + 1) * 100 / recent.size(), true);
+            binding.progressRecentDeck.setVisibility(View.VISIBLE);
+            binding.progressRecentDeck.setProgressCompat(percent, true);
         } else {
             binding.tvRecentDeckTitle.setText("Chưa có bộ từ đang học");
+            binding.tvRecentDeckPercent.setText("");
             binding.tvRecentDeckProgress.setText("Chọn một bộ từ để bắt đầu học");
             binding.progressRecentDeck.setProgress(0);
+            binding.progressRecentDeck.setVisibility(View.GONE);
         }
         int day = vocabularyStore.dayIndex();
         List<VocabularyStore.Word> words = vocabularyStore.dailyWords(day);
         featuredWord = words.isEmpty() ? null : words.get(0);
+        binding.btnWotdSpeak.setVisibility(featuredWord == null ? View.GONE : View.VISIBLE);
+        if (featuredWord != null && !featuredWord.topic.isEmpty()) {
+            binding.tvWotdTopic.setVisibility(View.VISIBLE);
+            binding.tvWotdTopic.setText(featuredWord.topic);
+        } else {
+            binding.tvWotdTopic.setVisibility(View.GONE);
+        }
         binding.tvWotdWord.setText(featuredWord == null ? "Từ vựng hằng ngày" : featuredWord.english);
         binding.tvWotdPhonetic.setText(featuredWord == null || featuredWord.ipa.isEmpty()
                 ? "" : "/" + featuredWord.ipa + "/");
         binding.tvWotdMeaning.setText(featuredWord == null ? "Chưa có từ vựng." : featuredWord.summary());
         binding.tvWotdExample.setText(words.isEmpty() ? ""
-                : "Ngày " + (day + 1) + " · Xem " + words.size() + " từ");
+                : "Ngày " + (day + 1) + " · " + getString(R.string.home_wotd_view_all, words.size()) + " →");
         updateFavoriteButton();
     }
 
@@ -167,7 +217,7 @@ public class UserHomeActivity extends AppCompatActivity {
         boolean saved = featuredWord != null
                 && vocabularyStore.isSaved(VocabularyStore.FAVORITES, featuredWord);
         binding.btnWotdFavorite.setIconResource(saved ? R.drawable.ic_star : R.drawable.ic_star_outline);
-        binding.btnWotdFavorite.setText(saved ? "Bỏ lưu" : "Lưu từ");
+        binding.btnWotdFavorite.setText(saved ? R.string.word_detail_saved_short : R.string.word_detail_save_short);
     }
 
     private void loadUserAndDailyProgress() {
@@ -224,6 +274,13 @@ public class UserHomeActivity extends AppCompatActivity {
             if (day == null || error != null) return;
             studiedMillis = day.studiedMillis;
             renderGoalProgress();
+            long totalReviews = day.forgot + day.hard + day.remembered;
+            if (totalReviews > 0) {
+                int accuracy = (int) Math.round(day.remembered * 100.0 / totalReviews);
+                binding.tvStatAccuracy.setText(accuracy + "%");
+            } else {
+                binding.tvStatAccuracy.setText(R.string.placeholder_percent);
+            }
         });
         binding.getRoot().postDelayed(nextDay, StudyClock.untilMidnight(now));
     }
@@ -263,6 +320,34 @@ public class UserHomeActivity extends AppCompatActivity {
         binding.tvGoalStatus.setTypeface(null, Typeface.NORMAL);
         binding.tvGoalStatus.setBackgroundResource(android.R.color.transparent);
         binding.tvGoalStatus.setPadding(0, 0, 0, 0);
+    }
+
+    private void showNotificationsSummary() {
+        if (vocabularyStore == null) vocabularyStore = new VocabularyStore(this);
+        List<VocabularyStore.Word> dueToday = vocabularyStore.dueWords();
+        int overdue = 0;
+        for (VocabularyStore.Word word : dueToday) {
+            if (vocabularyStore.overdueDays(word) > 0) overdue++;
+        }
+        int dueTomorrow = vocabularyStore.dueOnDay(StudyClock.today() + 1).size();
+        long goalMillis = currentGoalMinutes * 60000L;
+        int goalPercent = (int) Math.min(100L, studiedMillis * 100 / goalMillis);
+        StringBuilder message = new StringBuilder();
+        message.append("• Từ đến hạn hôm nay: ").append(dueToday.size()).append(" từ");
+        if (overdue > 0) message.append(" (").append(overdue).append(" quá hạn)");
+        message.append("\n• Dự kiến ngày mai: ").append(dueTomorrow).append(" từ");
+        message.append("\n• Mục tiêu hôm nay: ").append(goalPercent).append("% (")
+                .append(currentGoalMinutes).append(" phút)");
+
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.home_notifications_title)
+                .setMessage(message.toString())
+                .setNegativeButton(android.R.string.ok, null);
+        if (!dueToday.isEmpty()) {
+            builder.setPositiveButton(R.string.review_now, (dialog, which) ->
+                    startActivity(VocabularyReviewActivity.intent(this, VocabularyReviewActivity.MODE_DUE)));
+        }
+        builder.show();
     }
 
     private void openProfile() {

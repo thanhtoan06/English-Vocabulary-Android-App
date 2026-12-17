@@ -40,11 +40,8 @@ final class TabNavigation {
     static void open(Activity source, Class<? extends Activity> target) {
         Intent intent = new Intent(source, target);
         intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-        boolean backward = source instanceof ProfileActivity || target == UserHomeActivity.class
-                || (source instanceof PracticeActivity && target == StudyActivity.class);
-        ActivityOptions options = ActivityOptions.makeCustomAnimation(source,
-                backward ? R.anim.screen_return : R.anim.screen_enter,
-                backward ? R.anim.screen_close : R.anim.screen_exit);
+        ActivityOptions options = ActivityOptions.makeCustomAnimation(
+                source, R.anim.tab_enter, R.anim.tab_exit);
         source.startActivity(intent, options.toBundle());
     }
 }

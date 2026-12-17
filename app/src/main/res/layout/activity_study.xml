@@ -59,25 +59,42 @@
                 android:focusable="true"
                 android:stateListAnimator="@animator/press_feedback"
                 app:cardBackgroundColor="@color/primary_light"
-                app:strokeWidth="0dp"
+                app:strokeColor="#D5DBFA"
+                app:strokeWidth="1dp"
                 app:cardCornerRadius="24dp">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@drawable/bg_due_hero"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
                     android:paddingStart="18dp"
-                    android:paddingEnd="10dp"
-                    android:paddingTop="20dp"
-                    android:paddingBottom="20dp">
+                    android:paddingEnd="12dp"
+                    android:paddingTop="18dp"
+                    android:paddingBottom="18dp">
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:layout_weight="1">
+
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:background="@drawable/bg_surface"
+                            android:paddingStart="10dp"
+                            android:paddingTop="3dp"
+                            android:paddingEnd="10dp"
+                            android:paddingBottom="3dp"
+                            android:text="THẺ GHI NHỚ"
+                            android:textColor="@color/primary"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
                             android:text="@string/flashcards_title"
                             android:textColor="@color/primary_dark"
                             android:textSize="22sp"
@@ -89,7 +106,7 @@
                             android:text="@string/flashcards_description"
                             android:textColor="@color/text_secondary"
                             android:textSize="14sp"
-                            android:layout_marginTop="5dp" />
+                            android:layout_marginTop="4dp" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -100,17 +117,17 @@
                             android:textStyle="bold"
                             android:background="@drawable/bg_action"
                             android:gravity="center"
-                            android:minHeight="44dp"
-                            android:paddingStart="16dp"
-                            android:paddingEnd="16dp"
+                            android:minHeight="42dp"
+                            android:paddingStart="18dp"
+                            android:paddingEnd="18dp"
                             android:paddingTop="6dp"
                             android:paddingBottom="6dp"
-                            android:layout_marginTop="16dp" />
+                            android:layout_marginTop="14dp" />
                     </LinearLayout>
 
                     <ImageView
-                        android:layout_width="110dp"
-                        android:layout_height="110dp"
+                        android:layout_width="104dp"
+                        android:layout_height="104dp"
                         android:src="@drawable/art_book"
                         android:importantForAccessibility="no"
                         android:layout_marginStart="4dp" />
@@ -172,6 +189,23 @@
                             android:textColor="@color/text_secondary"
                             android:textSize="13sp"
                             android:layout_marginTop="4dp" />
+
+                        <TextView
+                            android:id="@+id/tvTopicsCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:background="@drawable/bg_pill_primary"
+                            android:paddingStart="10dp"
+                            android:paddingTop="2dp"
+                            android:paddingEnd="10dp"
+                            android:paddingBottom="2dp"
+                            android:textColor="@color/primary"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:visibility="gone"
+                            tools:text="6 chủ đề · 60 từ vựng"
+                            tools:visibility="visible" />
                     </LinearLayout>
 
                     <ImageView
@@ -229,6 +263,23 @@
                             android:textColor="@color/text_secondary"
                             android:textSize="13sp"
                             android:layout_marginTop="4dp" />
+
+                        <TextView
+                            android:id="@+id/tvDecksCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:background="@drawable/bg_mint"
+                            android:paddingStart="10dp"
+                            android:paddingTop="2dp"
+                            android:paddingEnd="10dp"
+                            android:paddingBottom="2dp"
+                            android:textColor="@color/secondary"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:visibility="gone"
+                            tools:text="2 bộ từ cá nhân"
+                            tools:visibility="visible" />
                     </LinearLayout>
 
                     <ImageView
@@ -286,6 +337,23 @@
                             android:textColor="@color/text_secondary"
                             android:textSize="13sp"
                             android:layout_marginTop="4dp" />
+
+                        <TextView
+                            android:id="@+id/tvFavoritesCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:background="@drawable/bg_peach"
+                            android:paddingStart="10dp"
+                            android:paddingTop="2dp"
+                            android:paddingEnd="10dp"
+                            android:paddingBottom="2dp"
+                            android:textColor="@color/warning"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:visibility="gone"
+                            tools:text="14 từ đã lưu"
+                            tools:visibility="visible" />
                     </LinearLayout>
 
                     <ImageView
