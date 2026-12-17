@@ -6,6 +6,28 @@
     <string name="admin_profile_nav">Hồ sơ</string>
     <string name="admin_users_title">Quản lý người dùng</string>
     <string name="admin_stats_title">Thống kê hệ thống</string>
+    <string name="admin_stats_overview_hint">Số liệu tổng quan hiện tại của ứng dụng.</string>
+    <string name="admin_stats_accounts">Tài khoản toàn hệ thống</string>
+    <string name="admin_stats_dau_title">Tỷ lệ tài khoản hoạt động theo ngày</string>
+    <string name="admin_stats_dau_note">Mỗi tài khoản chỉ được tính một lần mỗi ngày. Dữ liệu bắt đầu được ghi nhận sau khi cập nhật Cloud Functions.</string>
+    <string name="admin_stats_dau_average">Trung bình trong khoảng đã chọn: %1$.1f%%</string>
+    <string name="admin_stats_dau_summary_placeholder">Trung bình trong khoảng đã chọn: —</string>
+    <string name="admin_stats_chart_description">Biểu đồ tỷ lệ tài khoản hoạt động theo ngày</string>
+    <string name="admin_stats_chart_empty">Chưa có dữ liệu hoạt động</string>
+    <string name="admin_stats_range_label">Khoảng thời gian thống kê</string>
+    <string name="admin_stats_start_date">Từ ngày</string>
+    <string name="admin_stats_end_date">Đến ngày</string>
+    <string name="admin_stats_start_date_value">Từ %1$s</string>
+    <string name="admin_stats_end_date_value">Đến %1$s</string>
+    <string name="admin_stats_date_range_error">Khoảng ngày không hợp lệ. Hãy chọn ngày kết thúc sau ngày bắt đầu và không quá 1 năm.</string>
+    <string name="admin_stats_range_load_error">Không tải được dữ liệu hoạt động trong khoảng ngày này.</string>
+    <string-array name="admin_stats_range_options">
+        <item>7 ngày gần nhất</item>
+        <item>Tháng này</item>
+        <item>Từ đầu năm đến nay</item>
+        <item>Tùy chọn khoảng ngày</item>
+    </string-array>
+    <string name="admin_stats_loading">Đang tải thống kê…</string>
     <string name="admin_profile_title">Hồ sơ Admin</string>
     <string name="admin_section_coming_soon">Mục này sẽ được triển khai sau.</string>
     <string name="admin_user_search">Tìm theo họ tên hoặc email</string>

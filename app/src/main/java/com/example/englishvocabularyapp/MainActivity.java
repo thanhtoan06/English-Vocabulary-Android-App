@@ -11,7 +11,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.englishvocabularyapp.models.User;
-import com.example.englishvocabularyapp.ui.admin.AdminHomeActivity;
+import com.example.englishvocabularyapp.ui.admin.AdminStatsActivity;
 import com.example.englishvocabularyapp.ui.auth.LoginActivity;
 import com.example.englishvocabularyapp.ui.user.UserHomeActivity;
 import com.example.englishvocabularyapp.utils.Constants;
@@ -63,7 +63,7 @@ public class MainActivity extends AppCompatActivity {
                     }
 
                     if (Constants.ROLE_ADMIN.equalsIgnoreCase(user.getRole())) {
-                        navigateTo(AdminHomeActivity.class);
+                        navigateTo(AdminStatsActivity.class);
                     } else {
                         navigateTo(UserHomeActivity.class);
                     }

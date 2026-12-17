@@ -120,6 +120,12 @@ public class AdminHomeActivity extends AppCompatActivity {
         binding.adminBottomNav.getRoot().setOnItemSelectedListener(item -> {
             if (item.getItemId() == R.id.nav_admin_users) {
                 startActivity(new Intent(this, AdminUsersActivity.class));
+                finish();
+                return false;
+            }
+            if (item.getItemId() == R.id.nav_admin_stats) {
+                startActivity(new Intent(this, AdminStatsActivity.class));
+                finish();
                 return false;
             }
             adminSection = item.getItemId();
@@ -135,7 +141,7 @@ public class AdminHomeActivity extends AppCompatActivity {
         binding.search.setText(showWords ? wordSearchQuery : topicSearchQuery);
         binding.tabs.addOnButtonCheckedListener((group, button, checked) -> {
             if (checked) {
-                showWords = button == R.id.tabWords;
+                showWords = button.getId() == R.id.tabWords;
                 binding.search.setText(showWords ? wordSearchQuery : topicSearchQuery);
                 display();
             }
@@ -191,6 +197,16 @@ public class AdminHomeActivity extends AppCompatActivity {
         setIntent(intent);
         if (intent.hasExtra(EXTRA_ADMIN_SECTION)) {
             adminSection = intent.getIntExtra(EXTRA_ADMIN_SECTION, R.id.nav_admin_content);
+            if (adminSection == R.id.nav_admin_stats) {
+                startActivity(new Intent(this, AdminStatsActivity.class));
+                finish();
+                return;
+            }
+            if (adminSection == R.id.nav_admin_users) {
+                startActivity(new Intent(this, AdminUsersActivity.class));
+                finish();
+                return;
+            }
             binding.adminBottomNav.getRoot().setSelectedItemId(adminSection);
             renderSection();
         }
@@ -232,9 +248,6 @@ public class AdminHomeActivity extends AppCompatActivity {
         if (content) {
             title = R.string.catalog_title;
             icon = R.drawable.ic_nav_study;
-        } else if (adminSection == R.id.nav_admin_stats) {
-            title = R.string.admin_stats_title;
-            icon = R.drawable.ic_admin_stats;
         } else {
             title = R.string.admin_profile_title;
             icon = R.drawable.ic_nav_profile;
@@ -244,7 +257,7 @@ public class AdminHomeActivity extends AppCompatActivity {
             binding.placeholderTitle.setText(title);
         }
         binding.placeholderIcon.setImageResource(icon);
-        binding.sectionPlaceholder.setVisibility(!content ? View.VISIBLE : View.GONE);
+        binding.sectionPlaceholder.setVisibility(content ? View.GONE : View.VISIBLE);
         binding.profileLogout.setVisibility(adminSection == R.id.nav_admin_profile
                 ? View.VISIBLE : View.GONE);
         binding.progressBar.setVisibility(content && busy ? View.VISIBLE : View.INVISIBLE);

@@ -18,7 +18,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.databinding.ActivityLoginBinding;
 import com.example.englishvocabularyapp.models.User;
-import com.example.englishvocabularyapp.ui.admin.AdminHomeActivity;
+import com.example.englishvocabularyapp.ui.admin.AdminStatsActivity;
 import com.example.englishvocabularyapp.ui.user.UserHomeActivity;
 import com.example.englishvocabularyapp.utils.Constants;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
@@ -199,7 +199,7 @@ public class LoginActivity extends AppCompatActivity {
 
                     Toast.makeText(this, "Đăng nhập thành công!", Toast.LENGTH_SHORT).show();
                     Class<?> destination = Constants.ROLE_ADMIN.equalsIgnoreCase(user.getRole())
-                            ? AdminHomeActivity.class
+                            ? AdminStatsActivity.class
                             : UserHomeActivity.class;
 
                     Intent intent = new Intent(this, destination);

@@ -29,7 +29,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import java.util.Set;
 import java.util.TimeZone;
-import java.util.UUID;
 
 final class VocabularyStore {
     private static final int WORDS_PER_DAY = 10;

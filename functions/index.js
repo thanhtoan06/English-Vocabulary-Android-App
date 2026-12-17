@@ -1,6 +1,6 @@
 const {initializeApp} = require("firebase-admin/app");
 const {getAuth} = require("firebase-admin/auth");
-const {getFirestore} = require("firebase-admin/firestore");
+const {FieldValue, getFirestore} = require("firebase-admin/firestore");
 const {onCall, HttpsError} = require("firebase-functions/v2/https");
 
 initializeApp();
@@ -20,6 +20,25 @@ function validateTargetUid(uid) {
   if (typeof uid !== "string" || uid.length < 1 || uid.length > 128 || uid.includes("/")) {
     throw new HttpsError("invalid-argument", "Mã tài khoản không hợp lệ.");
   }
+}
+
+function currentActivityDate() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+function validDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
 async function setAccountLocked(uid, locked, profile) {
@@ -104,4 +123,88 @@ exports.manageUserAccount = onCall(async (request) => {
     return deleteAccount(uid, profile);
   }
   throw new HttpsError("invalid-argument", "Thao tác tài khoản không hợp lệ.");
+});
+
+exports.getAdminOverviewStats = onCall(async (request) => {
+  if (!request.auth) {
+    throw new HttpsError("unauthenticated", "Bạn cần đăng nhập.");
+  }
+  await requireAdmin(request.auth.uid);
+
+  const {startDate, endDate} = request.data || {};
+  if (!validDate(startDate) || !validDate(endDate) || startDate > endDate) {
+    throw new HttpsError("invalid-argument", "Khoảng ngày thống kê không hợp lệ.");
+  }
+  const rangeDays = (Date.parse(`${endDate}T00:00:00.000Z`)
+    - Date.parse(`${startDate}T00:00:00.000Z`)) / 86_400_000 + 1;
+  if (rangeDays > 366) {
+    throw new HttpsError("invalid-argument", "Khoảng thống kê không được vượt quá 366 ngày.");
+  }
+
+  const [accounts, topics, words, activity] = await Promise.all([
+    db.collection("users").where("role", "in", ["user", "admin"]).count().get(),
+    db.collection("topics").count().get(),
+    db.collection("words").count().get(),
+    db.collection("daily_active_stats")
+      .where("date", ">=", startDate)
+      .where("date", "<=", endDate)
+      .get(),
+  ]);
+  const activityByDate = new Map();
+  activity.forEach((document) => {
+    activityByDate.set(document.get("date"), document.get("activeAccounts") || 0);
+  });
+  const totalAccounts = accounts.data().count;
+  const dailyActivity = [];
+  for (let time = Date.parse(`${startDate}T00:00:00.000Z`);
+    time <= Date.parse(`${endDate}T00:00:00.000Z`);
+    time += 86_400_000) {
+    const date = new Date(time).toISOString().slice(0, 10);
+    const activeAccounts = Math.min(activityByDate.get(date) || 0, totalAccounts);
+    dailyActivity.push({
+      date,
+      activeAccounts,
+      percentage: totalAccounts === 0 ? 0 : (activeAccounts / totalAccounts) * 100,
+    });
+  }
+  return {
+    accounts: totalAccounts,
+    topics: topics.data().count,
+    words: words.data().count,
+    dailyActivity,
+  };
+});
+
+exports.recordDailyActiveUser = onCall(async (request) => {
+  if (!request.auth) {
+    throw new HttpsError("unauthenticated", "Bạn cần đăng nhập.");
+  }
+  const profile = await db.collection("users").doc(request.auth.uid).get();
+  if (!profile.exists
+      || !["user", "admin"].includes(profile.get("role"))
+      || profile.get("locked") !== false) {
+    throw new HttpsError("permission-denied", "Chỉ tài khoản đang hoạt động mới được ghi nhận.");
+  }
+
+  const date = currentActivityDate();
+  const event = db.collection("daily_active_user_events")
+    .doc(`${request.auth.uid}_${date}`);
+  const dailyStats = db.collection("daily_active_stats").doc(date);
+  return db.runTransaction(async (transaction) => {
+    const recorded = await transaction.get(event);
+    if (recorded.exists) {
+      return {date, recorded: false};
+    }
+    transaction.create(event, {
+      uid: request.auth.uid,
+      date,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    transaction.set(dailyStats, {
+      date,
+      activeAccounts: FieldValue.increment(1),
+      updatedAt: FieldValue.serverTimestamp(),
+    }, {merge: true});
+    return {date, recorded: true};
+  });
 });

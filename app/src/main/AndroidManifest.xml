@@ -11,6 +11,7 @@
     </queries>
 
     <application
+        android:name=".EnglishVocabularyApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -21,6 +22,9 @@
         android:theme="@style/Theme.EnglishVocabularyApp">
         <activity
             android:name=".ui.admin.AdminHomeActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.admin.AdminStatsActivity"
             android:exported="false" />
         <activity
             android:name=".ui.admin.AdminUsersActivity"

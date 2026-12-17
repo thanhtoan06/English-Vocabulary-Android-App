@@ -56,10 +56,6 @@ public class AdminUsersActivity extends AppCompatActivity {
             if (id == R.id.nav_admin_users) {
                 return true;
             }
-            if (id == R.id.nav_admin_content) {
-                finish();
-                return false;
-            }
             openAdminSection(id);
             return false;
         });
@@ -102,10 +98,15 @@ public class AdminUsersActivity extends AppCompatActivity {
     }
 
     private void openAdminSection(int section) {
-        Intent intent = new Intent(this, AdminHomeActivity.class);
-        intent.putExtra(AdminHomeActivity.EXTRA_ADMIN_SECTION, section);
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        startActivity(intent);
+        if (section == R.id.nav_admin_stats) {
+            startActivity(new Intent(this, AdminStatsActivity.class));
+        } else {
+            Intent intent = new Intent(this, AdminHomeActivity.class);
+            intent.putExtra(AdminHomeActivity.EXTRA_ADMIN_SECTION, section);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+        }
+        finish();
     }
 
     private void loadUsers() {
