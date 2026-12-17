@@ -1,0 +1,30 @@
+<resources>
+    <style name="AuthCard" parent="AppCard">
+        <item name="cardCornerRadius">26dp</item>
+        <item name="cardElevation">2dp</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+    <style name="AuthTitle" parent="">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">27sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.025</item>
+    </style>
+
+    <style name="AuthInput" parent="AppInput">
+        <item name="boxBackgroundColor">@color/background</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="boxStrokeColor">@color/auth_outline</item>
+        <item name="endIconTint">@color/text_secondary</item>
+    </style>
+
+    <style name="AuthButton" parent="AppButton">
+        <item name="android:minHeight">60dp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:insetTop">2dp</item>
+        <item name="android:insetBottom">2dp</item>
+    </style>
+
+</resources>

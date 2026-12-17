@@ -3,25 +3,33 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <color name="primary">#3B5BDB</color>
-    <color name="primary_dark">#2B44B8</color>
-    <color name="primary_light">#EDF2FF</color>
-    <color name="secondary">#12B886</color>
-    <color name="secondary_light">#E6FCF5</color>
-    <color name="accent_amber">#FAB005</color>
+    <color name="header_background">#3453C6</color>
+    <color name="navigation_background">@color/white</color>
+    <color name="navigation_active">@color/header_background</color>
+    <color name="navigation_inactive">#555D6B</color>
+    <color name="navigation_divider">#A5AAB3</color>
+    <color name="primary">#4845CE</color>
+    <color name="primary_dark">#252761</color>
+    <color name="primary_light">#ECECFF</color>
+    <color name="secondary">#087960</color>
+    <color name="secondary_light">#E0F6EE</color>
+    <color name="accent_amber">#FFC554</color>
 
-    <color name="background">#F8F9FA</color>
+    <color name="background">#F6F7FC</color>
     <color name="surface">#FFFFFF</color>
-    <color name="surface_variant">#F1F3F5</color>
+    <color name="surface_variant">#EEF2FA</color>
 
-    <color name="text_primary">#1A1D1F</color>
-    <color name="text_secondary">#687076</color>
-    <color name="text_hint">#9BA1A6</color>
+    <color name="text_primary">#191D39</color>
+    <color name="text_secondary">#585F79</color>
+    <color name="text_hint">#66748D</color>
 
-    <color name="border">#E6E8EB</color>
-    <color name="divider">#F1F3F5</color>
+    <color name="border">#E2E5F0</color>
+    <color name="divider">#E8EDF6</color>
 
-    <color name="success">#12B886</color>
-    <color name="warning">#F59F00</color>
-    <color name="error">#FA5252</color>
+    <color name="success">#087960</color>
+    <color name="warning">#A85B06</color>
+    <color name="error">#BC3045</color>
+    <color name="peach">#FFF0DF</color>
+    <color name="rose">#FFE9EF</color>
+    <color name="mint">#DCF8EF</color>
 </resources>

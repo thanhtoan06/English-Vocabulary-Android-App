@@ -46,7 +46,7 @@ public class PracticeActivity extends AppCompatActivity {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(
                     v.getPaddingLeft(),
-                    systemBars.top + 14,
+                    systemBars.top + getResources().getDimensionPixelSize(R.dimen.header_padding),
                     v.getPaddingRight(),
                     v.getPaddingBottom()
             );
@@ -57,33 +57,11 @@ public class PracticeActivity extends AppCompatActivity {
                 && FirebaseManager.getInstance().getCurrentUid() != null) {
             selectedVocabulary = new VocabularyStore(this).practiceWords();
             if (!selectedVocabulary.isEmpty()) {
-                binding.tvPracticeSource.setText("Đã nhận " + selectedVocabulary.size() + " từ từ nguồn đã chọn.");
+                binding.tvPracticeSource.setText("Đã chọn " + selectedVocabulary.size() + " từ");
             }
         }
-        setupBottomNavigation();
+        TabNavigation.bind(this, R.id.nav_practice);
         setupClicks();
-    }
-
-    private void setupBottomNavigation() {
-        binding.bottomNav.setSelectedItemId(R.id.nav_practice);
-        binding.bottomNav.setOnItemSelectedListener(item -> {
-            int itemId = item.getItemId();
-            if (itemId == R.id.nav_home) {
-                startActivityNoAnimation(UserHomeActivity.class);
-                finish();
-                return true;
-            } else if (itemId == R.id.nav_study) {
-                startActivityNoAnimation(StudyActivity.class);
-                finish();
-                return true;
-            } else if (itemId == R.id.nav_practice) {
-                return true;
-            } else if (itemId == R.id.nav_profile) {
-                startActivity(new Intent(this, ProfileActivity.class));
-                return false;
-            }
-            return false;
-        });
     }
 
     private void setupClicks() {
@@ -92,32 +70,18 @@ public class PracticeActivity extends AppCompatActivity {
                 startActivity(VocabularyActivity.intent(this, VocabularyActivity.PRACTICE_SOURCE));
             } else {
                 Toast.makeText(this, "Đã chọn " + selectedVocabulary.size()
-                        + " từ. Bài luyện tập chưa được ghép.", Toast.LENGTH_SHORT).show();
+                        + " từ. Bài luyện tập chưa khả dụng.", Toast.LENGTH_SHORT).show();
             }
         });
 
         binding.cardLeechWords.setOnClickListener(v ->
-                Toast.makeText(this, "Sổ tay từ hay sai (Module của Trinh)", Toast.LENGTH_SHORT).show());
+                Toast.makeText(this, R.string.feature_unavailable, Toast.LENGTH_SHORT).show());
 
         binding.cardTest.setOnClickListener(v ->
-                Toast.makeText(this, "Kiểm tra thử tổng hợp (Module của Sang)", Toast.LENGTH_SHORT).show());
+                Toast.makeText(this, R.string.feature_unavailable, Toast.LENGTH_SHORT).show());
 
         binding.cardStats.setOnClickListener(v ->
-                Toast.makeText(this, "Thống kê cá nhân & Biểu đồ (Module của Sang)", Toast.LENGTH_SHORT).show());
+                Toast.makeText(this, R.string.feature_unavailable, Toast.LENGTH_SHORT).show());
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        if (binding.bottomNav.getSelectedItemId() != R.id.nav_practice) {
-            binding.bottomNav.setSelectedItemId(R.id.nav_practice);
-        }
-    }
-
-    private void startActivityNoAnimation(Class<?> target) {
-        Intent intent = new Intent(this, target);
-        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_NO_ANIMATION);
-        startActivity(intent);
-        overridePendingTransition(0, 0);
-    }
 }

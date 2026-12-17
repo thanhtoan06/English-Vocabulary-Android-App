@@ -2,18 +2,18 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/nav_home"
-        android:icon="@drawable/ic_home"
+        android:icon="@drawable/ic_nav_home"
         android:title="Trang chủ" />
     <item
         android:id="@+id/nav_study"
-        android:icon="@drawable/ic_study_book"
+        android:icon="@drawable/ic_nav_study"
         android:title="Học từ" />
     <item
         android:id="@+id/nav_practice"
-        android:icon="@drawable/ic_brain"
+        android:icon="@drawable/ic_nav_practice"
         android:title="Luyện tập" />
     <item
         android:id="@+id/nav_profile"
-        android:icon="@drawable/ic_person"
+        android:icon="@drawable/ic_nav_profile"
         android:title="Hồ sơ" />
 </menu>

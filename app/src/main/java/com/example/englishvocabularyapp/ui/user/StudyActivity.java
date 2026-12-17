@@ -29,37 +29,15 @@ public class StudyActivity extends AppCompatActivity {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(
                     v.getPaddingLeft(),
-                    systemBars.top + 14,
+                    systemBars.top + getResources().getDimensionPixelSize(R.dimen.header_padding),
                     v.getPaddingRight(),
                     v.getPaddingBottom()
             );
             return insets;
         });
 
-        setupBottomNavigation();
+        TabNavigation.bind(this, R.id.nav_study);
         setupClicks();
-    }
-
-    private void setupBottomNavigation() {
-        binding.bottomNav.setSelectedItemId(R.id.nav_study);
-        binding.bottomNav.setOnItemSelectedListener(item -> {
-            int itemId = item.getItemId();
-            if (itemId == R.id.nav_home) {
-                startActivityNoAnimation(UserHomeActivity.class);
-                finish();
-                return true;
-            } else if (itemId == R.id.nav_study) {
-                return true;
-            } else if (itemId == R.id.nav_practice) {
-                startActivityNoAnimation(PracticeActivity.class);
-                finish();
-                return true;
-            } else if (itemId == R.id.nav_profile) {
-                startActivity(new Intent(this, ProfileActivity.class));
-                return false;
-            }
-            return false;
-        });
     }
 
     private void setupClicks() {
@@ -76,18 +54,4 @@ public class StudyActivity extends AppCompatActivity {
                 startActivity(VocabularyActivity.intent(this, VocabularyActivity.FAVORITES)));
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        if (binding.bottomNav.getSelectedItemId() != R.id.nav_study) {
-            binding.bottomNav.setSelectedItemId(R.id.nav_study);
-        }
-    }
-
-    private void startActivityNoAnimation(Class<?> target) {
-        Intent intent = new Intent(this, target);
-        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_NO_ANIMATION);
-        startActivity(intent);
-        overridePendingTransition(0, 0);
-    }
 }

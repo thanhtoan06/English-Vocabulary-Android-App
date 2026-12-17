@@ -46,7 +46,7 @@ public class UserHomeActivity extends AppCompatActivity {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(
                     v.getPaddingLeft(),
-                    systemBars.top + 14,
+                    systemBars.top + getResources().getDimensionPixelSize(R.dimen.header_padding),
                     v.getPaddingRight(),
                     v.getPaddingBottom()
             );
@@ -55,35 +55,15 @@ public class UserHomeActivity extends AppCompatActivity {
 
         firebaseManager = FirebaseManager.getInstance();
 
-        setupBottomNavigation();
+        TabNavigation.bind(this, R.id.nav_home);
         setupFeatureClicks();
-    }
-
-    private void setupBottomNavigation() {
-        binding.bottomNav.setSelectedItemId(R.id.nav_home);
-        binding.bottomNav.setOnItemSelectedListener(item -> {
-            int itemId = item.getItemId();
-            if (itemId == R.id.nav_home) {
-                return true;
-            } else if (itemId == R.id.nav_study) {
-                startActivityNoAnimation(StudyActivity.class);
-                return false;
-            } else if (itemId == R.id.nav_practice) {
-                startActivityNoAnimation(PracticeActivity.class);
-                return false;
-            } else if (itemId == R.id.nav_profile) {
-                openProfile();
-                return false;
-            }
-            return false;
-        });
     }
 
     private void setupFeatureClicks() {
         binding.ivAvatar.setOnClickListener(v -> openProfile());
 
         binding.btnNotifications.setOnClickListener(v ->
-                Toast.makeText(this, "Thông báo & Cập nhật bộ từ mới (Module của Sang)", Toast.LENGTH_SHORT).show());
+                Toast.makeText(this, R.string.feature_unavailable, Toast.LENGTH_SHORT).show());
 
         binding.cardDailyGoal.setOnClickListener(v ->
                 startActivity(new Intent(this, DailyGoalActivity.class)));
@@ -92,16 +72,16 @@ public class UserHomeActivity extends AppCompatActivity {
                 startActivity(VocabularyActivity.intent(this, VocabularyActivity.DUE)));
 
         binding.cardStatMastered.setOnClickListener(v ->
-                Toast.makeText(this, "Chi tiết từ vựng đã thuộc (Sẽ gắn dữ liệu sau)", Toast.LENGTH_SHORT).show());
+                Toast.makeText(this, R.string.feature_unavailable, Toast.LENGTH_SHORT).show());
 
         binding.cardStatToday.setOnClickListener(v ->
-                Toast.makeText(this, "Chi tiết từ đã học hôm nay (Sẽ gắn dữ liệu sau)", Toast.LENGTH_SHORT).show());
+                Toast.makeText(this, R.string.feature_unavailable, Toast.LENGTH_SHORT).show());
 
         binding.cardStatAccuracy.setOnClickListener(v ->
-                startActivityNoAnimation(PracticeActivity.class));
+                TabNavigation.open(this, PracticeActivity.class));
 
         binding.tvSeeAllStudy.setOnClickListener(v ->
-                startActivityNoAnimation(StudyActivity.class));
+                TabNavigation.open(this, StudyActivity.class));
 
         binding.cardContinueLearning.setOnClickListener(v ->
                 startActivity(VocabularyActivity.intent(this, VocabularyActivity.RECENT)));
@@ -120,9 +100,6 @@ public class UserHomeActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (binding.bottomNav.getSelectedItemId() != R.id.nav_home) {
-            binding.bottomNav.setSelectedItemId(R.id.nav_home);
-        }
         loadUserAndDailyProgress();
         refreshDailyVocabulary();
     }
@@ -138,7 +115,7 @@ public class UserHomeActivity extends AppCompatActivity {
             int index = Math.min(vocabularyStore.lastIndex(), recent.size() - 1);
             binding.tvRecentDeckTitle.setText(recent.get(index).english);
             binding.tvRecentDeckProgress.setText("Thẻ " + (index + 1) + " / " + recent.size());
-            binding.progressRecentDeck.setProgress((index + 1) * 100 / recent.size());
+            binding.progressRecentDeck.setProgressCompat((index + 1) * 100 / recent.size(), true);
         } else {
             binding.tvRecentDeckTitle.setText("Chưa có bộ từ đang học");
             binding.tvRecentDeckProgress.setText("Chọn một bộ từ để bắt đầu học");
@@ -150,7 +127,7 @@ public class UserHomeActivity extends AppCompatActivity {
         binding.tvWotdWord.setText(featuredWord == null ? "Từ vựng hằng ngày" : featuredWord.english);
         binding.tvWotdPhonetic.setText(featuredWord == null || featuredWord.ipa.isEmpty()
                 ? "" : "/" + featuredWord.ipa + "/");
-        binding.tvWotdMeaning.setText(featuredWord == null ? "Chưa đọc được CSV." : featuredWord.meaning);
+        binding.tvWotdMeaning.setText(featuredWord == null ? "Chưa có từ vựng." : featuredWord.meaning);
         binding.tvWotdExample.setText(words.isEmpty() ? ""
                 : "Ngày " + (day + 1) + " · Xem " + words.size() + " từ");
         updateFavoriteButton();
@@ -225,28 +202,21 @@ public class UserHomeActivity extends AppCompatActivity {
         int percent = currentGoalMinutes > 0
                 ? Math.min(100, Math.round((todayLearnedMinutes * 100f) / currentGoalMinutes))
                 : 0;
-        binding.progressGoal.setProgress(percent, true);
+        binding.progressGoal.setProgressCompat(percent, true);
         binding.tvGoalPercent.setText(percent + "%");
         binding.tvGoalMinutes.setText(todayLearnedMinutes + " / " + currentGoalMinutes + " phút");
 
         if (todayLearnedMinutes >= currentGoalMinutes) {
-            binding.tvGoalStatus.setText("Tuyệt vời! Bạn đã hoàn thành mục tiêu hôm nay");
+            binding.tvGoalStatus.setText("Đã hoàn thành mục tiêu");
         } else if (todayLearnedMinutes > 0) {
             int remaining = currentGoalMinutes - todayLearnedMinutes;
-            binding.tvGoalStatus.setText("Còn " + remaining + " phút nữa để đạt mục tiêu!");
+            binding.tvGoalStatus.setText("Còn " + remaining + " phút để đạt mục tiêu");
         } else {
-            binding.tvGoalStatus.setText("Hãy bắt đầu học từ vựng hôm nay!");
+            binding.tvGoalStatus.setText("Chưa bắt đầu");
         }
     }
 
     private void openProfile() {
-        startActivity(new Intent(this, ProfileActivity.class));
-    }
-
-    private void startActivityNoAnimation(Class<?> target) {
-        Intent intent = new Intent(this, target);
-        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_NO_ANIMATION);
-        startActivity(intent);
-        overridePendingTransition(0, 0);
+        TabNavigation.open(this, ProfileActivity.class);
     }
 }

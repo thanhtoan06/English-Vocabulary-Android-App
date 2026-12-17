@@ -1,0 +1,5 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:color="@color/primary" />
+    <item android:state_hovered="true" android:color="@color/text_secondary" />
+    <item android:color="#C0C6DB" />
+</selector>

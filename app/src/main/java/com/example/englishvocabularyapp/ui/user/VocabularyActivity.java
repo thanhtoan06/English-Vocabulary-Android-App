@@ -1,5 +1,6 @@
 package com.example.englishvocabularyapp.ui.user;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -69,6 +70,7 @@ public class VocabularyActivity extends AppCompatActivity {
     private final Deque<Runnable> history = new ArrayDeque<>();
     private int flashIndex;
     private boolean flipped;
+    private ValueAnimator cardFlip;
     private int screenGeneration;
     private boolean practiceSource;
     private String csvDeck;
@@ -101,10 +103,17 @@ public class VocabularyActivity extends AppCompatActivity {
         binding = ActivityVocabularyBinding.inflate(getLayoutInflater());
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(binding.getRoot());
+        WindowCompat.getInsetsController(getWindow(), binding.getRoot()).setAppearanceLightStatusBars(false);
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout());
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            view.setPadding(bars.left, 0, bars.right, bars.bottom);
+            binding.header.setPadding(
+                    binding.header.getPaddingLeft(),
+                    bars.top + getResources().getDimensionPixelSize(R.dimen.header_padding),
+                    binding.header.getPaddingRight(),
+                    binding.header.getPaddingBottom()
+            );
             return insets;
         });
         binding.btnBack.setOnClickListener(view -> getOnBackPressedDispatcher().onBackPressed());
@@ -165,6 +174,9 @@ public class VocabularyActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (cardFlip != null) {
+            cardFlip.cancel();
+        }
         if (speaker != null) {
             speaker.close();
         }
@@ -179,6 +191,15 @@ public class VocabularyActivity extends AppCompatActivity {
     }
 
     private void resetScreen(String title, String description) {
+        if (cardFlip != null) {
+            cardFlip.cancel();
+            cardFlip = null;
+            binding.tvCard.setRotationY(0f);
+        }
+        if (screenGeneration > 0) {
+            binding.content.setAlpha(0.55f);
+            binding.content.animate().alpha(1f).setDuration(160).start();
+        }
         screenGeneration++;
         binding.tvTitle.setText(title);
         binding.tvDescription.setText(description);
@@ -241,7 +262,7 @@ public class VocabularyActivity extends AppCompatActivity {
                 : "Ngày " + (day + 1) + " · " + words.size() + " từ");
         if (!words.isEmpty()) {
             showWordRows(words, index -> openWord(words.get(index), null, this::showDaily));
-            showButton(binding.btnPrimary, "Học Flashcard", () -> openFlash(words, this::showDaily));
+            showButton(binding.btnPrimary, "Học bằng thẻ", () -> openFlash(words, this::showDaily));
         }
     }
 
@@ -252,7 +273,7 @@ public class VocabularyActivity extends AppCompatActivity {
                 : words.size() + " từ đã lưu");
         if (!words.isEmpty()) {
             showWordRows(words, index -> openWord(words.get(index), null, this::showFavorites));
-            showButton(binding.btnPrimary, "Học Flashcard", () -> openFlash(words, this::showFavorites));
+            showButton(binding.btnPrimary, "Học bằng thẻ", () -> openFlash(words, this::showFavorites));
             showButton(binding.btnSecondary, "Luyện tập", () -> sendToPractice(words));
         }
     }
@@ -570,7 +591,7 @@ public class VocabularyActivity extends AppCompatActivity {
         for (Map.Entry<String, List<Word>> topic : topics.entrySet()) {
             addSource(labels, sources, "Chủ đề · " + topic.getKey(), topic.getValue());
         }
-        resetScreen(practiceSource ? "Chọn nguồn luyện tập" : "Học Flashcard", sources.isEmpty()
+        resetScreen(practiceSource ? "Chọn nguồn luyện tập" : "Học bằng thẻ", sources.isEmpty()
                 ? "Kho từ chưa có dữ liệu. Nhập CSV ở Bộ từ vựng cá nhân."
                 : "Chọn bộ từ để học.");
         if (!sources.isEmpty()) {
@@ -640,7 +661,7 @@ public class VocabularyActivity extends AppCompatActivity {
                 ? "Hôm nay chưa có từ đến hạn. Lật thẻ rồi chọn Quên, Khó hoặc Nhớ để lên lịch."
                 : due.size() + " từ đang chờ ôn.");
         if (due.isEmpty()) {
-            showButton(binding.btnPrimary, "Học Flashcard", this::showSources);
+            showButton(binding.btnPrimary, "Học bằng thẻ", this::showSources);
         } else {
             showButton(binding.btnPrimary, "Bắt đầu ôn", () -> openFlash(due, this::showDue));
             showWordRows(due, null);
@@ -650,7 +671,7 @@ public class VocabularyActivity extends AppCompatActivity {
     private void showRecent() {
         List<Word> recent = store.lastWords();
         if (recent.isEmpty()) {
-            resetScreen("Tiếp tục học", "Em chưa mở phiên Flashcard nào.");
+            resetScreen("Tiếp tục học", "Chưa có phiên học nào.");
             showButton(binding.btnPrimary, "Chọn nguồn từ", this::showSources);
             return;
         }
@@ -671,19 +692,42 @@ public class VocabularyActivity extends AppCompatActivity {
         Word word = words.get(flashIndex);
         resetScreen("Flashcard", (flashIndex + 1) + " / " + words.size() + " · " + word.topic
                 + "\nChạm vào thẻ để lật.");
-        binding.tvCard.setText(flipped ? word.translation() : word.english);
-        binding.tvCard.setContentDescription((flipped ? "Mặt sau: " : "Mặt trước: ")
-                + binding.tvCard.getText() + ". Chạm để lật.");
         binding.tvCard.setVisibility(View.VISIBLE);
         binding.tvCard.setFocusable(true);
-        binding.tvCard.setOnClickListener(view -> {
-            flipped = !flipped;
-            showFlash(words);
-        });
+        binding.tvCard.setCameraDistance(8000f * getResources().getDisplayMetrics().density);
+        binding.tvCard.setOnClickListener(view -> flipCard(word, words));
         showButton(binding.btnPrimary, "Thẻ trước", () -> moveCard(words, -1));
         showButton(binding.btnSecondary, "Thẻ tiếp", () -> moveCard(words, 1));
         binding.btnPrimary.setEnabled(flashIndex > 0);
         binding.btnSecondary.setEnabled(flashIndex < words.size() - 1);
+        renderCardFace(word, words);
+    }
+
+    private void flipCard(Word word, List<Word> words) {
+        if (cardFlip != null && cardFlip.isStarted()) {
+            return;
+        }
+        boolean initialFace = flipped;
+        float direction = initialFace ? -1f : 1f;
+        cardFlip = ValueAnimator.ofFloat(0f, 180f);
+        cardFlip.setDuration(280);
+        cardFlip.addUpdateListener(animation -> {
+            float angle = (float) animation.getAnimatedValue();
+            if (angle >= 90f && flipped == initialFace) {
+                flipped = !initialFace;
+                renderCardFace(word, words);
+            }
+            binding.tvCard.setRotationY(direction * (angle < 90f ? angle : angle - 180f));
+        });
+        cardFlip.start();
+    }
+
+    private void renderCardFace(Word word, List<Word> words) {
+        binding.tvCard.setText(flipped ? word.translation() : word.english);
+        binding.tvCard.setContentDescription((flipped ? "Mặt sau: " : "Mặt trước: ")
+                + binding.tvCard.getText() + ". Chạm để lật.");
+        hideButton(binding.btnNormalSpeech);
+        hideButton(binding.btnSlowSpeech);
         binding.reviewButtons.setVisibility(flipped ? View.VISIBLE : View.GONE);
         if (flipped) {
             showButton(binding.btnForgot, "Quên", () -> rateCard(word, words, 1));
@@ -705,7 +749,7 @@ public class VocabularyActivity extends AppCompatActivity {
         if (flashIndex + 1 < words.size()) {
             moveCard(words, 1);
         } else {
-            resetScreen("Đã đến cuối bộ", "Lịch ôn của những thẻ em đã đánh giá được lưu.");
+            resetScreen("Đã đến cuối bộ", "Đã lưu lịch ôn cho các thẻ đã đánh giá.");
             showButton(binding.btnPrimary, "Kết thúc",
                     () -> getOnBackPressedDispatcher().onBackPressed());
         }

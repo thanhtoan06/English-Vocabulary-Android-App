@@ -56,7 +56,7 @@ public class EditProfileActivity extends AppCompatActivity {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(
                     v.getPaddingLeft(),
-                    systemBars.top + 12,
+                    systemBars.top + getResources().getDimensionPixelSize(R.dimen.header_padding),
                     v.getPaddingRight(),
                     v.getPaddingBottom()
             );

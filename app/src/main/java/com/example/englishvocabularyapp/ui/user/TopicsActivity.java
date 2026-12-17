@@ -79,17 +79,26 @@ public class TopicsActivity extends AppCompatActivity {
     private void applySystemBarInsets() {
         WindowInsetsControllerCompat controller =
                 new WindowInsetsControllerCompat(getWindow(), binding.getRoot());
-        controller.setAppearanceLightStatusBars(true);
+        controller.setAppearanceLightStatusBars(false);
         controller.setAppearanceLightNavigationBars(true);
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout());
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            view.setPadding(bars.left, 0, bars.right, bars.bottom);
+            binding.headerBar.setPadding(
+                    binding.headerBar.getPaddingLeft(),
+                    bars.top + getResources().getDimensionPixelSize(R.dimen.header_padding),
+                    binding.headerBar.getPaddingRight(),
+                    binding.headerBar.getPaddingBottom()
+            );
             return insets;
         });
     }
 
     private void showTopics() {
+        if (selectedTopic != null) {
+            animateTopicChange();
+        }
         selectedTopic = null;
         binding.tvTitle.setText(R.string.topics_title);
         List<String> topics = new ArrayList<>(wordsByTopic.keySet());
@@ -114,7 +123,7 @@ public class TopicsActivity extends AppCompatActivity {
                 row.tvTopicLabel.setText(topic);
                 row.tvTopicProgress.setText("Đã đánh giá " + studied + " / " + words.size() + " từ");
                 row.progressTopic.setMax(words.size());
-                row.progressTopic.setProgress(studied);
+                row.progressTopic.setProgressCompat(studied, oldView == null);
                 return row.getRoot();
             }
         });
@@ -122,7 +131,15 @@ public class TopicsActivity extends AppCompatActivity {
                 showWords(topics.get(position)));
     }
 
+    private void animateTopicChange() {
+        binding.listTopics.setAlpha(0.35f);
+        binding.listTopics.animate().alpha(1f).setDuration(180).start();
+    }
+
     private void showWords(String topic) {
+        if (!topic.equals(selectedTopic)) {
+            animateTopicChange();
+        }
         selectedTopic = topic;
         binding.tvTitle.setText(topic);
         List<Word> words = wordsByTopic.get(topic);

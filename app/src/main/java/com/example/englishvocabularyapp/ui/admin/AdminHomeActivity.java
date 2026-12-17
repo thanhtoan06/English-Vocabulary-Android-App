@@ -24,10 +24,14 @@ public class AdminHomeActivity extends AppCompatActivity {
         WindowCompat.enableEdgeToEdge(getWindow());
         binding = ActivityAdminHomeBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        WindowCompat.getInsetsController(getWindow(), binding.getRoot()).setAppearanceLightStatusBars(false);
+        int titlePadding = binding.tvWelcomeAdmin.getPaddingTop();
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.adminHomeRoot, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            v.setPadding(systemBars.left, 0, systemBars.right, systemBars.bottom);
+            binding.tvWelcomeAdmin.setPadding(titlePadding, systemBars.top + titlePadding,
+                    titlePadding, titlePadding);
             return insets;
         });
 
