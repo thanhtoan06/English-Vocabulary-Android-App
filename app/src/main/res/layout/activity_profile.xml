@@ -553,5 +553,5 @@
 
     <include
         android:id="@+id/bottomNav"
-        layout="@layout/bottom_nav_user" />
+        layout="@layout/include_bottom_nav_user" />
 </LinearLayout>

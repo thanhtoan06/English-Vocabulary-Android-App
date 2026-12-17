@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="24dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="18dp">
+
+        <ImageView
+            android:id="@+id/catalogIntroIcon"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_tint"
+            android:importantForAccessibility="no"
+            android:padding="12dp"
+            android:src="@drawable/ic_folder"
+            app:tint="@color/primary" />
+
+        <TextView
+            android:id="@+id/catalogIntro"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_weight="1"
+            android:lineSpacingExtra="2dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp"
+            tools:text="Sắp xếp từ vựng mẫu theo chủ đề." />
+    </LinearLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/topicNameBox"
+        style="@style/CatalogField"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="0dp"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="20dp"
+        android:hint="@string/catalog_topic_name">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/topicName"
+            style="@style/CatalogEdit"
+            android:imeOptions="actionDone"
+            android:inputType="textCapWords"
+            android:maxLines="1"
+            tools:text="Tên chủ đề mẫu" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/divider" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="end|center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="10dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/catalogCancel"
+            style="@style/AppButton.Outline"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="@string/catalog_cancel" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/catalogDelete"
+            style="@style/AppButton.Outline"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:text="@string/catalog_delete"
+            android:textColor="@color/error"
+            android:visibility="gone"
+            app:strokeColor="@color/error" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/catalogSave"
+            style="@style/AppButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:text="@string/catalog_save" />
+    </LinearLayout>
+</LinearLayout>

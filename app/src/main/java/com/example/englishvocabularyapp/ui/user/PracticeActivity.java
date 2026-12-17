@@ -67,7 +67,7 @@ public class PracticeActivity extends AppCompatActivity {
     private void setupClicks() {
         binding.cardPractice.setOnClickListener(v -> {
             if (selectedVocabulary.isEmpty()) {
-                startActivity(VocabularyActivity.intent(this, VocabularyActivity.PRACTICE_SOURCE));
+                startActivity(VocabularySourcesActivity.intent(this, true));
             } else {
                 Toast.makeText(this, "Đã chọn " + selectedVocabulary.size()
                         + " từ. Bài luyện tập chưa khả dụng.", Toast.LENGTH_SHORT).show();

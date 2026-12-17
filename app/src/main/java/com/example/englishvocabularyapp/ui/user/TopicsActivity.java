@@ -1,9 +1,8 @@
 package com.example.englishvocabularyapp.ui.user;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
@@ -14,8 +13,8 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.example.englishvocabularyapp.R;
+import com.example.englishvocabularyapp.catalog.CatalogRepository;
 import com.example.englishvocabularyapp.databinding.ActivityTopicsBinding;
-import com.example.englishvocabularyapp.databinding.ItemTopicProgressBinding;
 import com.example.englishvocabularyapp.ui.user.VocabularyStore.Word;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 
@@ -31,9 +30,10 @@ public class TopicsActivity extends AppCompatActivity {
     private ActivityTopicsBinding binding;
     private String selectedTopic;
 
-    // Giữ thứ tự các chủ đề và các từ theo thứ tự xuất hiện trong CSV.
     private final Map<String, List<Word>> wordsByTopic = new LinkedHashMap<>();
     private VocabularyStore store;
+    private com.google.firebase.firestore.ListenerRegistration catalogWatch;
+    private final Runnable changed = this::refreshTopics;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -62,10 +62,23 @@ public class TopicsActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        refreshTopics();
+        if (store != null) store.data.observe(changed);
+        catalogWatch = CatalogRepository.watch(this, this::refreshTopics);
+    }
+
+    @Override
+    protected void onPause() {
+        if (store != null) store.data.remove(changed);
+        if (catalogWatch != null) catalogWatch.remove();
+        super.onPause();
+    }
+
+    private void refreshTopics() {
         wordsByTopic.clear();
         store = FirebaseManager.getInstance().getCurrentUid() == null
                 ? null : new VocabularyStore(this);
-        List<Word> words = store == null ? VocabularyStore.readWords(this) : store.words;
+        List<Word> words = store == null ? VocabularyStore.readWords() : store.words;
         for (Word word : words) {
             wordsByTopic.computeIfAbsent(word.topic, key -> new ArrayList<>()).add(word);
         }
@@ -104,29 +117,7 @@ public class TopicsActivity extends AppCompatActivity {
         List<String> topics = new ArrayList<>(wordsByTopic.keySet());
         binding.btnTopicFlashcards.setVisibility(View.GONE);
         binding.btnTopicPractice.setVisibility(View.GONE);
-        binding.listTopics.setAdapter(new ArrayAdapter<String>(this, R.layout.item_topic_progress, topics) {
-            @Override
-            public View getView(int position, View oldView, ViewGroup parent) {
-                ItemTopicProgressBinding row = oldView == null
-                        ? ItemTopicProgressBinding.inflate(getLayoutInflater(), parent, false)
-                        : ItemTopicProgressBinding.bind(oldView);
-                String topic = topics.get(position);
-                List<Word> words = wordsByTopic.get(topic);
-                int studied = 0;
-                if (store != null) {
-                    for (Word word : words) {
-                        if (store.hasStudied(word)) {
-                            studied++;
-                        }
-                    }
-                }
-                row.tvTopicLabel.setText(topic);
-                row.tvTopicProgress.setText("Đã đánh giá " + studied + " / " + words.size() + " từ");
-                row.progressTopic.setMax(words.size());
-                row.progressTopic.setProgressCompat(studied, oldView == null);
-                return row.getRoot();
-            }
-        });
+        binding.listTopics.setAdapter(new TopicProgressAdapter(this, topics, wordsByTopic, store));
         binding.listTopics.setOnItemClickListener((parent, view, position, id) ->
                 showWords(topics.get(position)));
     }
@@ -143,20 +134,27 @@ public class TopicsActivity extends AppCompatActivity {
         selectedTopic = topic;
         binding.tvTitle.setText(topic);
         List<Word> words = wordsByTopic.get(topic);
-        List<String> lines = new ArrayList<>();
-        for (Word word : words) {
-            lines.add(getString(R.string.topics_word_row, word.english, word.meaning));
-        }
-        binding.listTopics.setAdapter(new ArrayAdapter<>(this, R.layout.item_topic_text, lines));
+        binding.listTopics.setAdapter(new VocabularyWordAdapter(this, words, store,
+                position -> openWordDetails(words.get(position)), this::openWordDetails));
         binding.btnTopicFlashcards.setVisibility(store == null ? View.GONE : View.VISIBLE);
         binding.btnTopicPractice.setVisibility(store == null ? View.GONE : View.VISIBLE);
         binding.btnTopicPractice.setOnClickListener(view -> {
             store.setPracticeWords(words);
             startActivity(PracticeActivity.forSelectedVocabulary(this));
         });
-        binding.btnTopicFlashcards.setOnClickListener(view -> startActivity(VocabularyActivity.forTopic(this, topic)));
-        binding.listTopics.setOnItemClickListener(store == null ? null : (parent, view, position, id) ->
-                startActivity(VocabularyActivity.forWord(this, words.get(position).english)));
+        binding.btnTopicFlashcards.setOnClickListener(view -> openTopicFlashcards(words));
+        binding.listTopics.setOnItemClickListener((parent, view, position, id) ->
+                openWordDetails(words.get(position)));
+    }
+
+    private void openTopicFlashcards(List<Word> words) {
+        if (store == null || words == null || words.isEmpty()) return;
+        store.startSession(words, 0);
+        startActivity(new Intent(this, FlashcardActivity.class));
+    }
+
+    private void openWordDetails(Word word) {
+        startActivity(VocabularyWordDetailActivity.intent(this, word.id));
     }
 
     @Override

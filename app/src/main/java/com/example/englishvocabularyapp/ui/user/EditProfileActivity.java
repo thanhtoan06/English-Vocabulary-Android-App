@@ -29,6 +29,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class EditProfileActivity extends AppCompatActivity {
+    public static final String EXTRA_HIDE_LOGOUT = "extra_hide_logout";
 
     private ActivityEditProfileBinding binding;
     private FirebaseManager firebaseManager;
@@ -82,7 +83,11 @@ public class EditProfileActivity extends AppCompatActivity {
 
         binding.rowChangePassword.setOnClickListener(v ->
                 startActivity(new Intent(this, ChangePasswordActivity.class)));
-        binding.btnLogout.setOnClickListener(v -> confirmLogout());
+        if (getIntent().getBooleanExtra(EXTRA_HIDE_LOGOUT, false)) {
+            binding.btnLogout.setVisibility(View.GONE);
+        } else {
+            binding.btnLogout.setOnClickListener(v -> confirmLogout());
+        }
     }
 
     @Override

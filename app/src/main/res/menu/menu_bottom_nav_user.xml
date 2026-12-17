@@ -3,17 +3,17 @@
     <item
         android:id="@+id/nav_home"
         android:icon="@drawable/ic_nav_home"
-        android:title="Trang chủ" />
+        android:title="@string/user_nav_home" />
     <item
         android:id="@+id/nav_study"
         android:icon="@drawable/ic_nav_study"
-        android:title="Học từ" />
+        android:title="@string/user_nav_study" />
     <item
         android:id="@+id/nav_practice"
         android:icon="@drawable/ic_nav_practice"
-        android:title="Luyện tập" />
+        android:title="@string/user_nav_practice" />
     <item
         android:id="@+id/nav_profile"
         android:icon="@drawable/ic_nav_profile"
-        android:title="Hồ sơ" />
+        android:title="@string/user_nav_profile" />
 </menu>

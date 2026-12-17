@@ -4,6 +4,11 @@
     <color name="white">#FFFFFFFF</color>
 
     <color name="header_background">#3453C6</color>
+    <color name="header_text">#E1E8FF</color>
+    <color name="header_subtitle">#FFE0E7FF</color>
+    <color name="header_chip_background">#26FFFFFF</color>
+    <color name="header_chip_stroke">#4DFFFFFF</color>
+    <color name="navigation_ripple">#203453C6</color>
     <color name="navigation_background">@color/white</color>
     <color name="navigation_active">@color/header_background</color>
     <color name="navigation_inactive">#555D6B</color>

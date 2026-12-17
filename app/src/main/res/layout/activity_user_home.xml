@@ -34,7 +34,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/home_greeting"
-                android:textColor="#E0E7FF"
+                android:textColor="@color/header_subtitle"
                 android:textSize="13sp" />
 
             <TextView
@@ -52,10 +52,10 @@
             android:layout_width="wrap_content"
             android:layout_height="36dp"
             android:layout_marginEnd="8dp"
-            app:cardBackgroundColor="#26FFFFFF"
+            app:cardBackgroundColor="@color/header_chip_background"
             app:cardCornerRadius="18dp"
             app:cardElevation="0dp"
-            app:strokeColor="#4DFFFFFF"
+            app:strokeColor="@color/header_chip_stroke"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -270,7 +270,7 @@
                             android:text="@string/not_started"
                             android:textColor="@color/text_secondary"
                             android:textSize="13sp"
-                            tools:text="Trạng thái mục tiêu" />
+                            tools:text="Còn 4 phút để đạt mục tiêu" />
                     </LinearLayout>
 
                     <ImageView
@@ -354,7 +354,7 @@
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:textStyle="bold"
-                            tools:text="Vocab" />
+                            tools:text="Du lịch" />
 
                         <TextView
                             android:id="@+id/tvRecentDeckProgress"
@@ -364,7 +364,7 @@
                             android:text="@string/choose_first_deck"
                             android:textColor="@color/text_secondary"
                             android:textSize="13sp"
-                            tools:text="Thẻ — / —" />
+                            tools:text="Từ: wallet · Thẻ 10 / 10" />
 
                         <com.google.android.material.progressindicator.LinearProgressIndicator
                             android:id="@+id/progressRecentDeck"
@@ -651,7 +651,7 @@
 
     <include
         android:id="@+id/bottomNav"
-        layout="@layout/bottom_nav_user"
+        layout="@layout/include_bottom_nav_user"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         app:layout_constraintBottom_toBottomOf="parent"

@@ -1,0 +1,167 @@
+<resources>
+    <string name="catalog_title">Nội dung học tập</string>
+    <string name="admin_content_nav">Nội dung</string>
+    <string name="admin_users_nav">Người dùng</string>
+    <string name="admin_stats_nav">Thống kê</string>
+    <string name="admin_profile_nav">Hồ sơ</string>
+    <string name="admin_users_title">Quản lý người dùng</string>
+    <string name="admin_stats_title">Thống kê hệ thống</string>
+    <string name="admin_stats_overview_hint">Số liệu tổng quan hiện tại của ứng dụng.</string>
+    <string name="admin_stats_accounts">Tài khoản toàn hệ thống</string>
+    <string name="admin_stats_dau_title">Tỷ lệ tài khoản hoạt động theo ngày</string>
+    <string name="admin_stats_dau_note">Mỗi tài khoản chỉ được tính một lần mỗi ngày. Dữ liệu được ghi nhận từ khi bật theo dõi hoạt động.</string>
+    <string name="admin_stats_dau_average">Trung bình trong khoảng đã chọn: %1$.1f%%</string>
+    <string name="admin_stats_dau_summary_placeholder">Trung bình trong khoảng đã chọn: —</string>
+    <string name="admin_stats_chart_description">Biểu đồ tỷ lệ tài khoản hoạt động theo ngày</string>
+    <string name="admin_stats_chart_empty">Chưa có dữ liệu hoạt động</string>
+    <string name="admin_stats_range_label">Khoảng thời gian thống kê</string>
+    <string name="admin_stats_start_date">Từ ngày</string>
+    <string name="admin_stats_end_date">Đến ngày</string>
+    <string name="admin_stats_start_date_value">Từ %1$s</string>
+    <string name="admin_stats_end_date_value">Đến %1$s</string>
+    <string name="admin_stats_date_range_error">Khoảng ngày không hợp lệ. Hãy chọn ngày kết thúc sau ngày bắt đầu và không quá 1 năm.</string>
+    <string name="admin_stats_range_load_error">Không tải được dữ liệu hoạt động trong khoảng ngày này.</string>
+    <string-array name="admin_stats_range_options">
+        <item>7 ngày gần nhất</item>
+        <item>Tháng này</item>
+        <item>Từ đầu năm đến nay</item>
+        <item>Tùy chọn khoảng ngày</item>
+    </string-array>
+    <string name="admin_stats_loading">Đang tải thống kê…</string>
+    <string name="admin_profile_title">Hồ sơ Admin</string>
+    <string name="admin_profile_avatar">Ảnh đại diện quản trị viên</string>
+    <string name="admin_profile_role">Quản trị viên</string>
+    <string name="admin_profile_email_label">Email</string>
+    <string name="admin_profile_created_label">Ngày tạo tài khoản</string>
+    <string name="admin_profile_username_value">@%1$s</string>
+    <string name="admin_profile_unknown">Chưa cập nhật</string>
+    <string name="admin_profile_edit_account">Chỉnh sửa thông tin tài khoản</string>
+    <string name="admin_profile_loading">Đang tải hồ sơ Admin…</string>
+    <string name="admin_profile_load_error">Không tải được hồ sơ Admin.</string>
+    <string name="admin_profile_logout_title">Đăng xuất khỏi tài khoản?</string>
+    <string name="admin_profile_logout_message">Bạn có chắc chắn muốn đăng xuất khỏi tài khoản quản trị viên?</string>
+    <string name="admin_section_coming_soon">Mục này sẽ được triển khai sau.</string>
+    <string name="admin_user_search">Tìm theo họ tên hoặc email</string>
+    <string name="admin_users_loading">Đang tải tài khoản người học…</string>
+    <string name="admin_user_action_loading">Đang cập nhật tài khoản…</string>
+    <string name="admin_users_count">%1$d / %2$d tài khoản người học</string>
+    <string name="admin_users_empty">Chưa có tài khoản người học.</string>
+    <string name="admin_users_search_empty">Không tìm thấy tài khoản phù hợp.</string>
+    <string name="admin_users_load_error">Không tải được danh sách người học.</string>
+    <string name="admin_users_access_denied">Tài khoản Admin hiện tại không có quyền xem danh sách người học.</string>
+    <string name="admin_user_username">Tên đăng nhập: %1$s</string>
+    <string name="admin_user_created">Ngày tạo: %1$s</string>
+    <string name="admin_user_active">Hoạt động</string>
+    <string name="admin_user_locked">Đã khóa</string>
+    <string name="admin_user_lock">Khóa</string>
+    <string name="admin_user_unlock">Mở khóa</string>
+    <string name="admin_user_lock_confirm_title">Khóa tài khoản?</string>
+    <string name="admin_user_unlock_confirm_title">Mở khóa tài khoản?</string>
+    <string name="admin_user_lock_confirm_message">Tài khoản %1$s sẽ bị từ chối ở lần đăng nhập tiếp theo. Phiên đang mở có thể tiếp tục cho đến khi đăng xuất.</string>
+    <string name="admin_user_unlock_confirm_message">Cho phép %1$s đăng nhập trở lại?</string>
+    <string name="admin_user_action_done">Đã cập nhật tài khoản.</string>
+    <string name="admin_user_action_failed">Không thể hoàn tất thao tác. Vui lòng thử lại.</string>
+    <string name="admin_user_date_unknown">Không rõ</string>
+    <string name="admin_user_avatar">Ảnh đại diện người học</string>
+    <string name="admin_user_details">Chi tiết</string>
+    <string name="admin_user_back">Quay lại</string>
+    <string name="admin_user_detail_title">Chi tiết tài khoản</string>
+    <string name="admin_user_account_information">Thông tin tài khoản</string>
+    <string name="admin_user_username_label">Tên đăng nhập</string>
+    <string name="admin_user_email_label">Email</string>
+    <string name="admin_user_created_label">Ngày tạo tài khoản</string>
+    <string name="admin_user_status_label">Trạng thái hoạt động</string>
+    <string name="admin_user_detail_loading">Đang tải thông tin tài khoản…</string>
+    <string name="admin_user_detail_load_error">Không tải được thông tin tài khoản.</string>
+    <string name="admin_user_detail_not_found">Không tìm thấy tài khoản người học.</string>
+    <string name="admin_topic_word_count">%1$d / %2$d từ vựng trong chủ đề</string>
+    <string name="admin_topic_load_error">Không tải được danh sách từ vựng của chủ đề.</string>
+    <string name="admin_topic_not_found">Không tìm thấy chủ đề này.</string>
+    <string name="admin_topic_rename">Đổi tên chủ đề</string>
+    <string name="admin_topic_delete">Xóa chủ đề</string>
+    <string name="admin_topic_delete_confirm">Xóa chủ đề “%1$s” và toàn bộ %2$d từ vựng bên trong? Thao tác này không thể hoàn tác.</string>
+    <string name="admin_word_delete_confirm">Xóa từ “%1$s” khỏi kho từ mẫu? Thao tác này không thể hoàn tác.</string>
+    <string name="admin_topic_save_error">Không thể lưu thay đổi từ vựng.</string>
+    <string name="admin_topic_save_done">Đã cập nhật từ vựng trong chủ đề.</string>
+    <string name="admin_word_load_error">Không tải được dữ liệu từ vựng.</string>
+    <string name="admin_word_save_error">Không thể lưu từ vựng. Vui lòng thử lại.</string>
+    <string name="admin_word_saving">Đang lưu từ vựng…</string>
+    <string name="admin_word_topics_required">Cần tạo chủ đề mẫu trước khi thêm từ.</string>
+    <string name="admin_word_not_found">Không tìm thấy từ vựng cần chỉnh sửa.</string>
+    <string name="admin_word_choose_topic">Vui lòng chọn một chủ đề mẫu.</string>
+    <string name="catalog_topics">Chủ đề</string>
+    <string name="catalog_words">Từ vựng</string>
+    <string name="catalog_all_topics">Tất cả chủ đề</string>
+    <string name="catalog_search_word">Tìm từ hoặc nghĩa</string>
+    <string name="catalog_search_topic">Tìm chủ đề</string>
+    <string name="catalog_word_topic">Chủ đề: %1$s</string>
+    <string name="catalog_add_topic_option">＋ Thêm chủ đề mới</string>
+    <string name="catalog_new_topic_name">Nhập tên chủ đề mới</string>
+    <string name="catalog_add_topic">Thêm chủ đề</string>
+    <string name="catalog_add_word">Thêm từ</string>
+    <string name="catalog_import">Nhập tệp</string>
+    <string name="catalog_edit">Chỉnh sửa</string>
+    <string name="catalog_edit_topic">Sửa chủ đề</string>
+    <string name="catalog_edit_word">Sửa từ vựng</string>
+    <string name="catalog_add_topic_hint">Tạo chủ đề mới để sắp xếp kho từ vựng mẫu.</string>
+    <string name="catalog_edit_topic_hint">Cập nhật tên chủ đề đang có trong kho học tập.</string>
+    <string name="catalog_add_word_hint">Bổ sung từ mới cùng phiên âm, nghĩa và ví dụ song ngữ.</string>
+    <string name="catalog_edit_word_hint">Cập nhật đầy đủ thông tin từ vựng mẫu.</string>
+    <string name="catalog_word_section">Thông tin từ vựng</string>
+    <string name="catalog_example_section">Ví dụ song ngữ</string>
+    <string name="catalog_select_topic">Chủ đề mẫu</string>
+    <string name="catalog_topic_name">Tên chủ đề</string>
+    <string name="catalog_word">Từ hoặc cụm từ tiếng Anh</string>
+    <string name="catalog_ipa">Phiên âm IPA</string>
+    <string name="catalog_pos">Loại từ</string>
+    <string name="catalog_meaning">Nghĩa tiếng Việt</string>
+    <string name="catalog_example_en">Ví dụ tiếng Anh</string>
+    <string name="catalog_example_vi">Bản dịch tiếng Việt</string>
+    <string name="catalog_retry">Thử lại</string>
+    <string name="catalog_loading">Đang tải kho từ…</string>
+    <string name="catalog_save">Lưu</string>
+    <string name="catalog_delete">Xóa</string>
+    <string name="catalog_cancel">Hủy</string>
+    <string name="catalog_result_count">%1$d / %2$d %3$s</string>
+    <string name="catalog_total_count">%1$d %2$s</string>
+    <string name="catalog_word_count">%1$d từ</string>
+    <string name="catalog_empty_search">Không tìm thấy kết quả.</string>
+    <string name="catalog_empty_topics">Chưa có chủ đề.</string>
+    <string name="catalog_empty_words">Chưa có từ vựng.</string>
+
+    <style name="CatalogField" parent="AppInput">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+    </style>
+    <style name="CatalogEdit" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+    <style name="CatalogTopicSelector" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:background">@drawable/bg_catalog_selector</item>
+        <item name="android:contentDescription">@string/catalog_topics</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">42dp</item>
+        <item name="android:popupBackground">@color/surface</item>
+    </style>
+    <style name="AdminUserDetailLabel" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:textColor">@color/text_hint</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+    <style name="AdminUserDetailValue" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+</resources>

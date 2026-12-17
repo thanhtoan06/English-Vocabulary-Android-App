@@ -11,6 +11,7 @@
     </queries>
 
     <application
+        android:name=".EnglishVocabularyApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -23,10 +24,64 @@
             android:name=".ui.admin.AdminHomeActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.admin.AdminStatsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.admin.AdminProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.admin.AdminUsersActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.admin.AdminUserDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.admin.AdminTopicWordsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.admin.AdminWordEditorActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".ui.user.PracticeActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.user.VocabularyActivity"
+            android:name=".ui.user.FavoritesActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.DailyVocabularyActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.VocabularyReviewActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.VocabularySourcesActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.FlashcardActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.VocabularyDecksActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.VocabularyDeckActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.VocabularyWordPickerActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.VocabularyCsvActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.VocabularyDeckEditorActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.user.VocabularyWordEditorActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.user.VocabularyWordDetailActivity"
             android:exported="false" />
         <activity
             android:name=".ui.user.TopicsActivity"

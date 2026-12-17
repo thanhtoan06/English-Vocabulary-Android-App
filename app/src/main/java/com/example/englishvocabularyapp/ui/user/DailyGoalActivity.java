@@ -57,6 +57,29 @@ public class DailyGoalActivity extends AppCompatActivity {
                 : Constants.DEFAULT_DAILY_GOAL_MINUTES;
 
         renderCurrentGoal();
+        String uid = firebaseManager.getCurrentUid();
+        if (uid != null) {
+            binding.btnSaveGoal.setEnabled(false);
+            for (int i = 0; i < binding.rgDailyGoal.getChildCount(); i++) {
+                binding.rgDailyGoal.getChildAt(i).setEnabled(false);
+            }
+            firebaseManager.getUsersRef().document(uid).get().addOnCompleteListener(task -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (task.isSuccessful() && task.getResult().exists()) {
+                    Long value = task.getResult().getLong(Constants.FIELD_DAILY_GOAL_MINUTES);
+                    if (value != null && (value == 5 || value == 15 || value == 30)) {
+                        currentGoal = value.intValue();
+                    }
+                    if (savedInstanceState == null) renderCurrentGoal();
+                    binding.btnSaveGoal.setEnabled(true);
+                    for (int i = 0; i < binding.rgDailyGoal.getChildCount(); i++) {
+                        binding.rgDailyGoal.getChildAt(i).setEnabled(true);
+                    }
+                } else {
+                    Toast.makeText(this, "Không tải được mục tiêu hiện tại", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
 
         binding.btnBack.setOnClickListener(v -> finish());
         binding.btnSaveGoal.setOnClickListener(v -> saveGoal());

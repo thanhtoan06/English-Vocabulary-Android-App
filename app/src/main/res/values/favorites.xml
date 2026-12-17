@@ -1,0 +1,33 @@
+<resources>
+    <string name="saved_search">Tìm từ hoặc nghĩa</string>
+    <string name="saved_all">Tất cả</string>
+    <string name="saved_learning">Đang học</string>
+    <string name="saved_mastered">Đã thuộc</string>
+    <string name="saved_new">Chưa học</string>
+    <string name="saved_play">Nghe phát âm</string>
+    <string name="saved_remove">Bỏ yêu thích</string>
+    <string name="favorites_empty">Chưa có từ yêu thích</string>
+    <string name="favorites_no_matches">Không có từ phù hợp</string>
+    <string name="favorites_count">%1$d / %2$d từ</string>
+    <string name="favorites_flashcards">Học bằng thẻ</string>
+    <string name="favorites_practice">Luyện tập</string>
+    <string name="favorite_removed">Đã bỏ yêu thích “%1$s”</string>
+    <string name="undo_action">Hoàn tác</string>
+
+    <style name="SavedFilter" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:paddingStart">3dp</item>
+        <item name="android:paddingEnd">3dp</item>
+        <item name="android:minHeight">46dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/catalog_tab_text</item>
+        <item name="backgroundTint">@color/catalog_tab_fill</item>
+        <item name="strokeColor">@color/border</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+</resources>

@@ -1,18 +1,18 @@
 <resources>
-    <style name="UserNavigationIndicator" parent="">
+    <style name="AppNavigationIndicator" parent="">
         <item name="android:width">54dp</item>
         <item name="android:height">34dp</item>
         <item name="android:color">@color/navigation_active</item>
         <item name="shapeAppearance">@style/ShapeAppearanceOverlay.App.Circle</item>
     </style>
 
-    <style name="UserNavigationLabel" parent="TextAppearance.Material3.LabelMedium">
+    <style name="AppNavigationLabel" parent="TextAppearance.Material3.LabelMedium">
         <item name="android:textSize">12sp</item>
         <item name="android:letterSpacing">0</item>
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
-    <style name="UserNavigationActive" parent="UserNavigationLabel">
+    <style name="AppNavigationActive" parent="AppNavigationLabel">
         <item name="android:textStyle">bold</item>
     </style>
 </resources>
