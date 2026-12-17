@@ -1,69 +1,92 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:context=".ui.user.TopicsActivity"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"
     android:orientation="vertical">
 
     <LinearLayout
+        android:id="@+id/headerBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_header_primary"
-        android:orientation="vertical"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="16dp">
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="@dimen/header_padding"
+        android:paddingBottom="@dimen/header_padding">
 
-        <com.google.android.material.button.MaterialButton
+        <ImageButton
             android:id="@+id/btnBack"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/topics_back"
-            android:textColor="@color/white" />
+            android:stateListAnimator="@animator/press_feedback"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/topics_back"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="@color/white" />
 
         <TextView
             android:id="@+id/tvTitle"
+            style="@style/AppHeaderTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="12dp"
             android:accessibilityHeading="true"
-            android:text="@string/topics_title"
-            android:textColor="@color/white"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:text="@string/topics_title" />
     </LinearLayout>
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnTopicFlashcards"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="20dp"
-        android:minHeight="48dp"
-        android:text="Học Flashcard"
-        android:visibility="gone" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingEnd="@dimen/screen_margin">
+        <com.google.android.material.button.MaterialButton
+            style="@style/AppButton"
+            android:id="@+id/btnTopicFlashcards"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="@string/study_cards"
+            android:layout_marginTop="14dp"
+            android:layout_marginEnd="5dp"
+            android:visibility="gone" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnTopicPractice"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="20dp"
-        android:minHeight="48dp"
-        android:text="Luyện tập"
-        android:visibility="gone" />
+        <com.google.android.material.button.MaterialButton
+            style="@style/AppButton.Outline"
+            android:id="@+id/btnTopicPractice"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="@string/practice_title"
+            android:layout_marginTop="14dp"
+            android:layout_marginStart="5dp"
+            android:visibility="gone" />
+    </LinearLayout>
 
     <ListView
         android:id="@+id/listTopics"
+        style="@style/VocabularyList"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:paddingHorizontal="20dp" />
+        android:paddingTop="16dp"
+        tools:listitem="@layout/item_topic_progress" />
 
     <TextView
         android:id="@+id/tvEmpty"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:accessibilityLiveRegion="polite"
+        android:gravity="center"
+        android:textColor="@color/text_secondary"
         android:padding="20dp"
         android:text="@string/topics_empty"
         android:visibility="gone" />

@@ -4,6 +4,11 @@
         <item name="colorPrimaryDark">@color/primary_dark</item>
         <item name="colorSecondary">@color/secondary</item>
         <item name="android:colorBackground">@color/background</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorSecondaryContainer">@color/primary_light</item>
+        <item name="colorOnSecondaryContainer">@color/primary_dark</item>
+        <item name="colorOutline">@color/text_hint</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorError">@color/error</item>
         <item name="android:statusBarColor">@color/background</item>

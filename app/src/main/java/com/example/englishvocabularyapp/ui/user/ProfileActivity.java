@@ -43,7 +43,7 @@ public class ProfileActivity extends AppCompatActivity {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(
                     v.getPaddingLeft(),
-                    systemBars.top + 12,
+                    systemBars.top + getResources().getDimensionPixelSize(R.dimen.header_padding),
                     v.getPaddingRight(),
                     v.getPaddingBottom()
             );
@@ -52,12 +52,13 @@ public class ProfileActivity extends AppCompatActivity {
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.profileRoot, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, 0, systemBars.right, systemBars.bottom);
+            v.setPadding(systemBars.left, 0, systemBars.right, 0);
             return insets;
         });
 
         firebaseManager = FirebaseManager.getInstance();
 
+        TabNavigation.bind(this, R.id.nav_profile);
         binding.btnBack.setOnClickListener(v -> finish());
         binding.menuEditAccount.setOnClickListener(v ->
                 startActivity(new Intent(this, EditProfileActivity.class)));
@@ -67,9 +68,9 @@ public class ProfileActivity extends AppCompatActivity {
             startActivity(intent);
         });
         binding.menuNotificationSettings.setOnClickListener(v ->
-                Toast.makeText(this, "Cài đặt nhắc nhở học tập (Module của Sang)", Toast.LENGTH_SHORT).show());
+                Toast.makeText(this, R.string.feature_unavailable, Toast.LENGTH_SHORT).show());
         binding.menuWidgetSettings.setOnClickListener(v ->
-                Toast.makeText(this, "Widget màn hình chính Từ vựng của ngày (Module của Sang)", Toast.LENGTH_SHORT).show());
+                Toast.makeText(this, R.string.feature_unavailable, Toast.LENGTH_SHORT).show());
         binding.menuAppInfo.setOnClickListener(v -> showAppInfoDialog());
     }
 
@@ -130,7 +131,7 @@ public class ProfileActivity extends AppCompatActivity {
     private void showAppInfoDialog() {
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.app_name)
-                .setMessage("Phiên bản: 1.0\n\nỨng dụng hỗ trợ học và rèn luyện từ vựng tiếng Anh thông minh với Flashcard SRS, Luyện tập phản xạ và Kiểm tra thử")
+                .setMessage("Phiên bản: 1.0\n\nHọc từ vựng tiếng Anh bằng thẻ ghi nhớ và ôn tập theo lịch.")
                 .setPositiveButton("Đóng", null)
                 .show();
     }

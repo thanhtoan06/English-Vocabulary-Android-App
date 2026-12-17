@@ -1,0 +1,17 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/background" />
+    <item android:height="304dp" android:gravity="top|fill_horizontal">
+        <vector
+            android:width="400dp"
+            android:height="304dp"
+            android:viewportWidth="400"
+            android:viewportHeight="304">
+            <path
+                android:fillColor="@color/primary_light"
+                android:pathData="M0,0 H400 V208 Q300,292 176,251 Q62,214 0,282 Z" />
+            <path
+                android:fillColor="#DDE1FF"
+                android:pathData="M0,0 H112 Q108,100 0,121 Z M400,112 Q319,124 322,241 Q364,235 400,208 Z" />
+        </vector>
+    </item>
+</layer-list>
