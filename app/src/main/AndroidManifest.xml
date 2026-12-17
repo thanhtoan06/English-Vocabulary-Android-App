@@ -29,6 +29,13 @@
             android:name=".ui.admin.AdminUserDetailActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.admin.AdminTopicWordsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.admin.AdminWordEditorActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".ui.user.PracticeActivity"
             android:exported="false" />
         <activity

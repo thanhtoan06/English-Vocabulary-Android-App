@@ -44,11 +44,29 @@
     <string name="admin_user_detail_loading">Đang tải thông tin tài khoản…</string>
     <string name="admin_user_detail_load_error">Không tải được thông tin tài khoản.</string>
     <string name="admin_user_detail_not_found">Không tìm thấy tài khoản người học.</string>
+    <string name="admin_topic_word_count">%1$d / %2$d từ vựng trong chủ đề</string>
+    <string name="admin_topic_load_error">Không tải được danh sách từ vựng của chủ đề.</string>
+    <string name="admin_topic_not_found">Không tìm thấy chủ đề này.</string>
+    <string name="admin_topic_rename">Đổi tên chủ đề</string>
+    <string name="admin_topic_delete">Xóa chủ đề</string>
+    <string name="admin_topic_delete_confirm">Xóa chủ đề “%1$s” và toàn bộ %2$d từ vựng bên trong? Thao tác này không thể hoàn tác.</string>
+    <string name="admin_word_delete_confirm">Xóa từ “%1$s” khỏi kho từ mẫu? Thao tác này không thể hoàn tác.</string>
+    <string name="admin_topic_save_error">Không thể lưu thay đổi từ vựng.</string>
+    <string name="admin_topic_save_done">Đã cập nhật từ vựng trong chủ đề.</string>
+    <string name="admin_word_load_error">Không tải được dữ liệu từ vựng.</string>
+    <string name="admin_word_save_error">Không thể lưu từ vựng. Vui lòng thử lại.</string>
+    <string name="admin_word_saving">Đang lưu từ vựng…</string>
+    <string name="admin_word_topics_required">Cần tạo chủ đề mẫu trước khi thêm từ.</string>
+    <string name="admin_word_not_found">Không tìm thấy từ vựng cần chỉnh sửa.</string>
+    <string name="admin_word_choose_topic">Vui lòng chọn một chủ đề mẫu.</string>
     <string name="catalog_topics">Chủ đề</string>
     <string name="catalog_words">Từ vựng</string>
     <string name="catalog_all_topics">Tất cả chủ đề</string>
     <string name="catalog_search_word">Tìm từ hoặc nghĩa</string>
     <string name="catalog_search_topic">Tìm chủ đề</string>
+    <string name="catalog_word_topic">Chủ đề: %1$s</string>
+    <string name="catalog_add_topic_option">＋ Thêm chủ đề mới</string>
+    <string name="catalog_new_topic_name">Nhập tên chủ đề mới</string>
     <string name="catalog_add_topic">Thêm chủ đề</string>
     <string name="catalog_add_word">Thêm từ</string>
     <string name="catalog_import">Nhập tệp</string>
@@ -75,6 +93,7 @@
     <string name="catalog_delete">Xóa</string>
     <string name="catalog_cancel">Hủy</string>
     <string name="catalog_result_count">%1$d / %2$d %3$s</string>
+    <string name="catalog_total_count">%1$d %2$s</string>
     <string name="catalog_word_count">%1$d từ</string>
     <string name="catalog_empty_search">Không tìm thấy kết quả.</string>
     <string name="catalog_empty_topics">Chưa có chủ đề.</string>
@@ -104,9 +123,9 @@
     <style name="AdminUserDetailLabel" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:layout_marginTop">12dp</item>
         <item name="android:textColor">@color/text_hint</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">12sp</item>
     </style>
     <style name="AdminUserDetailValue" parent="">
         <item name="android:layout_width">match_parent</item>

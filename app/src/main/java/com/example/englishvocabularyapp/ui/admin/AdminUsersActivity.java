@@ -18,8 +18,6 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.databinding.ActivityAdminUsersBinding;
 import com.example.englishvocabularyapp.databinding.ItemAdminUserBinding;
-import com.example.englishvocabularyapp.ui.auth.LoginActivity;
-import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.example.englishvocabularyapp.utils.ImageUtils;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.FirebaseFirestoreException.Code;
@@ -65,6 +63,8 @@ public class AdminUsersActivity extends AppCompatActivity {
             openAdminSection(id);
             return false;
         });
+        binding.adminAvatar.setOnClickListener(view -> openAdminSection(R.id.nav_admin_profile));
+        AdminHeaderAvatar.load(this, binding.adminAvatar);
 
         binding.userSearch.addTextChangedListener(new TextWatcher() {
             @Override
@@ -89,7 +89,6 @@ public class AdminUsersActivity extends AppCompatActivity {
                     .hide(WindowInsetsCompat.Type.ime());
             return true;
         });
-        binding.btnLogout.setOnClickListener(view -> logout());
         binding.retryUsers.setOnClickListener(view -> loadUsers());
         loadUsers();
     }
@@ -107,14 +106,6 @@ public class AdminUsersActivity extends AppCompatActivity {
         intent.putExtra(AdminHomeActivity.EXTRA_ADMIN_SECTION, section);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         startActivity(intent);
-    }
-
-    private void logout() {
-        FirebaseManager.getInstance().getAuth().signOut();
-        Intent intent = new Intent(this, LoginActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
-        finish();
     }
 
     private void loadUsers() {

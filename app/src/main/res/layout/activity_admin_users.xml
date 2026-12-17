@@ -41,15 +41,19 @@
                 android:text="@string/admin_users_title" />
         </LinearLayout>
 
-        <ImageButton
-            android:id="@+id/btnLogout"
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/adminAvatar"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/btn_logout"
-            android:src="@drawable/ic_logout"
+            android:contentDescription="@string/admin_user_avatar"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_default_avatar"
             android:stateListAnimator="@animator/press_feedback"
-            app:tint="@color/white" />
+            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.App.Circle"
+            app:strokeColor="@color/white"
+            app:strokeWidth="2dp"
+            tools:src="@drawable/ic_default_avatar" />
     </LinearLayout>
 
     <com.google.android.material.textfield.TextInputLayout

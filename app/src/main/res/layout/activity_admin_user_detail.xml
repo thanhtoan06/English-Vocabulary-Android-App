@@ -37,6 +37,7 @@
             android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:text="@string/admin_user_detail_title" />
+
     </LinearLayout>
 
     <FrameLayout
@@ -65,7 +66,6 @@
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
                     app:cardBackgroundColor="@color/surface"
                     app:cardCornerRadius="22dp"
                     app:cardElevation="0dp"
@@ -76,29 +76,42 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="18dp">
+                        android:padding="20dp">
 
-                        <com.google.android.material.imageview.ShapeableImageView
-                            android:id="@+id/detailAvatar"
-                            android:layout_width="96dp"
-                            android:layout_height="96dp"
-                            android:layout_gravity="center_horizontal"
-                            android:layout_marginBottom="10dp"
-                            android:background="@color/primary_light"
-                            android:contentDescription="@string/admin_user_avatar"
-                            android:padding="8dp"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/ic_nav_profile"
-                            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.App.Circle"
-                            app:tint="@color/primary" />
-
-                        <TextView
+                        <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/admin_user_account_information"
-                            android:textColor="@color/text_primary"
-                            android:textSize="17sp"
-                            android:textStyle="bold" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.imageview.ShapeableImageView
+                                android:id="@+id/detailAvatar"
+                                android:layout_width="64dp"
+                                android:layout_height="64dp"
+                                android:background="@color/primary_light"
+                                android:contentDescription="@string/admin_user_avatar"
+                                android:padding="7dp"
+                                android:scaleType="centerCrop"
+                                android:src="@drawable/ic_nav_profile"
+                                app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.App.Circle"
+                                app:tint="@color/primary" />
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="16dp"
+                                android:layout_weight="1"
+                                android:text="@string/admin_user_account_information"
+                                android:textColor="@color/text_primary"
+                                android:textSize="18sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginTop="18dp"
+                            android:background="@color/divider" />
 
                         <TextView
                             style="@style/AdminUserDetailLabel"
@@ -109,6 +122,12 @@
                             style="@style/AdminUserDetailValue"
                             tools:text="Họ tên người học" />
 
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginTop="12dp"
+                            android:background="@color/divider" />
+
                         <TextView
                             style="@style/AdminUserDetailLabel"
                             android:text="@string/admin_user_username_label" />
@@ -117,6 +136,12 @@
                             android:id="@+id/detailUsername"
                             style="@style/AdminUserDetailValue"
                             tools:text="Tên đăng nhập người học" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginTop="12dp"
+                            android:background="@color/divider" />
 
                         <TextView
                             style="@style/AdminUserDetailLabel"
@@ -127,6 +152,12 @@
                             style="@style/AdminUserDetailValue"
                             tools:text="Email người học" />
 
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginTop="12dp"
+                            android:background="@color/divider" />
+
                         <TextView
                             style="@style/AdminUserDetailLabel"
                             android:text="@string/admin_user_created_label" />
@@ -135,6 +166,12 @@
                             android:id="@+id/detailCreatedAt"
                             style="@style/AdminUserDetailValue"
                             tools:text="Ngày tạo tài khoản" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginTop="12dp"
+                            android:background="@color/divider" />
 
                         <TextView
                             style="@style/AdminUserDetailLabel"

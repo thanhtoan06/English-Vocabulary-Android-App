@@ -42,15 +42,19 @@
                 android:text="@string/catalog_title" />
         </LinearLayout>
 
-        <ImageButton
-            android:id="@+id/btnLogout"
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/adminAvatar"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/btn_logout"
-            android:src="@drawable/ic_logout"
+            android:contentDescription="@string/admin_user_avatar"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_default_avatar"
             android:stateListAnimator="@animator/press_feedback"
-            app:tint="@color/white" />
+            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.App.Circle"
+            app:strokeColor="@color/white"
+            app:strokeWidth="2dp"
+            tools:src="@drawable/ic_default_avatar" />
     </LinearLayout>
 
     <ProgressBar
@@ -113,6 +117,15 @@
                     android:text="@string/admin_section_coming_soon"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/profileLogout"
+                    style="@style/AppButton.Outline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="@string/btn_logout"
+                    android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
@@ -187,44 +200,15 @@
                 android:textSize="15sp" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <Spinner
-            android:id="@+id/filter"
-            style="@style/CatalogTopicSelector"
-            android:saveEnabled="false"
-            android:visibility="gone" />
+        <include
+            android:id="@+id/catalogTopics"
+            layout="@layout/layout_admin_catalog_topics" />
 
-        <TextView
-            android:id="@+id/count"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="10dp"
-            android:paddingBottom="10dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="13sp"
-            tools:text="— / — chủ đề" />
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1">
-
-            <ListView
-                android:id="@+id/rows"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:divider="@android:color/transparent"
-                android:dividerHeight="10dp"
-                tools:listitem="@layout/item_catalog" />
-
-            <TextView
-                android:id="@+id/empty"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:gravity="center"
-                android:textColor="@color/text_secondary"
-                android:visibility="gone" />
-        </FrameLayout>
+        <include
+            android:id="@+id/catalogWords"
+            layout="@layout/layout_admin_catalog_words"
+            android:visibility="gone"
+            tools:visibility="gone" />
 
         <LinearLayout
             android:id="@+id/actions"

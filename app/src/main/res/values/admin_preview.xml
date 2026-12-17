@@ -1,0 +1,6 @@
+<resources>
+    <string-array name="admin_catalog_topic_preview">
+        <item>Chủ đề mẫu</item>
+        <item>Chủ đề khác</item>
+    </string-array>
+</resources>
