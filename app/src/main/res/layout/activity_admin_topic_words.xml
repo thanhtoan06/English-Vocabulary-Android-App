@@ -112,7 +112,7 @@
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:paddingBottom="12dp"
-            tools:listitem="@layout/item_admin_topic_word" />
+            tools:listitem="@layout/item_catalog" />
 
         <TextView
             android:id="@+id/empty"

@@ -61,7 +61,6 @@ public class AdminUserDetailActivity extends AppCompatActivity {
         binding.backButton.setOnClickListener(view -> finish());
         binding.retryDetail.setOnClickListener(view -> loadAccount());
         binding.toggleLockButton.setOnClickListener(view -> confirmToggleLock());
-        binding.deleteButton.setOnClickListener(view -> confirmDelete());
 
         uid = getIntent().getStringExtra(EXTRA_USER_UID);
         if (uid == null || uid.trim().isEmpty()) {
@@ -197,43 +196,9 @@ public class AdminUserDetailActivity extends AppCompatActivity {
         });
     }
 
-    private void confirmDelete() {
-        if (account == null || actionBusy) {
-            return;
-        }
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.admin_user_delete_confirm_title)
-                .setMessage(getString(R.string.admin_user_delete_confirm_message,
-                        account.fullName + " (" + account.email + ")"))
-                .setNegativeButton(R.string.catalog_cancel, null)
-                .setPositiveButton(R.string.catalog_delete, (dialog, which) -> deleteAccount())
-                .show();
-    }
-
-    private void deleteAccount() {
-        if (actionBusy || account == null) {
-            return;
-        }
-        setActionBusy(true);
-        repository.delete(account.uid).addOnCompleteListener(task -> {
-            if (isFinishing() || isDestroyed()) {
-                return;
-            }
-            setActionBusy(false);
-            if (!task.isSuccessful()) {
-                Toast.makeText(this, actionError(task.getException()), Toast.LENGTH_LONG).show();
-                renderAccount();
-                return;
-            }
-            Toast.makeText(this, R.string.admin_user_delete_done, Toast.LENGTH_SHORT).show();
-            finish();
-        });
-    }
-
     private void setActionBusy(boolean busy) {
         actionBusy = busy;
         binding.toggleLockButton.setEnabled(!busy);
-        binding.deleteButton.setEnabled(!busy);
         if (busy) {
             binding.detailMessage.setText(R.string.admin_user_action_loading);
             binding.detailProgress.setVisibility(View.VISIBLE);

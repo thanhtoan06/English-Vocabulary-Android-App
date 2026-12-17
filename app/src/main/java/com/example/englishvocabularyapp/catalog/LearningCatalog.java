@@ -124,11 +124,12 @@ public final class LearningCatalog {
                      String partOfSpeech, String exampleEn, String exampleVi) {
             this.topicId = required("mã chủ đề", topicId, 128);
             this.word = required("từ tiếng Anh", word, 120);
-            this.meaning = required("nghĩa tiếng Việt", meaning, 500);
+            this.meaning = required("nghĩa tiếng Việt", WordContent.encode(meaning), 500);
             this.ipa = required("phiên âm IPA", ipa, 200);
             this.partOfSpeech = required("loại từ", partOfSpeech, 60);
-            this.exampleEn = required("ví dụ tiếng Anh", exampleEn, 600);
-            this.exampleVi = required("bản dịch tiếng Việt", exampleVi, 600);
+            this.exampleEn = required("ví dụ tiếng Anh", WordContent.encode(exampleEn), 600);
+            this.exampleVi = required("bản dịch tiếng Việt", WordContent.encode(exampleVi), 600);
+            WordContent.validateExamples(this.exampleEn, this.exampleVi);
             key = topicId + "\n" + key(this.word) + "\n" + key(this.partOfSpeech) + "\n" + key(this.meaning);
             searchText = searchKey(this.word + " " + this.meaning);
         }

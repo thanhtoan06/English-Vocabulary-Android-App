@@ -56,6 +56,20 @@ public class CatalogImportTest {
     }
 
     @Test
+    public void jsonKeepsMeaningsAndBilingualExamplesInOrder() throws IOException {
+        String multi = "[" + JSON.replace("\"đọc\"", "[\"đọc\", \"hiểu\"]")
+                .replace("\"Read, then repeat.\"", "[\"Read it.\", \"Read the map.\"]")
+                .replace("\"Đọc rồi nhắc lại.\"", "[\"Đọc đi.\", \"Đọc bản đồ.\"]") + "]";
+        LearningCatalog.Entry entry = parse(multi, true, new LearningCatalog())
+                .words.values().iterator().next();
+        assertEquals("đọc\nhiểu", WordContent.edit(entry.meaning));
+        assertEquals("Read it.\nĐọc đi.\n\nRead the map.\nĐọc bản đồ.",
+                WordContent.examples(entry.exampleEn, entry.exampleVi));
+        reject(multi.replace(", \"Đọc bản đồ.\"", ""), true, new LearningCatalog());
+        reject(multi.replace("\"hiểu\"", "null"), true, new LearningCatalog());
+    }
+
+    @Test
     public void invalidRowsAndDuplicatesNeverPartiallyChangeBase() throws IOException {
         LearningCatalog base = new LearningCatalog();
         String csv = CatalogImport.HEADER + "\n" + ROW + "\n";

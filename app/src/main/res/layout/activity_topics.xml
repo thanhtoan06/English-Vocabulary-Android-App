@@ -49,7 +49,7 @@
         android:paddingStart="@dimen/screen_margin"
         android:paddingEnd="@dimen/screen_margin">
         <com.google.android.material.button.MaterialButton
-            style="@style/AppButton"
+            style="@style/AppButton.Outline"
             android:id="@+id/btnTopicFlashcards"
             android:layout_width="0dp"
             android:layout_weight="1"

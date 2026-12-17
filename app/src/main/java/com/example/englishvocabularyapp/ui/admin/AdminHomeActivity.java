@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -28,7 +27,6 @@ import com.example.englishvocabularyapp.catalog.CatalogRepository.Snapshot;
 import com.example.englishvocabularyapp.catalog.LearningCatalog;
 import com.example.englishvocabularyapp.catalog.LearningCatalog.Entry;
 import com.example.englishvocabularyapp.databinding.ActivityAdminHomeBinding;
-import com.example.englishvocabularyapp.databinding.ItemCatalogBinding;
 import com.example.englishvocabularyapp.ui.auth.LoginActivity;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.google.firebase.firestore.FirebaseFirestoreException;
@@ -144,9 +142,9 @@ public class AdminHomeActivity extends AppCompatActivity {
         renderSection();
         binding.tabs.check(showWords ? R.id.tabWords : R.id.tabTopics);
         binding.search.setText(showWords ? wordSearchQuery : topicSearchQuery);
-        binding.tabs.addOnButtonCheckedListener((group, button, checked) -> {
+        binding.tabs.addOnButtonCheckedListener((group, checkedId, checked) -> {
             if (checked) {
-                showWords = button.getId() == R.id.tabWords;
+                showWords = checkedId == R.id.tabWords;
                 binding.search.setText(showWords ? wordSearchQuery : topicSearchQuery);
                 display();
             }
@@ -355,32 +353,8 @@ public class AdminHomeActivity extends AppCompatActivity {
                 words ? "từ vựng" : "chủ đề"));
         empty.setText(!query.isEmpty() ? R.string.catalog_empty_search
                 : words ? R.string.catalog_empty_words : R.string.catalog_empty_topics);
-        rows.setAdapter(new ArrayAdapter<String>(this, R.layout.item_catalog, matches) {
-            @Override
-            public View getView(int position, View recycled, ViewGroup parent) {
-                ItemCatalogBinding row = recycled == null
-                        ? ItemCatalogBinding.inflate(getLayoutInflater(), parent, false)
-                        : ItemCatalogBinding.bind(recycled);
-                String id = matches.get(position);
-                if (words) {
-                    Entry item = data.words.get(id);
-                    row.icon.setImageResource(R.drawable.ic_nav_study);
-                    row.title.setText(item.word + "  ·  " + item.partOfSpeech);
-                    row.detail.setText(getString(R.string.catalog_word_topic,
-                            data.topics.get(item.topicId)) + "\n" + item.meaning);
-                } else {
-                    row.icon.setImageResource(R.drawable.ic_folder);
-                    row.title.setText(data.topics.get(id));
-                    row.detail.setText(getString(R.string.catalog_word_count, counts.getOrDefault(id, 0)));
-                }
-                row.edit.setContentDescription(getString(R.string.catalog_edit) + " " + row.title.getText());
-                row.edit.setOnClickListener(v -> edit(id));
-                row.delete.setContentDescription(getString(R.string.catalog_delete) + " "
-                        + row.title.getText());
-                row.delete.setOnClickListener(v -> confirmDeleteCatalogEntry(id, words));
-                return row.getRoot();
-            }
-        });
+        rows.setAdapter(new AdminCatalogAdapter(this, data, counts, matches, words,
+                this::edit, id -> confirmDeleteCatalogEntry(id, words)));
         rows.setOnItemClickListener((parent, view, position, id) -> {
             String key = matches.get(position);
             if (words) {
@@ -460,7 +434,7 @@ public class AdminHomeActivity extends AppCompatActivity {
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Nhập CSV hoặc JSON")
                 .setMessage("Chọn tệp UTF-8 tối đa 2 MB. CSV cần dòng đầu theo thứ tự dưới đây. "
-                        + "JSON cần một mảng đối tượng có cùng tên trường, mỗi giá trị là một chuỗi.\n\n"
+                        + "JSON dùng mảng đối tượng có cùng tên trường. Nghĩa và ví dụ có thể dùng mảng chuỗi. Với CSV, tách nhiều mục bằng ||.\n\n"
                         + CatalogImport.HEADER + "\n\nChủ đề chưa có sẽ được tạo khi lưu.")
                 .setNegativeButton(R.string.catalog_cancel, null)
                 .setPositiveButton("Chọn tệp", (dialog, which) -> picker.launch(new String[]{

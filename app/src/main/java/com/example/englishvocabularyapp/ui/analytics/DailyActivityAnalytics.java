@@ -4,14 +4,17 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
 
+import com.example.englishvocabularyapp.utils.Constants;
+import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.functions.FirebaseFunctions;
+import com.google.firebase.firestore.FieldValue;
 
 import java.text.SimpleDateFormat;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -39,19 +42,16 @@ public final class DailyActivityAnalytics {
             return;
         }
 
-        FirebaseFunctions.getInstance().getHttpsCallable("recordDailyActiveUser").call()
+        Map<String, Object> event = new HashMap<>();
+        event.put("uid", uid);
+        event.put("date", today);
+        event.put("createdAt", FieldValue.serverTimestamp());
+        FirebaseManager.getInstance().getFirestore()
+                .collection(Constants.COLLECTION_DAILY_ACTIVE_EVENTS)
+                .document(uid + "_" + today)
+                .set(event)
                 .addOnSuccessListener(result -> {
-                    Object data = result.getData();
-                    if (!(data instanceof Map)) {
-                        Log.e(TAG, "Daily activity response has an invalid format.");
-                        return;
-                    }
-                    Object activeDate = ((Map<?, ?>) data).get("date");
-                    if (!(activeDate instanceof String)) {
-                        Log.e(TAG, "Daily activity response is missing its date.");
-                        return;
-                    }
-                    preferences.edit().putString(uid, (String) activeDate).apply();
+                    preferences.edit().putString(uid, today).apply();
                 })
                 .addOnFailureListener(error ->
                         Log.e(TAG, "Could not record daily account activity.", error))

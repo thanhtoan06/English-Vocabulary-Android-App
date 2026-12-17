@@ -69,9 +69,8 @@ public class EditFullNameActivity extends AppCompatActivity {
                 ? binding.etFullName.getText().toString().trim()
                 : "";
 
-        if (TextUtils.isEmpty(newName) || newName.length() < 2) {
-            binding.tilFullName.setError("Họ tên hiển thị phải có tối thiểu 2 ký tự");
-            Toast.makeText(this, "Họ tên hiển thị phải có tối thiểu 2 ký tự", Toast.LENGTH_SHORT).show();
+        if (TextUtils.isEmpty(newName) || newName.length() < 2 || newName.length() > 120) {
+            binding.tilFullName.setError("Họ tên hiển thị cần từ 2 đến 120 ký tự");
             binding.etFullName.requestFocus();
             return;
         }

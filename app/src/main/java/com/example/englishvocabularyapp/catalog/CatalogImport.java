@@ -119,10 +119,25 @@ public final class CatalogImport {
                 reader.beginObject();
                 while (reader.hasNext()) {
                     int index = COLUMNS.indexOf(reader.nextName());
-                    if (index < 0 || values[index] != null || reader.peek() != JsonToken.STRING) {
-                        throw new IOException("Mục " + row + " có trường lạ, lặp hoặc không phải chuỗi.");
+                    if (index < 0 || values[index] != null) {
+                        throw new IOException("Mục " + row + " có trường lạ hoặc trùng.");
                     }
-                    values[index] = reader.nextString();
+                    if ((index == 2 || index == 5 || index == 6) && reader.peek() == JsonToken.BEGIN_ARRAY) {
+                        StringBuilder lines = new StringBuilder();
+                        reader.beginArray();
+                        while (reader.hasNext()) {
+                            if (reader.peek() != JsonToken.STRING) throw new IOException("Mục " + row + " cần chuỗi.");
+                            String line = reader.nextString().trim();
+                            if (line.isEmpty()) throw new IOException("Mục " + row + " có phần tử trống.");
+                            if (lines.length() > 0) lines.append('\n');
+                            lines.append(line);
+                        }
+                        reader.endArray();
+                        values[index] = lines.toString();
+                    } else {
+                        if (reader.peek() != JsonToken.STRING) throw new IOException("Mục " + row + " cần chuỗi.");
+                        values[index] = reader.nextString();
+                    }
                 }
                 reader.endObject();
                 if (Arrays.asList(values).contains(null)) {

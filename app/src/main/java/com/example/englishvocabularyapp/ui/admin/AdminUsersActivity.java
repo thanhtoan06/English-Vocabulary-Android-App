@@ -5,9 +5,7 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
-import android.widget.ArrayAdapter;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -17,8 +15,6 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.databinding.ActivityAdminUsersBinding;
-import com.example.englishvocabularyapp.databinding.ItemAdminUserBinding;
-import com.example.englishvocabularyapp.utils.ImageUtils;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.FirebaseFirestoreException.Code;
 
@@ -173,33 +169,11 @@ public class AdminUsersActivity extends AppCompatActivity {
         binding.usersEmptyText.setText(query.isEmpty() ? R.string.admin_users_empty
                 : R.string.admin_users_search_empty);
         binding.adminUserRows.setVisibility(empty ? View.GONE : View.VISIBLE);
-        binding.adminUserRows.setAdapter(new ArrayAdapter<AdminUserRepository.Account>(
-                this, R.layout.item_admin_user, matches) {
-            @Override
-            public View getView(int position, View recycled, ViewGroup parent) {
-                ItemAdminUserBinding row = recycled == null
-                        ? ItemAdminUserBinding.inflate(getLayoutInflater(), parent, false)
-                        : ItemAdminUserBinding.bind(recycled);
-                AdminUserRepository.Account account = matches.get(position);
-                row.userName.setText(account.fullName);
-                row.userEmail.setText(account.email);
-                android.graphics.Bitmap avatar = ImageUtils.base64ToBitmap(account.avatarBase64);
-                row.userAvatar.setImageTintList(null);
-                if (avatar == null) {
-                    row.userAvatar.setImageResource(R.drawable.ic_nav_profile);
-                    row.userAvatar.setImageTintList(android.content.res.ColorStateList.valueOf(
-                            getColor(R.color.primary)));
-                } else {
-                    row.userAvatar.setImageBitmap(avatar);
-                }
-                row.userDetails.setOnClickListener(view -> {
-                    Intent intent = new Intent(this, AdminUserDetailActivity.class);
-                    intent.putExtra(AdminUserDetailActivity.EXTRA_USER_UID, account.uid);
-                    startActivity(intent);
-                });
-                return row.getRoot();
-            }
-        });
+        binding.adminUserRows.setAdapter(new AdminUsersAdapter(this, matches, account -> {
+            Intent intent = new Intent(this, AdminUserDetailActivity.class);
+            intent.putExtra(AdminUserDetailActivity.EXTRA_USER_UID, account.uid);
+            startActivity(intent);
+        }));
     }
 
 }

@@ -62,13 +62,23 @@
 
                 <TextView
                     android:id="@+id/tvEnglish"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:fontFamily="sans-serif-medium"
-                    android:maxWidth="240dp"
                     android:textColor="@color/primary"
                     android:textSize="30sp"
-                    tools:text="Adventure" />
+                    tools:text="Vocab" />
+
+                <ImageButton
+                    android:id="@+id/btnSave"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/save_word"
+                    android:src="@drawable/ic_star_outline"
+                    android:stateListAnimator="@animator/press_feedback"
+                    app:tint="@color/warning" />
 
                 <ImageButton
                     android:id="@+id/btnSpeak"
@@ -88,7 +98,35 @@
                 android:layout_marginTop="4dp"
                 android:textColor="@color/text_secondary"
                 android:textSize="15sp"
-                tools:text="Chủ đề: Du lịch" />
+                tools:text="Chủ đề" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAddToDeck"
+                style="@style/AppButton.Outline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/word_detail_add_to_deck" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEditPersonal"
+                style="@style/AppButton.Outline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/vocabulary_word_edit_title"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRemoveFromDeck"
+                style="@style/AppButton.Outline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/vocabulary_remove_word_action"
+                android:textColor="@color/error"
+                android:visibility="gone"
+                app:strokeColor="@color/error" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -112,7 +150,7 @@
                     android:layout_marginTop="4dp"
                     android:textColor="@color/text_primary"
                     android:textSize="17sp"
-                    tools:text="/ədˈventʃər/" />
+                    tools:text="IPA" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -129,7 +167,7 @@
                     android:layout_marginTop="4dp"
                     android:textColor="@color/text_primary"
                     android:textSize="17sp"
-                    tools:text="Danh từ" />
+                    tools:text="Loại từ" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -146,68 +184,16 @@
                     android:layout_marginTop="4dp"
                     android:textColor="@color/text_primary"
                     android:textSize="17sp"
-                    tools:text="Cuộc phiêu lưu" />
+                    tools:text="Meaning" />
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/examplePairs"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_surface"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:orientation="vertical">
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/word_detail_example_en_label"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-
-                <TextView
-                    android:id="@+id/tvExampleEn"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:lineSpacingExtra="3dp"
-                    android:textColor="@color/text_primary"
-                    android:textSize="16sp"
-                    tools:text="They went on an adventure." />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="@string/word_detail_example_vi_label"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-
-                <TextView
-                    android:id="@+id/tvExampleVi"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:lineSpacingExtra="3dp"
-                    android:textColor="@color/text_primary"
-                    android:textSize="16sp"
-                    tools:text="Họ đã có một chuyến phiêu lưu." />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSave"
-                    style="@style/AppButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/save_word" />
-
+                <include layout="@layout/item_example_pair" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

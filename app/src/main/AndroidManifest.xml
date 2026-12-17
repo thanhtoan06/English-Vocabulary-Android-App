@@ -46,8 +46,40 @@
             android:name=".ui.user.PracticeActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.user.VocabularyActivity"
+            android:name=".ui.user.FavoritesActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.user.DailyVocabularyActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.VocabularyReviewActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.VocabularySourcesActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.FlashcardActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.VocabularyDecksActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.VocabularyDeckActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.VocabularyWordPickerActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.VocabularyCsvActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.VocabularyDeckEditorActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.user.VocabularyWordEditorActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.user.VocabularyWordDetailActivity"
             android:exported="false" />

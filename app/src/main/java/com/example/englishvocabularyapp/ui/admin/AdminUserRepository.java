@@ -3,20 +3,15 @@ package com.example.englishvocabularyapp.ui.admin;
 import com.example.englishvocabularyapp.utils.Constants;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.google.android.gms.tasks.Task;
-import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.Source;
-import com.google.firebase.functions.FirebaseFunctions;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 final class AdminUserRepository {
     private final FirebaseManager firebase = FirebaseManager.getInstance();
-    private final FirebaseFunctions functions = FirebaseFunctions.getInstance();
 
     Task<QuerySnapshot> loadUsers() {
         return firebase.getUsersRef().get(Source.SERVER);
@@ -27,22 +22,7 @@ final class AdminUserRepository {
     }
 
     Task<Void> setLocked(String uid, boolean locked) {
-        Map<String, Object> request = new HashMap<>();
-        request.put("action", "setLocked");
-        request.put("uid", uid);
-        request.put("locked", locked);
-        return functions.getHttpsCallable("manageUserAccount").call(request)
-                .continueWithTask(task -> task.isSuccessful()
-                        ? Tasks.<Void>forResult(null) : Tasks.<Void>forException(task.getException()));
-    }
-
-    Task<Void> delete(String uid) {
-        Map<String, Object> request = new HashMap<>();
-        request.put("action", "delete");
-        request.put("uid", uid);
-        return functions.getHttpsCallable("manageUserAccount").call(request)
-                .continueWithTask(task -> task.isSuccessful()
-                        ? Tasks.<Void>forResult(null) : Tasks.<Void>forException(task.getException()));
+        return firebase.getUsersRef().document(uid).update(Constants.FIELD_LOCKED, locked);
     }
 
     static List<Account> learners(QuerySnapshot snapshot) {

@@ -10,7 +10,7 @@ public final class Constants {
     public static final String COLLECTION_WORDS = "words";
     public static final String COLLECTION_DAILY_STATS = "daily_stats";
     public static final String COLLECTION_FAVORITES = "favorites";
-    public static final String COLLECTION_STUDY_LOGS = "study_logs";
+    public static final String COLLECTION_DAILY_ACTIVE_EVENTS = "daily_active_user_events";
 
     public static final String ROLE_USER = "user";
     public static final String ROLE_ADMIN = "admin";

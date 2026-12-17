@@ -1,0 +1,320 @@
+package com.example.englishvocabularyapp.ui.user;
+
+import android.app.DatePickerDialog;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
+import com.example.englishvocabularyapp.R;
+import com.example.englishvocabularyapp.catalog.CatalogRepository;
+import com.example.englishvocabularyapp.databinding.ActivityVocabularyReviewBinding;
+import com.example.englishvocabularyapp.ui.user.VocabularyStore.Word;
+import com.example.englishvocabularyapp.utils.Constants;
+import com.example.englishvocabularyapp.utils.FirebaseManager;
+import com.google.firebase.firestore.ListenerRegistration;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TimeZone;
+
+public class VocabularyReviewActivity extends AppCompatActivity {
+    static final String MODE_DUE = "due";
+    static final String MODE_MASTERED = "mastered";
+    static final String MODE_REVIEWED_TODAY = "reviewed_today";
+    private static final String EXTRA_MODE = "review_mode";
+
+    private ActivityVocabularyReviewBinding binding;
+    private VocabularyStore store;
+    private ListenerRegistration catalogWatch;
+    private List<Word> words;
+    private String mode;
+    private Calendar selectedDate;
+    private String requestedHistoryDate;
+    private boolean historyLoading;
+    private boolean historyFailed;
+    private int historyRequest;
+    private final Set<String> historyWordIds = new HashSet<>();
+    private final Runnable dataChanged = () -> {
+        store.reload();
+        render();
+    };
+
+    static Intent intent(Context context, String mode) {
+        return new Intent(context, VocabularyReviewActivity.class).putExtra(EXTRA_MODE, mode);
+    }
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        if (FirebaseManager.getInstance().getCurrentUid() == null) {
+            finish();
+            return;
+        }
+        mode = getIntent().getStringExtra(EXTRA_MODE);
+        if (!MODE_DUE.equals(mode)
+                && !MODE_MASTERED.equals(mode)
+                && !MODE_REVIEWED_TODAY.equals(mode)) {
+            Toast.makeText(this, R.string.vocabulary_review_mode_invalid, Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+        store = new VocabularyStore(this);
+        binding = ActivityVocabularyReviewBinding.inflate(getLayoutInflater());
+        WindowCompat.enableEdgeToEdge(getWindow());
+        setContentView(binding.getRoot());
+        new WindowInsetsControllerCompat(getWindow(), binding.getRoot())
+                .setAppearanceLightStatusBars(false);
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (root, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout());
+            root.setPadding(bars.left, 0, bars.right, bars.bottom);
+            binding.header.setPadding(binding.header.getPaddingLeft(),
+                    bars.top + getResources().getDimensionPixelSize(R.dimen.header_padding),
+                    binding.header.getPaddingRight(), binding.header.getPaddingBottom());
+            return insets;
+        });
+        binding.btnBack.setOnClickListener(view -> finish());
+        selectedDate = Calendar.getInstance(
+                TimeZone.getTimeZone("Asia/Ho_Chi_Minh"), Locale.getDefault());
+        selectedDate.set(Calendar.HOUR_OF_DAY, 12);
+        selectedDate.set(Calendar.MINUTE, 0);
+        selectedDate.set(Calendar.SECOND, 0);
+        selectedDate.set(Calendar.MILLISECOND, 0);
+        binding.btnPreviousDate.setOnClickListener(view -> changeSelectedDate(-1));
+        binding.btnNextDate.setOnClickListener(view -> changeSelectedDate(1));
+        binding.btnSelectDate.setOnClickListener(view -> chooseDate());
+        binding.content.btnPrimary.setOnClickListener(view -> {
+            if (isPastSelectedDate() && historyFailed) {
+                requestedHistoryDate = null;
+                render();
+            } else if (isPastSelectedDate()
+                    && !historyLoading && words != null && !words.isEmpty()) {
+                openFlashcards();
+            } else if (StudyClock.dayOf(selectedDate.getTimeInMillis()) == StudyClock.today()) {
+                openFlashcards();
+            }
+        });
+        render();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (store == null || !store.data.uid.equals(FirebaseManager.getInstance().getCurrentUid())) {
+            finish();
+            return;
+        }
+        store.data.observe(dataChanged);
+        dataChanged.run();
+        catalogWatch = CatalogRepository.watch(this, dataChanged);
+    }
+
+    @Override
+    protected void onPause() {
+        if (catalogWatch != null) {
+            catalogWatch.remove();
+            catalogWatch = null;
+        }
+        if (store != null) store.data.remove(dataChanged);
+        super.onPause();
+    }
+
+    private void render() {
+        if (MODE_DUE.equals(mode)) {
+            renderDueDate();
+            return;
+        }
+
+        int title;
+        String description;
+        boolean mastered = MODE_MASTERED.equals(mode);
+        words = store.reviewed(mastered);
+        title = mastered ? R.string.vocabulary_mastered_title
+                : R.string.vocabulary_reviewed_title;
+        description = getString(R.string.total_words, words.size());
+        binding.content.btnPrimary.setText(R.string.vocabulary_study_by_flashcard);
+        binding.tvTitle.setText(title);
+        binding.content.tvDescription.setText(description);
+        binding.dateNavigation.setVisibility(View.GONE);
+        binding.progressHistory.setVisibility(View.GONE);
+        renderWordList();
+        binding.content.btnPrimary.setVisibility(words.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    private void renderDueDate() {
+        binding.dateNavigation.setVisibility(View.VISIBLE);
+        binding.progressHistory.setVisibility(View.GONE);
+        updateDateButton();
+        long selectedDay = StudyClock.dayOf(selectedDate.getTimeInMillis());
+        long today = StudyClock.today();
+        if (selectedDay < today) {
+            renderHistoryDate();
+            return;
+        }
+
+        binding.tvTitle.setText(selectedDay == today
+                ? R.string.vocabulary_due_title : R.string.review_due_date_title);
+        words = selectedDay == today ? store.dueWords() : store.dueOnDay(selectedDay);
+        binding.content.tvDescription.setText(selectedDay == today
+                ? (words.isEmpty() ? getString(R.string.vocabulary_due_empty)
+                : getString(R.string.vocabulary_due_count, words.size()))
+                : (words.isEmpty() ? getString(R.string.review_due_date_empty)
+                : getString(R.string.review_due_date_count, words.size())));
+        binding.content.btnPrimary.setText(selectedDay == today && words.isEmpty()
+                ? R.string.vocabulary_study_by_flashcard : R.string.vocabulary_due_start);
+        renderWordList();
+        binding.content.btnPrimary.setVisibility(
+                selectedDay == today ? View.VISIBLE : View.GONE);
+    }
+
+    private void renderHistoryDate() {
+        String date = StudyClock.date(selectedDate.getTimeInMillis());
+        binding.tvTitle.setText(R.string.review_history_title);
+        if (!date.equals(requestedHistoryDate)) {
+            loadHistory(date);
+        }
+        if (historyLoading) {
+            binding.progressHistory.setVisibility(View.VISIBLE);
+            binding.content.tvDescription.setText(R.string.review_history_loading);
+            binding.content.listWords.setVisibility(View.GONE);
+            binding.content.btnPrimary.setVisibility(View.GONE);
+            return;
+        }
+        binding.progressHistory.setVisibility(View.GONE);
+        if (historyFailed) {
+            binding.content.tvDescription.setText(R.string.review_history_load_failed);
+            binding.content.listWords.setVisibility(View.GONE);
+            binding.content.btnPrimary.setText(R.string.review_history_retry);
+            binding.content.btnPrimary.setVisibility(View.VISIBLE);
+            return;
+        }
+        words = wordsForIds(historyWordIds);
+        binding.content.tvDescription.setText(words.isEmpty()
+                ? getString(R.string.review_history_empty)
+                : getString(R.string.review_history_count, words.size()));
+        binding.content.btnPrimary.setText(R.string.review_again);
+        renderWordList();
+        binding.content.btnPrimary.setVisibility(words.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    private void renderWordList() {
+        binding.content.listWords.setVisibility(words.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.content.listWords.setAdapter(new VocabularyWordAdapter(this, words, store,
+                position -> openWordDetails(words.get(position)), this::openWordDetails));
+        binding.content.listWords.setOnItemClickListener((parent, view, position, id) ->
+                openWordDetails(words.get(position)));
+    }
+
+    private List<Word> wordsForIds(Set<String> ids) {
+        ArrayList<Word> result = new ArrayList<>();
+        for (Word word : store.allWords()) {
+            if (ids.contains(word.id)) result.add(word);
+        }
+        return result;
+    }
+
+    private void loadHistory(String date) {
+        requestedHistoryDate = date;
+        historyLoading = true;
+        historyFailed = false;
+        historyWordIds.clear();
+        int request = ++historyRequest;
+        String uid = store.data.uid;
+        FirebaseManager.getInstance().getFirestore()
+                .collection(Constants.COLLECTION_DAILY_STATS)
+                .document(uid + "_" + date)
+                .get()
+                .addOnSuccessListener(document -> {
+                    if (request != historyRequest || isFinishing() || isDestroyed()
+                            || !uid.equals(FirebaseManager.getInstance().getCurrentUid())) return;
+                    Object rawWords = document.get("flashcardWords");
+                    if (rawWords instanceof Map) {
+                        for (Object value : ((Map<?, ?>) rawWords).values()) {
+                            if (!(value instanceof Map)) continue;
+                            Object wordId = ((Map<?, ?>) value).get("wordId");
+                            if (wordId instanceof String) historyWordIds.add((String) wordId);
+                        }
+                    }
+                    historyLoading = false;
+                    renderHistoryDate();
+                })
+                .addOnFailureListener(error -> {
+                    if (request != historyRequest || isFinishing() || isDestroyed()) return;
+                    Log.e("VocabularyReview", "Cannot load review history for " + date, error);
+                    historyLoading = false;
+                    historyFailed = true;
+                    renderHistoryDate();
+                });
+    }
+
+    private void changeSelectedDate(int days) {
+        selectedDate.add(Calendar.DAY_OF_YEAR, days);
+        resetHistoryRequest();
+        render();
+    }
+
+    private void chooseDate() {
+        new DatePickerDialog(this, (picker, year, month, dayOfMonth) -> {
+            selectedDate.set(year, month, dayOfMonth, 12, 0, 0);
+            selectedDate.set(Calendar.MILLISECOND, 0);
+            resetHistoryRequest();
+            render();
+        }, selectedDate.get(Calendar.YEAR), selectedDate.get(Calendar.MONTH),
+                selectedDate.get(Calendar.DAY_OF_MONTH)).show();
+    }
+
+    private void resetHistoryRequest() {
+        historyRequest++;
+        requestedHistoryDate = null;
+        historyLoading = false;
+        historyFailed = false;
+        historyWordIds.clear();
+    }
+
+    private boolean isPastSelectedDate() {
+        return selectedDate != null
+                && StudyClock.dayOf(selectedDate.getTimeInMillis()) < StudyClock.today();
+    }
+
+    private void updateDateButton() {
+        long day = StudyClock.dayOf(selectedDate.getTimeInMillis());
+        long today = StudyClock.today();
+        SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
+        format.setTimeZone(selectedDate.getTimeZone());
+        String formatted = format.format(selectedDate.getTime());
+        int label = day == today ? R.string.review_date_today
+                : day == today - 1 ? R.string.review_date_yesterday
+                : day == today + 1 ? R.string.review_date_tomorrow
+                : R.string.review_date_other;
+        binding.btnSelectDate.setText(getString(label, formatted));
+    }
+
+    private void openWordDetails(Word word) {
+        startActivity(VocabularyWordDetailActivity.intent(this, word.id));
+    }
+
+    private void openFlashcards() {
+        if (words.isEmpty()) {
+            startActivity(VocabularySourcesActivity.intent(this, false));
+            return;
+        }
+        store.startSession(words, 0);
+        startActivity(new Intent(this, FlashcardActivity.class));
+    }
+}

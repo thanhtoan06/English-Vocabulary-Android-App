@@ -31,7 +31,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/admin_title"
-                android:textColor="#E1E8FF"
+                android:textColor="@color/header_text"
                 android:textSize="13sp" />
 
             <TextView
@@ -202,11 +202,11 @@
 
         <include
             android:id="@+id/catalogTopics"
-            layout="@layout/layout_admin_catalog_topics" />
+            layout="@layout/include_admin_catalog_topics" />
 
         <include
             android:id="@+id/catalogWords"
-            layout="@layout/layout_admin_catalog_words"
+            layout="@layout/include_admin_catalog_words"
             android:visibility="gone"
             tools:visibility="gone" />
 
@@ -274,5 +274,5 @@
 
     <include
         android:id="@+id/adminBottomNav"
-        layout="@layout/bottom_nav_admin" />
+        layout="@layout/include_bottom_nav_admin" />
 </LinearLayout>

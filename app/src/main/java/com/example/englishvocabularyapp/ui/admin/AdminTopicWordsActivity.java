@@ -5,9 +5,7 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
-import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
@@ -25,7 +23,7 @@ import com.example.englishvocabularyapp.catalog.CatalogRepository.Snapshot;
 import com.example.englishvocabularyapp.catalog.LearningCatalog;
 import com.example.englishvocabularyapp.catalog.LearningCatalog.Entry;
 import com.example.englishvocabularyapp.databinding.ActivityAdminTopicWordsBinding;
-import com.example.englishvocabularyapp.databinding.ItemAdminTopicWordBinding;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.FirebaseFirestoreException.Code;
 
@@ -181,24 +179,8 @@ public class AdminTopicWordsActivity extends AppCompatActivity {
                 : R.string.catalog_empty_search);
         binding.wordRows.setVisibility(matches.isEmpty() ? View.GONE : View.VISIBLE);
         binding.empty.setVisibility(matches.isEmpty() ? View.VISIBLE : View.GONE);
-        binding.wordRows.setAdapter(new ArrayAdapter<String>(
-                this, R.layout.item_admin_topic_word, matches) {
-        @Override
-        public View getView(int position, View recycled, ViewGroup parent) {
-            ItemAdminTopicWordBinding row = recycled == null
-                    ? ItemAdminTopicWordBinding.inflate(getLayoutInflater(), parent, false)
-                    : ItemAdminTopicWordBinding.bind(recycled);
-            String id = matches.get(position);
-            Entry entry = catalog.words.get(id);
-                row.title.setText(entry.word + "  ·  " + entry.partOfSpeech);
-                row.detail.setText(entry.meaning);
-                row.edit.setContentDescription(getString(R.string.catalog_edit) + " " + entry.word);
-                row.edit.setOnClickListener(view -> editWord(id));
-                row.delete.setContentDescription(getString(R.string.catalog_delete) + " " + entry.word);
-                row.delete.setOnClickListener(view -> confirmDeleteWord(id));
-                return row.getRoot();
-            }
-        });
+        binding.wordRows.setAdapter(new AdminTopicWordsAdapter(this, catalog, matches,
+                this::editWord, this::confirmDeleteWord));
         binding.wordRows.setOnItemClickListener((parent, view, position, itemId) ->
                 editWord(matches.get(position)));
     }

@@ -118,7 +118,6 @@ public class LoginActivity extends AppCompatActivity {
                         binding.etIdentifier.requestFocus();
                         return;
                     }
-
                     DocumentSnapshot doc = querySnapshot.getDocuments().get(0);
                     User user = doc.toObject(User.class);
                     if (user == null || TextUtils.isEmpty(user.getEmail())) {
@@ -126,18 +125,17 @@ public class LoginActivity extends AppCompatActivity {
                         Toast.makeText(this, "Dữ liệu tài khoản không hợp lệ", Toast.LENGTH_SHORT).show();
                         return;
                     }
-
                     if (user.isLocked()) {
                         setLoading(false);
-                        Toast.makeText(this, "Tài khoản của bạn đã bị khóa bởi quản trị viên", Toast.LENGTH_LONG).show();
+                        Toast.makeText(this, "Tài khoản của bạn đã bị khóa bởi quản trị viên",
+                                Toast.LENGTH_LONG).show();
                         return;
                     }
-
                     signInWithEmail(user.getEmail(), password);
                 })
-                .addOnFailureListener(e -> {
+                .addOnFailureListener(error -> {
                     setLoading(false);
-                    Toast.makeText(this, "Lỗi kết nối: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Lỗi kết nối: " + error.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }
 

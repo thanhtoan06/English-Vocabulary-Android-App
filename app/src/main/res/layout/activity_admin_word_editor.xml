@@ -139,7 +139,8 @@
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/meaningBox"
                         style="@style/CatalogField"
-                        android:hint="@string/catalog_meaning">
+                        android:hint="@string/catalog_meaning"
+                        app:helperText="@string/meaning_lines">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/meaning"
@@ -191,7 +192,8 @@
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/exampleViBox"
                         style="@style/CatalogField"
-                        android:hint="@string/catalog_example_vi">
+                        android:hint="@string/catalog_example_vi"
+                        app:helperText="@string/paired_lines">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/exampleVi"

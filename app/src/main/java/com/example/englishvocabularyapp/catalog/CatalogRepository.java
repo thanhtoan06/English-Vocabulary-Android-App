@@ -3,7 +3,10 @@ package com.example.englishvocabularyapp.catalog;
 import android.app.Activity;
 import android.content.Context;
 import android.net.Uri;
+import android.util.Log;
+import android.widget.Toast;
 
+import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.catalog.LearningCatalog.Entry;
 import com.example.englishvocabularyapp.utils.Constants;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
@@ -60,16 +63,48 @@ public final class CatalogRepository {
         return cached;
     }
 
-    public static void refresh(Activity activity, Runnable onChange) {
-        if (FirebaseManager.getInstance().getCurrentUid() == null) {
-            return;
+    public static com.google.firebase.firestore.ListenerRegistration watch(Activity activity, Runnable onChange) {
+        String uid = FirebaseManager.getInstance().getCurrentUid();
+        if (uid == null) return () -> {};
+        CatalogRepository repository = new CatalogRepository(activity);
+        Snapshot[] displayed = {cached};
+        boolean[] listening = {true};
+        com.google.firebase.firestore.ListenerRegistration registration = repository.meta.addSnapshotListener(
+                (state, error) -> {
+                    if (!listening[0]) return;
+                    if (error != null) {
+                        Log.w("CatalogRepository", "Could not observe vocabulary catalog", error);
+                        showLoadError(activity);
+                        return;
+                    }
+                    if (state == null) return;
+                    Object version = state.get("revision");
+                    if (displayed[0] != null && Long.valueOf(displayed[0].revision).equals(version)) return;
+                    repository.load(false).addOnCompleteListener(activity, task -> {
+                        if (!listening[0] || activity.isFinishing()
+                                || !uid.equals(repository.firebase.getCurrentUid())) return;
+                        if (!task.isSuccessful()) {
+                            Log.w("CatalogRepository", "Could not load vocabulary catalog",
+                                    task.getException());
+                            showLoadError(activity);
+                            return;
+                        }
+                        Snapshot result = task.getResult();
+                        if (result == displayed[0]) return;
+                        displayed[0] = result;
+                        onChange.run();
+                    });
+                });
+        return () -> {
+            listening[0] = false;
+            registration.remove();
+        };
+    }
+
+    private static void showLoadError(Activity activity) {
+        if (!activity.isFinishing()) {
+            Toast.makeText(activity, R.string.catalog_load_failed, Toast.LENGTH_LONG).show();
         }
-        Snapshot previous = cached;
-        new CatalogRepository(activity).load(false).addOnSuccessListener(activity, result -> {
-            if (result != previous && !result.seed && !activity.isFinishing()) {
-                onChange.run();
-            }
-        });
     }
 
     private static void requireAdmin(DocumentSnapshot user) throws FirebaseFirestoreException {
@@ -93,7 +128,7 @@ public final class CatalogRepository {
 
     public Task<Snapshot> load(boolean admin) {
         String uid = firebase.getCurrentUid();
-        return Tasks.forResult(null).continueWith(IO, ignored -> {
+        return Tasks.forResult(null).continueWithTask(IO, ignored -> {
             if (uid == null) {
                 throw new SecurityException();
             }
@@ -106,7 +141,7 @@ public final class CatalogRepository {
                 long version = revision(state);
                 Snapshot last = cached;
                 if (!admin && last != null && last.revision == version) {
-                    return last;
+                    return Tasks.forResult(last);
                 }
                 Task<QuerySnapshot> topics = firebase.getTopicsRef().get(source);
                 Task<QuerySnapshot> words = firebase.getWordsRef().get(source);
@@ -126,13 +161,18 @@ public final class CatalogRepository {
                         || !Long.valueOf(catalog.words.size()).equals(state.get("wordCount")))) {
                     throw new IOException("Chưa tải đủ kho từ. Vui lòng tải lại.");
                 }
-                boolean seed = version == 0 && catalog.topics.isEmpty() && catalog.words.isEmpty();
+                boolean seed = admin && version == 0
+                        && catalog.topics.isEmpty() && catalog.words.isEmpty();
                 if (seed) {
                     try (InputStream input = app.getAssets().open("sample_topics.csv")) {
                         catalog = CatalogImport.parse(input, false, catalog, true);
                     }
                 }
-                return publish(new Snapshot(catalog, version, seed));
+                Snapshot loaded = new Snapshot(catalog, version, seed);
+                if (seed) {
+                    return save(loaded, catalog);
+                }
+                return Tasks.forResult(publish(loaded));
             } catch (ExecutionException e) {
                 if (e.getCause() instanceof FirebaseFirestoreException) {
                     throw (FirebaseFirestoreException) e.getCause();

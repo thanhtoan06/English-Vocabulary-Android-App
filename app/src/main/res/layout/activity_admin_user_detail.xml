@@ -193,16 +193,6 @@
                     android:text="@string/admin_user_lock"
                     app:cornerRadius="16dp" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/deleteButton"
-                    style="@style/AppButton.Outline"
-                    android:layout_width="match_parent"
-                    android:layout_height="54dp"
-                    android:layout_marginTop="10dp"
-                    android:text="@string/catalog_delete"
-                    android:textColor="@color/error"
-                    app:cornerRadius="16dp"
-                    app:strokeColor="@color/error" />
             </LinearLayout>
         </ScrollView>
 
@@ -243,5 +233,5 @@
 
     <include
         android:id="@+id/bottomNav"
-        layout="@layout/bottom_nav_admin" />
+        layout="@layout/include_bottom_nav_admin" />
 </LinearLayout>

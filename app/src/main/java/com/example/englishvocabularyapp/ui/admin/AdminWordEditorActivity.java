@@ -14,6 +14,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.englishvocabularyapp.R;
+import com.example.englishvocabularyapp.catalog.WordContent;
 import com.example.englishvocabularyapp.catalog.CatalogRepository;
 import com.example.englishvocabularyapp.catalog.CatalogRepository.Snapshot;
 import com.example.englishvocabularyapp.catalog.LearningCatalog;
@@ -49,11 +50,12 @@ public class AdminWordEditorActivity extends AppCompatActivity {
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (root, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
-                    | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
-            boolean typing = insets.isVisible(WindowInsetsCompat.Type.ime());
-            binding.headerBar.setVisibility(typing ? View.GONE : View.VISIBLE);
-            binding.formActions.setVisibility(typing ? View.GONE : View.VISIBLE);
-            root.setPadding(bars.left, typing ? bars.top : 0, bars.right, bars.bottom);
+                    | WindowInsetsCompat.Type.displayCutout());
+            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+            root.setPadding(bars.left, 0, bars.right, Math.max(bars.bottom, ime.bottom));
+            binding.headerBar.setPadding(binding.headerBar.getPaddingLeft(),
+                    bars.top + getResources().getDimensionPixelSize(R.dimen.header_padding),
+                    binding.headerBar.getPaddingRight(), binding.headerBar.getPaddingBottom());
             return insets;
         });
 
@@ -127,9 +129,9 @@ public class AdminWordEditorActivity extends AppCompatActivity {
                 binding.word.setText(original.word);
                 binding.ipa.setText(original.ipa);
                 binding.part.setText(original.partOfSpeech);
-                binding.meaning.setText(original.meaning);
-                binding.exampleEn.setText(original.exampleEn);
-                binding.exampleVi.setText(original.exampleVi);
+                binding.meaning.setText(WordContent.edit(original.meaning));
+                binding.exampleEn.setText(WordContent.edit(original.exampleEn));
+                binding.exampleVi.setText(WordContent.edit(original.exampleVi));
                 binding.screenTitle.setText(R.string.catalog_edit_word);
             } else {
                 binding.screenTitle.setText(R.string.catalog_add_word);

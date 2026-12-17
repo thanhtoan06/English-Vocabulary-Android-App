@@ -45,13 +45,13 @@ public class StudyActivity extends AppCompatActivity {
                 startActivity(new Intent(this, TopicsActivity.class)));
 
         binding.cardDecks.setOnClickListener(v ->
-                startActivity(VocabularyActivity.intent(this, VocabularyActivity.DECKS)));
+                startActivity(VocabularyDecksActivity.intent(this)));
 
         binding.cardFlashcard.setOnClickListener(v ->
-                startActivity(VocabularyActivity.intent(this, VocabularyActivity.FLASH)));
+                startActivity(VocabularySourcesActivity.intent(this, false)));
 
         binding.cardFavorites.setOnClickListener(v ->
-                startActivity(VocabularyActivity.intent(this, VocabularyActivity.FAVORITES)));
+                startActivity(new Intent(this, FavoritesActivity.class)));
     }
 
 }

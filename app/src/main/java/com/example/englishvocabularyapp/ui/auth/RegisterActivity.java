@@ -82,8 +82,8 @@ public class RegisterActivity extends AppCompatActivity {
             String password,
             String confirmPassword
     ) {
-        if (TextUtils.isEmpty(fullName) || fullName.length() < 2) {
-            binding.tilFullName.setError("Vui lòng nhập họ tên hợp lệ (tối thiểu 2 ký tự)");
+        if (TextUtils.isEmpty(fullName) || fullName.length() < 2 || fullName.length() > 120) {
+            binding.tilFullName.setError("Vui lòng nhập họ tên hợp lệ (2–120 ký tự)");
             Toast.makeText(this, "Vui lòng nhập họ tên hợp lệ", Toast.LENGTH_SHORT).show();
             binding.etFullName.requestFocus();
             return false;
@@ -126,42 +126,101 @@ public class RegisterActivity extends AppCompatActivity {
             String email,
             String password
     ) {
-        CollectionReference usersRef = firebaseManager.getUsersRef();
-        Task<QuerySnapshot> emailTask = usersRef.whereEqualTo(Constants.FIELD_EMAIL, email).limit(1).get();
-        Task<QuerySnapshot> usernameTask = usersRef.whereEqualTo(Constants.FIELD_USERNAME, username).limit(1).get();
+        CollectionReference users = firebaseManager.getUsersRef();
+        Task<QuerySnapshot> emailTask = users.whereEqualTo(Constants.FIELD_EMAIL, email).limit(1).get();
+        Task<QuerySnapshot> usernameTask = users.whereEqualTo(Constants.FIELD_USERNAME, username).limit(1).get();
 
         Tasks.whenAllComplete(emailTask, usernameTask)
                 .addOnSuccessListener(tasks -> {
                     if (!emailTask.isSuccessful() || !usernameTask.isSuccessful()) {
                         setLoading(false);
-                        Toast.makeText(this, "Không thể kiểm tra dữ liệu, vui lòng thử lại", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Không thể kiểm tra dữ liệu, vui lòng thử lại",
+                                Toast.LENGTH_SHORT).show();
                         return;
                     }
-
-                    boolean hasDuplicate = false;
-
                     if (emailTask.getResult() != null && !emailTask.getResult().isEmpty()) {
                         binding.tilEmail.setError("Email này đã được sử dụng");
-                        hasDuplicate = true;
-                    }
-
-                    if (usernameTask.getResult() != null && !usernameTask.getResult().isEmpty()) {
-                        binding.tilUsername.setError("Tên đăng nhập đã tồn tại");
-                        hasDuplicate = true;
-                    }
-
-                    if (hasDuplicate) {
                         setLoading(false);
-                        Toast.makeText(this, "Thông tin đăng ký bị trùng, vui lòng kiểm tra lại", Toast.LENGTH_SHORT).show();
                         return;
                     }
-
+                    if (usernameTask.getResult() != null && !usernameTask.getResult().isEmpty()) {
+                        binding.tilUsername.setError("Tên đăng nhập đã tồn tại");
+                        setLoading(false);
+                        return;
+                    }
                     createFirebaseAuthAccount(fullName, username, email, password);
                 })
-                .addOnFailureListener(e -> {
+                .addOnFailureListener(error -> {
                     setLoading(false);
-                    Toast.makeText(this, "Lỗi kết nối: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Lỗi kết nối: " + error.getMessage(), Toast.LENGTH_SHORT).show();
                 });
+    }
+
+    private void finishProfile(FirebaseUser account, String fullName, String username, String email,
+            boolean created) {
+        User user = new User(account.getUid(), fullName, username, email);
+        firebaseManager.getUsersRef().document(account.getUid()).set(user)
+                .addOnSuccessListener(unused -> registered(account, email))
+                .addOnFailureListener(error -> {
+                    Runnable showFailure = () -> {
+                        signOut(account);
+                        setLoading(false);
+                        Toast.makeText(this, "Không thể lưu hồ sơ: " + error.getMessage(),
+                                Toast.LENGTH_LONG).show();
+                    };
+                    if (created) {
+                        account.delete().addOnCompleteListener(task -> {
+                            showFailure.run();
+                            if (!task.isSuccessful()) {
+                                Toast.makeText(this, "Không thể hủy tài khoản tạm.",
+                                        Toast.LENGTH_LONG).show();
+                            }
+                        });
+                    } else {
+                        showFailure.run();
+                    }
+                });
+    }
+
+    private void signOut(FirebaseUser account) {
+        if (account.getUid().equals(firebaseManager.getCurrentUid())) {
+            firebaseManager.getAuth().signOut();
+        }
+    }
+
+    private void registered(FirebaseUser account, String email) {
+        signOut(account);
+        setLoading(false);
+        Toast.makeText(this, "Đăng ký tài khoản thành công!", Toast.LENGTH_SHORT).show();
+        setResult(RESULT_OK, new Intent().putExtra(EXTRA_REGISTERED_EMAIL, email));
+        finish();
+    }
+
+    private void retryProfile(String fullName, String username, String email, String password) {
+        firebaseManager.getAuth().signInWithEmailAndPassword(email, password)
+                .addOnSuccessListener(result -> {
+                    FirebaseUser account = result.getUser();
+                    if (account == null) {
+                        emailInUse();
+                        return;
+                    }
+                    firebaseManager.getUsersRef().document(account.getUid())
+                            .get(com.google.firebase.firestore.Source.SERVER)
+                            .addOnCompleteListener(check -> {
+                                if (check.isSuccessful() && !check.getResult().exists()) {
+                                    finishProfile(account, fullName, username, email, false);
+                                } else {
+                                    signOut(account);
+                                    emailInUse();
+                                }
+                            });
+                }).addOnFailureListener(error -> emailInUse());
+    }
+
+    private void emailInUse() {
+        setLoading(false);
+        binding.tilEmail.setError("Email này đã tồn tại trên hệ thống");
+        binding.etEmail.requestFocus();
     }
 
     private void createFirebaseAuthAccount(
@@ -179,31 +238,12 @@ public class RegisterActivity extends AppCompatActivity {
                         return;
                     }
 
-                    String uid = firebaseUser.getUid();
-                    User user = new User(uid, fullName, username, email);
-
-                    firebaseManager.getUsersRef().document(uid).set(user)
-                            .addOnSuccessListener(unused -> {
-                                firebaseManager.getAuth().signOut();
-                                setLoading(false);
-                                Toast.makeText(this, "Đăng ký tài khoản thành công!", Toast.LENGTH_SHORT).show();
-                                Intent resultIntent = new Intent();
-                                resultIntent.putExtra(EXTRA_REGISTERED_EMAIL, email);
-                                setResult(RESULT_OK, resultIntent);
-                                finish();
-                            })
-                            .addOnFailureListener(e -> {
-                                firebaseUser.delete();
-                                setLoading(false);
-                                Toast.makeText(this, "Không thể lưu hồ sơ: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                            });
+                    finishProfile(firebaseUser, fullName, username, email, true);
                 })
                 .addOnFailureListener(e -> {
                     setLoading(false);
                     if (e instanceof FirebaseAuthUserCollisionException) {
-                        binding.tilEmail.setError("Email này đã tồn tại trên hệ thống");
-                        Toast.makeText(this, "Email này đã tồn tại trên hệ thống", Toast.LENGTH_SHORT).show();
-                        binding.etEmail.requestFocus();
+                        retryProfile(fullName, username, email, password);
                     } else {
                         Toast.makeText(this, "Đăng ký thất bại: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                     }
