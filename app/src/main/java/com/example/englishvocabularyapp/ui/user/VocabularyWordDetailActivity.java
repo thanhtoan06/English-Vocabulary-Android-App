@@ -84,12 +84,14 @@ public class VocabularyWordDetailActivity extends AppCompatActivity {
         applySystemBarInsets();
         binding.btnBack.setOnClickListener(view -> getOnBackPressedDispatcher().onBackPressed());
         binding.btnSave.setOnClickListener(view -> toggleSaved());
-        binding.btnSpeak.setOnClickListener(view -> speak());
+        binding.btnSpeak.setOnClickListener(view -> speak(word == null ? null : word.english, false));
+        binding.btnSpeakSlow.setOnClickListener(view -> speak(word == null ? null : word.english, true));
         binding.btnAddToDeck.setOnClickListener(view -> addToDeck());
         binding.btnEditPersonal.setOnClickListener(view -> editPersonalWord());
         binding.btnRemoveFromDeck.setOnClickListener(view -> confirmRemoveFromDeck());
         deckKey = getIntent().getStringExtra(EXTRA_DECK_KEY);
         previewMode = getIntent().getBooleanExtra(EXTRA_PREVIEW_MODE, false);
+        speaker = new WordSpeaker(this);
     }
 
     @Override
@@ -102,6 +104,7 @@ public class VocabularyWordDetailActivity extends AppCompatActivity {
 
     @Override
     protected void onPause() {
+        if (speaker != null) speaker.stop();
         if (catalogWatch != null) catalogWatch.remove();
         if (store != null) store.data.remove(changed);
         super.onPause();
@@ -197,9 +200,16 @@ public class VocabularyWordDetailActivity extends AppCompatActivity {
             TextView label = pair.findViewById(R.id.exampleLabel);
             TextView en = pair.findViewById(R.id.exampleEnglish);
             TextView vi = pair.findViewById(R.id.exampleVietnamese);
+            View speakExample = pair.findViewById(R.id.btnSpeakExample);
             label.setText(R.string.word_example_label);
             en.setText(i < english.size() ? english.get(i) : getString(R.string.placeholder_value));
             vi.setText(i < vietnamese.size() ? vietnamese.get(i) : getString(R.string.placeholder_value));
+            if (i < english.size() && !english.get(i).trim().isEmpty()) {
+                String sentence = english.get(i);
+                speakExample.setOnClickListener(view -> speak(sentence, false));
+            } else {
+                speakExample.setVisibility(View.GONE);
+            }
             pairs.addView(pair);
         }
         refreshSaveButton();
@@ -270,11 +280,13 @@ public class VocabularyWordDetailActivity extends AppCompatActivity {
         refreshSaveButton();
     }
 
-    private void speak() {
+    // Dùng chung bộ đọc của ứng dụng: slow = true để đọc chậm.
+    private void speak(String text, boolean slow) {
+        if (text == null || text.trim().isEmpty()) return;
         if (speaker == null) {
             speaker = new WordSpeaker(this);
         }
-        speaker.speak(word.english, false);
+        speaker.speak(text, slow);
     }
 
     private void addToDeck() {

@@ -121,7 +121,7 @@
     <string name="vocabulary_review_mode_invalid">Không xác định được loại danh sách ôn tập.</string>
     <string name="vocabulary_choose_practice_source">Chọn nguồn luyện tập</string>
     <string name="vocabulary_sources_empty">Kho từ chưa có dữ liệu. Nhập CSV ở Bộ từ vựng cá nhân.</string>
-    <string name="vocabulary_sources_description">Chọn bộ từ để học.</string>
+    <string name="vocabulary_sources_description">Chạm để chọn một hoặc nhiều bộ từ, rồi bấm Bắt đầu.</string>
     <string name="vocabulary_source_daily">Từ hôm nay</string>
     <string name="vocabulary_source_library">Toàn bộ kho từ</string>
     <string name="vocabulary_source_favorites">Sổ tay yêu thích</string>
@@ -130,4 +130,23 @@
     <string name="vocabulary_merge_sources">Gộp nhiều nguồn</string>
     <string name="vocabulary_choose_at_least_one_source">Chọn ít nhất một bộ từ.</string>
     <string name="vocabulary_start">Bắt đầu</string>
+
+    <!-- Cải tiến phần II: phát âm, Flashcard, chọn nguồn từ -->
+    <string name="speak_example">Đọc câu ví dụ</string>
+    <string name="flashcard_shuffle">Trộn thẻ</string>
+    <string name="flashcard_shuffled">Đã trộn thứ tự thẻ.</string>
+    <string name="flashcard_summary_title">Kết quả phiên học</string>
+    <string name="flashcard_summary_total">Đã đánh giá %1$d / %2$d thẻ</string>
+    <string name="flashcard_summary_missed">Ôn lại các từ chưa nhớ ngay bây giờ để ghi nhớ chắc hơn.</string>
+    <string name="flashcard_summary_all_good">Tuyệt vời! Bạn đã nhớ tất cả các thẻ trong phiên này.</string>
+    <string name="flashcard_review_missed">Ôn lại %1$d từ chưa nhớ</string>
+    <string name="vocabulary_section_suggested">Gợi ý</string>
+    <string name="vocabulary_section_decks">Bộ từ cá nhân</string>
+    <string name="vocabulary_section_topics">Chủ đề mẫu</string>
+    <string name="vocabulary_source_no_topic">Chưa phân chủ đề</string>
+    <string name="vocabulary_selected_none">Chưa chọn bộ từ nào</string>
+    <string name="vocabulary_selected_sources">Đã chọn %1$d bộ từ</string>
+    <string name="vocabulary_clear_selection">Bỏ chọn</string>
+    <string name="source_state_selected">Đã chọn</string>
+    <string name="source_state_unselected">Chưa chọn</string>
 </resources>

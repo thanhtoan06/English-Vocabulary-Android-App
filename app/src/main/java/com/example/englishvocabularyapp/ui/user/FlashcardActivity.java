@@ -19,7 +19,11 @@ import com.example.englishvocabularyapp.ui.user.VocabularyStore.Word;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.example.englishvocabularyapp.utils.WordSpeaker;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class FlashcardActivity extends AppCompatActivity {
     private ActivityFlashcardBinding binding;
@@ -30,6 +34,9 @@ public class FlashcardActivity extends AppCompatActivity {
     private int index;
     private boolean flipped;
     private ValueAnimator cardFlip;
+    // Mức đánh giá của từng thẻ trong phiên hiện tại: wordId -> số ngày hẹn ôn (1 / 3 / 7).
+    private final Map<String, Integer> ratings = new LinkedHashMap<>();
+    private boolean summaryVisible;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -69,7 +76,29 @@ public class FlashcardActivity extends AppCompatActivity {
         binding.btnPrevious.setOnClickListener(view -> moveCard(-1));
         binding.btnNext.setOnClickListener(view -> moveCard(1));
         binding.btnFinish.setOnClickListener(view -> finish());
+        binding.btnShuffle.setOnClickListener(view -> shuffleCards());
+        binding.btnReviewMissed.setOnClickListener(view -> reviewMissed());
+        // Tạo bộ đọc ngay khi mở màn để lần bấm loa đầu tiên không bị trễ.
+        speaker = new WordSpeaker(this);
         showCard();
+        if (state != null) {
+            Bundle savedRatings = state.getBundle("flashcard_ratings");
+            if (savedRatings != null) for (String id : savedRatings.keySet()) {
+                ratings.put(id, savedRatings.getInt(id));
+            }
+            if (state.getBoolean("flashcard_summary")) showSummary();
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        Bundle savedRatings = new Bundle();
+        for (Map.Entry<String, Integer> rating : ratings.entrySet()) {
+            savedRatings.putInt(rating.getKey(), rating.getValue());
+        }
+        state.putBundle("flashcard_ratings", savedRatings);
+        state.putBoolean("flashcard_summary", summaryVisible);
+        super.onSaveInstanceState(state);
     }
 
     @Override
@@ -85,6 +114,7 @@ public class FlashcardActivity extends AppCompatActivity {
 
     @Override
     protected void onPause() {
+        if (speaker != null) speaker.stop();
         if (clock != null) clock.pause();
         super.onPause();
     }
@@ -97,6 +127,7 @@ public class FlashcardActivity extends AppCompatActivity {
     }
 
     private void showCard() {
+        summaryVisible = false;
         Word word = words.get(index);
         clock.show(word.id);
         flipped = false;
@@ -117,6 +148,9 @@ public class FlashcardActivity extends AppCompatActivity {
         binding.btnPrevious.setVisibility(View.VISIBLE);
         binding.btnNext.setVisibility(View.VISIBLE);
         binding.btnFinish.setVisibility(View.GONE);
+        binding.summaryCard.setVisibility(View.GONE);
+        binding.btnReviewMissed.setVisibility(View.GONE);
+        binding.btnShuffle.setVisibility(words.size() > 1 ? View.VISIBLE : View.GONE);
         renderCardFace(word);
     }
 
@@ -191,9 +225,11 @@ public class FlashcardActivity extends AppCompatActivity {
     }
 
     private void rateCard(int days) {
+        if (summaryVisible || !flipped || (cardFlip != null && cardFlip.isStarted())) return;
         Word word = words.get(index);
         clock.leave(false, days);
         store.scheduleReview(word, days);
+        ratings.put(word.id, days);
         if (cardFlip != null && cardFlip.isStarted()) cardFlip.end();
         binding.cardSurface.setRotationY(0f);
         Toast.makeText(this, getString(R.string.flashcard_review_scheduled, days),
@@ -201,16 +237,75 @@ public class FlashcardActivity extends AppCompatActivity {
         if (index + 1 < words.size()) {
             moveCard(1);
         } else {
-            clock.leave(true, 0);
-            binding.tvTitle.setText(R.string.flashcard_finished);
-            binding.tvDescription.setText(R.string.flashcard_finished_description);
-            binding.cardSurface.setVisibility(View.GONE);
-            binding.speechActions.getRoot().setVisibility(View.GONE);
-            binding.reviewButtons.setVisibility(View.GONE);
-            binding.btnPrevious.setVisibility(View.GONE);
-            binding.btnNext.setVisibility(View.GONE);
-            binding.btnFinish.setVisibility(View.VISIBLE);
+            showSummary();
         }
+    }
+
+    // Màn tổng kết cuối phiên: số thẻ Quên / Khó / Nhớ và lối tắt ôn lại các từ chưa nhớ.
+    private void showSummary() {
+        if (speaker != null) speaker.stop();
+        summaryVisible = true;
+        clock.leave(true, 0);
+        int forgot = 0;
+        int hard = 0;
+        int remembered = 0;
+        for (int days : ratings.values()) {
+            if (days == 1) forgot++;
+            else if (days == 3) hard++;
+            else remembered++;
+        }
+        int missed = forgot + hard;
+        binding.tvTitle.setText(R.string.flashcard_finished);
+        binding.tvDescription.setText(R.string.flashcard_finished_description);
+        binding.progressFlashcard.setProgressCompat(100, true);
+        binding.cardSurface.setVisibility(View.GONE);
+        binding.speechActions.getRoot().setVisibility(View.GONE);
+        binding.reviewButtons.setVisibility(View.GONE);
+        binding.btnPrevious.setVisibility(View.GONE);
+        binding.btnNext.setVisibility(View.GONE);
+        binding.btnShuffle.setVisibility(View.GONE);
+        binding.tvSummaryTotal.setText(getString(
+                R.string.flashcard_summary_total, ratings.size(), words.size()));
+        binding.tvSummaryForgot.setText(String.valueOf(forgot));
+        binding.tvSummaryHard.setText(String.valueOf(hard));
+        binding.tvSummaryRemembered.setText(String.valueOf(remembered));
+        binding.tvSummaryMessage.setText(missed > 0
+                ? R.string.flashcard_summary_missed : R.string.flashcard_summary_all_good);
+        binding.summaryCard.setVisibility(View.VISIBLE);
+        binding.btnReviewMissed.setVisibility(missed > 0 ? View.VISIBLE : View.GONE);
+        if (missed > 0) {
+            binding.btnReviewMissed.setText(getString(R.string.flashcard_review_missed, missed));
+        }
+        binding.btnFinish.setVisibility(View.VISIBLE);
+    }
+
+    // Mở lại một phiên mới chỉ gồm các thẻ vừa đánh giá Quên hoặc Khó.
+    private void reviewMissed() {
+        List<Word> missed = new ArrayList<>();
+        for (Word word : words) {
+            Integer days = ratings.get(word.id);
+            if (days != null && days < 7) missed.add(word);
+        }
+        if (missed.isEmpty()) return;
+        words = missed;
+        ratings.clear();
+        index = 0;
+        store.startSession(words, 0);
+        showCard();
+    }
+
+    // Xáo trộn thứ tự các thẻ và học lại từ thẻ đầu tiên.
+    private void shuffleCards() {
+        if (words.size() < 2 || (cardFlip != null && cardFlip.isRunning())) return;
+        if (speaker != null) speaker.stop();
+        clock.leave(false, 0);
+        List<Word> shuffled = new ArrayList<>(words);
+        Collections.shuffle(shuffled);
+        words = shuffled;
+        index = 0;
+        store.startSession(words, 0);
+        showCard();
+        Toast.makeText(this, R.string.flashcard_shuffled, Toast.LENGTH_SHORT).show();
     }
 
     private void moveCard(int step) {
@@ -218,6 +313,7 @@ public class FlashcardActivity extends AppCompatActivity {
         if (target < 0 || target >= words.size()
                 || (cardFlip != null && cardFlip.isRunning())) return;
         clock.leave(false, 0);
+        if (speaker != null) speaker.stop();
         index = target;
         store.updateSessionPosition(words, index);
         showCard();
