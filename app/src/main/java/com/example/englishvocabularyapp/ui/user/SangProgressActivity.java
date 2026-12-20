@@ -14,7 +14,7 @@ import java.util.*;
 public class SangProgressActivity extends SangActivity {
     private static final long DAY = 86400000L;
 
-    @Override int activeTab() { return R.id.nav_practice; }
+    @Override int activeTab() { return R.id.nav_home; }
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -31,17 +31,20 @@ public class SangProgressActivity extends SangActivity {
                             .whereEqualTo("uid", uid).get().addOnCompleteListener(this, task -> {
                                 if (!uid.equals(firebase.getCurrentUid())) { finish(); return; }
                                 Map<String, Double> daily = new HashMap<>();
+                                Set<String> metDates = new HashSet<>();
                                 if (task.isSuccessful()) for (DocumentSnapshot row : task.getResult()) {
                                     String date = row.getString("date");
+                                    if (date == null) continue;
                                     Double amount = row.getDouble("minutesLearned");
-                                    if (date != null && amount != null) daily.put(date, amount);
+                                    if (amount != null) daily.put(date, amount);
+                                    if (Boolean.TRUE.equals(row.getBoolean("goalMet"))) metDates.add(date);
                                 }
-                                render(uid, minutes, daily, task.isSuccessful());
+                                render(uid, minutes, daily, metDates, task.isSuccessful());
                             });
                 });
     }
 
-    private void render(String uid, int goal, Map<String, Double> daily, boolean loaded) {
+    private void render(String uid, int goal, Map<String, Double> daily, Set<String> metDates, boolean loaded) {
         screen("Thống kê cá nhân");
         VocabularyStore store = new VocabularyStore(this);
         JSONArray exams = SangExamActivity.history(this, uid);
@@ -55,27 +58,9 @@ public class SangProgressActivity extends SangActivity {
         if (loaded) {
             Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
             long now = calendar.getTimeInMillis();
-            long current = 0, longest = 0, chain = 0;
-            List<String> dates = new ArrayList<>(daily.keySet());
-            Collections.sort(dates);
-            String previous = "";
-            for (String day : dates) {
-                double minutes = daily.get(day);
-                if (minutes < goal) continue;
-                try {
-                    java.text.SimpleDateFormat parser = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
-                    parser.setTimeZone(calendar.getTimeZone());
-                    chain = previous.isEmpty() || parser.parse(day).getTime() - parser.parse(previous).getTime() != DAY
-                            ? 1 : chain + 1;
-                    previous = day;
-                    longest = Math.max(longest, chain);
-                } catch (java.text.ParseException ignored) { }
-            }
-            long cursor = daily.getOrDefault(StudyClock.date(now), 0.0) >= goal ? now : now - DAY;
-            // Keep yesterday's streak while today is still in progress.
-            while (daily.getOrDefault(StudyClock.date(cursor), 0.0) >= goal) { current++; cursor -= DAY; }
-            metricRow(section("Chuỗi ngày học", R.color.peach), "Hiện tại", current + " ngày",
-                    "Dài nhất", longest + " ngày");
+            StreakManager.Result streak = StreakManager.calculate(daily, metDates, goal, now);
+            metricRow(section("Chuỗi ngày học", R.color.peach), "Hiện tại", streak.currentStreak + " ngày",
+                    "Dài nhất", streak.longestStreak + " ngày");
             LinearLayout week = section("Thời gian học trong tuần", R.color.secondary_light);
             badge(week, "Mục tiêu · " + goal + " phút/ngày", R.drawable.bg_mint, R.color.secondary);
             int offset = (calendar.get(Calendar.DAY_OF_WEEK) + 5) % 7;

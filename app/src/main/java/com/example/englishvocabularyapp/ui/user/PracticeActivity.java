@@ -59,6 +59,7 @@ public class PracticeActivity extends AppCompatActivity {
             store.data.observe(dataChanged);
             updateLeechBadge();
         }
+        StreakManager.syncAndCheckCelebration(this);
     }
 
     @Override
@@ -87,12 +88,6 @@ public class PracticeActivity extends AppCompatActivity {
 
         binding.cardLeechWords.setOnClickListener(v ->
                 startActivity(new Intent(this, LeechWordsActivity.class)));
-
-        binding.cardTest.setOnClickListener(v ->
-                startActivity(SangExamActivity.practiceIntent(this)));
-
-        binding.cardStats.setOnClickListener(v ->
-                startActivity(new Intent(this, SangProgressActivity.class)));
 
         View history = findViewById(R.id.cardReviewHistory);
         ((ImageView) history.findViewById(R.id.sangActionIcon)).setImageResource(R.drawable.ic_calendar);

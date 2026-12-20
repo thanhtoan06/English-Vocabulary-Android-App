@@ -96,6 +96,8 @@ public class UserHomeActivity extends AppCompatActivity {
                 TabNavigation.open(this, PracticeActivity.class));
 
         binding.tvSeeAllStudy.setOnClickListener(v -> openRecentDeck());
+        binding.tvSeeLearningStats.setOnClickListener(v ->
+                startActivity(new Intent(this, SangProgressActivity.class)));
 
         binding.cardContinueLearning.setOnClickListener(v -> {
             if (vocabularyStore == null || vocabularyStore.lastWords().isEmpty()) {
@@ -128,6 +130,7 @@ public class UserHomeActivity extends AppCompatActivity {
         binding.cardDailyGoal.setEnabled(false);
         loadUserAndDailyProgress();
         refreshDailyVocabulary();
+        StreakManager.syncAndCheckCelebration(this);
         if (vocabularyStore != null) vocabularyStore.data.observe(refreshLearning);
         catalogWatch = CatalogRepository.watch(this, () -> {
             refreshDailyVocabulary();
@@ -314,8 +317,17 @@ public class UserHomeActivity extends AppCompatActivity {
                     horizontalPadding, verticalPadding, horizontalPadding, verticalPadding);
         } else if (studiedMillis > 0) {
             long seconds = (goal - studiedMillis + 999) / 1000;
-            binding.tvGoalStatus.setText(seconds < 60 ? "Còn " + seconds + " giây để đạt mục tiêu"
-                    : "Còn " + (seconds + 59) / 60 + " phút để đạt mục tiêu");
+            long remainingMinutes = seconds / 60;
+            long remainingSeconds = seconds % 60;
+            String remainingText;
+            if (remainingMinutes == 0) {
+                remainingText = remainingSeconds + " giây";
+            } else if (remainingSeconds == 0) {
+                remainingText = remainingMinutes + " phút";
+            } else {
+                remainingText = remainingMinutes + " phút " + remainingSeconds + " giây";
+            }
+            binding.tvGoalStatus.setText("Còn " + remainingText + " để đạt mục tiêu");
             resetGoalStatusStyle();
         } else {
             binding.tvGoalStatus.setText("Chưa bắt đầu");

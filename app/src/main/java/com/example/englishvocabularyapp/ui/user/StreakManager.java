@@ -1,0 +1,257 @@
+package com.example.englishvocabularyapp.ui.user;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
+import android.view.animation.OvershootInterpolator;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+import com.example.englishvocabularyapp.R;
+import com.example.englishvocabularyapp.utils.Constants;
+import com.example.englishvocabularyapp.utils.FirebaseManager;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TimeZone;
+
+final class StreakManager {
+    private static final long DAY_MS = 86400000L;
+    private static final TimeZone ZONE = TimeZone.getTimeZone("Asia/Ho_Chi_Minh");
+    private static final String PREFS = "streak_celebration";
+    private static final long SHOW_DURATION_MS = 3500L;
+
+    static final class Result {
+        final int currentStreak;
+        final int longestStreak;
+        final boolean todayCompleted;
+        final boolean todayFlagAlreadySaved;
+
+        Result(int currentStreak, int longestStreak, boolean todayCompleted, boolean todayFlagAlreadySaved) {
+            this.currentStreak = currentStreak;
+            this.longestStreak = longestStreak;
+            this.todayCompleted = todayCompleted;
+            this.todayFlagAlreadySaved = todayFlagAlreadySaved;
+        }
+    }
+
+    private StreakManager() {}
+
+    static Result calculate(Map<String, Double> dailyMinutes, Set<String> metDates, int goal, long now) {
+        Set<String> completed = new HashSet<>();
+        if (metDates != null) completed.addAll(metDates);
+        for (Map.Entry<String, Double> entry : dailyMinutes.entrySet()) {
+            Double minutes = entry.getValue();
+            if (minutes != null && minutes >= goal) {
+                completed.add(entry.getKey());
+            }
+        }
+
+        List<String> sortedDays = new ArrayList<>(completed);
+        Collections.sort(sortedDays);
+
+        SimpleDateFormat parser = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
+        parser.setTimeZone(ZONE);
+
+        long longest = 0;
+        long chain = 0;
+        long previousMillis = Long.MIN_VALUE;
+        for (String day : sortedDays) {
+            try {
+                long dayMillis = parser.parse(day).getTime();
+                if (previousMillis != Long.MIN_VALUE && Math.abs(dayMillis - previousMillis - DAY_MS) < 1000L) {
+                    chain++;
+                } else {
+                    chain = 1;
+                }
+                previousMillis = dayMillis;
+                if (chain > longest) longest = chain;
+            } catch (ParseException ignored) {
+            }
+        }
+
+        String todayKey = StudyClock.date(now);
+        boolean todayCompleted = completed.contains(todayKey);
+        boolean todayFlagSaved = metDates != null && metDates.contains(todayKey);
+
+        long current = 0;
+        long cursor = todayCompleted ? now : now - DAY_MS;
+        while (completed.contains(StudyClock.date(cursor))) {
+            current++;
+            cursor -= DAY_MS;
+        }
+        return new Result((int) current, (int) longest, todayCompleted, todayFlagSaved);
+    }
+
+    static void syncAndCheckCelebration(Activity activity) {
+        FirebaseManager firebase = FirebaseManager.getInstance();
+        String uid = firebase.getCurrentUid();
+        if (uid == null || activity.isFinishing() || activity.isDestroyed()) return;
+
+        FirebaseFirestore db = firebase.getFirestore();
+        db.collection(Constants.COLLECTION_USERS).document(uid).get()
+                .addOnSuccessListener(activity, profile -> {
+                    if (profile == null || !profile.exists() || !uid.equals(firebase.getCurrentUid())) return;
+                    Long goalValue = profile.getLong("dailyGoalMinutes");
+                    int goal = (goalValue != null && goalValue > 0)
+                            ? goalValue.intValue() : Constants.DEFAULT_DAILY_GOAL_MINUTES;
+                    long storedCurrent = profile.getLong("currentStreak") != null
+                            ? profile.getLong("currentStreak") : 0L;
+                    long storedLongest = profile.getLong("longestStreak") != null
+                            ? profile.getLong("longestStreak") : 0L;
+
+                    db.collection(Constants.COLLECTION_DAILY_STATS)
+                            .whereEqualTo("uid", uid).get()
+                            .addOnSuccessListener(activity, snapshot -> {
+                                if (!uid.equals(firebase.getCurrentUid())
+                                        || activity.isFinishing() || activity.isDestroyed()) return;
+
+                                Map<String, Double> daily = new HashMap<>();
+                                Set<String> metDates = new HashSet<>();
+                                for (DocumentSnapshot row : snapshot) {
+                                    String date = row.getString("date");
+                                    if (date == null) continue;
+                                    Double minutes = row.getDouble("minutesLearned");
+                                    if (minutes != null) daily.put(date, minutes);
+                                    if (Boolean.TRUE.equals(row.getBoolean("goalMet"))) {
+                                        metDates.add(date);
+                                    }
+                                }
+
+                                long now = Calendar.getInstance(ZONE).getTimeInMillis();
+                                String todayKey = StudyClock.date(now);
+                                Result result = calculate(daily, metDates, goal, now);
+
+                                if (result.todayCompleted && !result.todayFlagAlreadySaved) {
+                                    Map<String, Object> flag = new HashMap<>();
+                                    flag.put("goalMet", true);
+                                    db.collection(Constants.COLLECTION_DAILY_STATS)
+                                            .document(uid + "_" + todayKey)
+                                            .set(flag, SetOptions.merge());
+                                }
+
+                                if (storedCurrent != result.currentStreak || storedLongest != result.longestStreak) {
+                                    Map<String, Object> updates = new HashMap<>();
+                                    updates.put("currentStreak", result.currentStreak);
+                                    updates.put("longestStreak", result.longestStreak);
+                                    db.collection(Constants.COLLECTION_USERS)
+                                            .document(uid)
+                                            .set(updates, SetOptions.merge());
+                                }
+
+                                if (result.todayCompleted && shouldCelebrateToday(activity, uid, todayKey)) {
+                                    markCelebratedToday(activity, uid, todayKey);
+                                    showCelebrationBanner(activity, Math.max(1, result.currentStreak));
+                                }
+                            });
+                });
+    }
+
+    private static boolean shouldCelebrateToday(Context context, String uid, String todayKey) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        return !prefs.getBoolean(uid + "_" + todayKey, false);
+    }
+
+    private static void markCelebratedToday(Context context, String uid, String todayKey) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        prefs.edit().putBoolean(uid + "_" + todayKey, true).apply();
+    }
+
+    private static void showCelebrationBanner(Activity activity, int streakDays) {
+        if (activity.isFinishing() || activity.isDestroyed()) return;
+        ViewGroup content = activity.findViewById(android.R.id.content);
+        if (content == null) return;
+        if (content.findViewById(R.id.goalCelebrationOverlay) != null) return;
+
+        View banner = LayoutInflater.from(activity)
+                .inflate(R.layout.view_goal_celebration, content, false);
+        TextView streakText = banner.findViewById(R.id.tvCelebrationStreak);
+        streakText.setText("Chuỗi " + streakDays + " ngày liên tiếp");
+
+        WindowInsetsCompat rootInsets = ViewCompat.getRootWindowInsets(content);
+        int topInset = rootInsets != null
+                ? rootInsets.getInsets(WindowInsetsCompat.Type.statusBars()
+                | WindowInsetsCompat.Type.displayCutout()).top
+                : 0;
+        int extraTop = Math.round(16 * activity.getResources().getDisplayMetrics().density);
+        banner.setPadding(banner.getPaddingLeft(), topInset + extraTop,
+                banner.getPaddingRight(), banner.getPaddingBottom());
+
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP
+        );
+        content.addView(banner, params);
+        SangCelebration.play(content);
+
+        View icon = banner.findViewById(R.id.ivCelebrationIcon);
+        banner.setAlpha(0f);
+        banner.setTranslationY(-140f);
+        banner.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(420)
+                .setInterpolator(new OvershootInterpolator(1.05f))
+                .start();
+
+        if (icon != null) {
+            icon.setScaleX(0.4f);
+            icon.setScaleY(0.4f);
+            icon.animate()
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setStartDelay(120)
+                    .setDuration(420)
+                    .setInterpolator(new OvershootInterpolator(1.6f))
+                    .start();
+        }
+
+        Handler handler = new Handler(Looper.getMainLooper());
+        Runnable dismiss = new Runnable() {
+            boolean done;
+
+            @Override
+            public void run() {
+                if (done) return;
+                done = true;
+                banner.animate()
+                        .alpha(0f)
+                        .translationY(-140f)
+                        .setDuration(280)
+                        .setInterpolator(new DecelerateInterpolator())
+                        .withEndAction(() -> {
+                            if (banner.getParent() == content) content.removeView(banner);
+                        })
+                        .start();
+            }
+        };
+        banner.setOnClickListener(v -> {
+            handler.removeCallbacks(dismiss);
+            dismiss.run();
+        });
+        handler.postDelayed(dismiss, SHOW_DURATION_MS);
+    }
+}

@@ -34,6 +34,11 @@ import java.util.*;
 
 public class SangExamActivity extends SangActivity {
     private static final String EXTRA_PRACTICE_EXAM = "practice_exam";
+    private static final String EXTRA_PICK_WORDS_FIRST = "pick_words_first";
+    private static final String EXTRA_PRESELECTED_IDS = "preselected_ids";
+    private static final int TIME_AUTO = -1;
+    private static final int TIME_UNLIMITED = 0;
+    private static final int TIME_CUSTOM = -2;
     private static final String[] MODES = {"Anh → Việt", "Việt → Anh", "Điền từ", "Nghe chọn từ", "Nối từ và nghĩa"};
     private String uid;
     private VocabularyStore store;
@@ -49,10 +54,15 @@ public class SangExamActivity extends SangActivity {
     private String checkpoint;
     private TextView timePreview;
     private TextView availableText;
+    private TextView modeSummary;
     private EditText count;
-    private CheckBox[] modes;
+    private EditText customTimeInput;
+    private LinearLayout customTimeWrap;
+    private int timeMode = TIME_AUTO;
+    private Chip[] modeChips;
+    private com.google.android.material.button.MaterialButton selectAllModesBtn;
     private boolean practiceExam;
-    private boolean customWords = true;
+    private boolean customWords;
     private LinearLayout wordPicker;
     private final Set<String> selectedIds = new LinkedHashSet<>();
     private final ActivityResultLauncher<Intent> sourcePicker = registerForActivityResult(
@@ -67,7 +77,20 @@ public class SangExamActivity extends SangActivity {
             });
 
     static Intent practiceIntent(Context context) {
-        return new Intent(context, SangExamActivity.class).putExtra(EXTRA_PRACTICE_EXAM, true);
+        return new Intent(context, SangExamActivity.class)
+                .putExtra(EXTRA_PRACTICE_EXAM, true)
+                .putExtra(EXTRA_PICK_WORDS_FIRST, true);
+    }
+
+    static Intent intent(Context context, boolean pickWordsFirst) {
+        return new Intent(context, SangExamActivity.class)
+                .putExtra(EXTRA_PICK_WORDS_FIRST, pickWordsFirst);
+    }
+
+    static Intent intentWithWords(Context context, ArrayList<String> wordIds) {
+        return new Intent(context, SangExamActivity.class)
+                .putExtra(EXTRA_PICK_WORDS_FIRST, true)
+                .putStringArrayListExtra(EXTRA_PRESELECTED_IDS, wordIds);
     }
 
     @Override int activeTab() { return practiceExam ? R.id.nav_practice : R.id.nav_exam; }
@@ -96,10 +119,20 @@ public class SangExamActivity extends SangActivity {
             else if (deadline > 0 && deadline <= SystemClock.elapsedRealtime()) result(true);
             else { question(); startTimer(); }
         } else {
-            if (practiceExam && state != null) {
-                customWords = state.getBoolean("custom_words", true);
+            if (state != null) {
+                customWords = state.getBoolean("custom_words",
+                        getIntent().getBooleanExtra(EXTRA_PICK_WORDS_FIRST, false));
+                timeMode = state.getInt("time_mode", TIME_AUTO);
                 ArrayList<String> saved = state.getStringArrayList("selected_exam_ids");
                 if (saved != null) selectedIds.addAll(saved);
+            } else {
+                ArrayList<String> preselected = getIntent().getStringArrayListExtra(EXTRA_PRESELECTED_IDS);
+                if (preselected != null && !preselected.isEmpty()) {
+                    customWords = true;
+                    selectedIds.addAll(preselected);
+                } else {
+                    customWords = getIntent().getBooleanExtra(EXTRA_PICK_WORDS_FIRST, false);
+                }
             }
             setup(state);
             catalog = CatalogRepository.watch(this, () -> {
@@ -116,7 +149,7 @@ public class SangExamActivity extends SangActivity {
 
     private void textAvailable() {
         if (availableText == null) return;
-        if (practiceExam && customWords) {
+        if (customWords) {
             int size = pickedWords().size();
             int target = questionCount();
             availableText.setText(target > 0 ? getString(R.string.sang_exam_picked_count, size, target)
@@ -142,45 +175,84 @@ public class SangExamActivity extends SangActivity {
         catch (NumberFormatException ignored) { return 0; }
     }
 
+    private int selectedMinutes() {
+        if (timeMode == TIME_AUTO) return SangExamPolicy.minutesFor(questionCount());
+        if (timeMode == TIME_UNLIMITED) return 0;
+        if (timeMode == TIME_CUSTOM) {
+            if (customTimeInput == null) return -1;
+            try {
+                int parsed = Integer.parseInt(customTimeInput.getText().toString().trim());
+                return parsed >= 1 && parsed <= 300 ? parsed : -1;
+            } catch (NumberFormatException ignored) {
+                return -1;
+            }
+        }
+        return timeMode;
+    }
+
     private void updateTimePreview() {
         if (timePreview == null || count == null) return;
-        int minutes = SangExamPolicy.minutesFor(questionCount());
-        timePreview.setText(minutes == 0 ? "Nhập số câu để tính thời gian"
-                : "Thời gian tự động · " + minutes + " phút");
+        if (timeMode == TIME_UNLIMITED) {
+            timePreview.setText("Không giới hạn thời gian");
+            return;
+        }
+        int minutes = selectedMinutes();
+        if (timeMode == TIME_AUTO) {
+            timePreview.setText(minutes <= 0 ? "Nhập số câu để tính thời gian"
+                    : "Thời gian tự động · " + minutes + " phút");
+        } else if (timeMode == TIME_CUSTOM) {
+            timePreview.setText(minutes <= 0 ? "Nhập số phút (1–300)"
+                    : "Thời gian tự nhập · " + minutes + " phút");
+        } else {
+            timePreview.setText("Thời gian cố định · " + minutes + " phút");
+        }
+    }
+
+    private void updateModeSummary() {
+        if (modeChips == null) return;
+        int checkedCount = 0;
+        for (Chip chip : modeChips) if (chip.isChecked()) checkedCount++;
+        if (modeSummary != null) {
+            modeSummary.setText(checkedCount == 0
+                    ? "Chưa chọn dạng câu hỏi nào"
+                    : "Đã chọn " + checkedCount + "/" + modeChips.length + " dạng · Trộn ngẫu nhiên khi thi");
+        }
+        if (selectAllModesBtn != null) {
+            selectAllModesBtn.setText(checkedCount == modeChips.length ? "Bỏ chọn tất cả" : "Chọn tất cả");
+        }
     }
 
     private void setup(Bundle state) {
         screen(examTitle());
-        LinearLayout source = section(getString(practiceExam ? R.string.sang_exam_pick_mode
-                : R.string.sang_exam_random_title), R.color.primary_light, R.drawable.art_book);
-        if (practiceExam) {
-            ChipGroup choices = new ChipGroup(this);
-            choices.setSingleSelection(true);
-            choices.setSelectionRequired(true);
-            Chip manual = choiceChip(getString(R.string.practice_pick_words));
-            Chip random = choiceChip(getString(R.string.sang_exam_random_title));
-            choices.addView(manual);
-            choices.addView(random);
-            choices.check(customWords ? manual.getId() : random.getId());
-            source.addView(choices);
-            choices.setOnCheckedStateChangeListener((group, checked) -> {
-                customWords = checked.contains(manual.getId());
-                wordPicker.setVisibility(customWords ? View.VISIBLE : View.GONE);
-                textAvailable();
-            });
-        } else {
-            text(source, getString(R.string.sang_random_check_description));
-        }
-        availableText = badge(source, "", R.drawable.bg_pill_primary, R.color.primary_dark);
-        if (practiceExam) {
-            wordPicker = new LinearLayout(this);
-            wordPicker.setOrientation(LinearLayout.VERTICAL);
-            source.addView(wordPicker);
-            wordPicker.setVisibility(customWords ? View.VISIBLE : View.GONE);
-            button(wordPicker, getString(R.string.sang_pick_exam_words), true, this::pickWords);
-        }
 
-        LinearLayout configuration = section("Cấu hình bài thi", R.color.secondary_light, R.drawable.art_target);
+        // 1. Nguồn từ kiểm tra (cho chọn bộ từ hoặc bốc ngẫu nhiên)
+        LinearLayout source = section("Nguồn từ kiểm tra", R.color.primary_light, R.drawable.art_book);
+        ChipGroup choices = new ChipGroup(this);
+        choices.setSingleSelection(true);
+        choices.setSelectionRequired(true);
+        Chip manual = choiceChip("Chọn bộ từ / từ");
+        Chip random = choiceChip("Bốc ngẫu nhiên");
+        choices.addView(manual);
+        choices.addView(random);
+        choices.check(customWords ? manual.getId() : random.getId());
+        source.addView(choices);
+        text(source, "Chọn chủ đề/bộ từ cá nhân hoặc tự động bốc ngẫu nhiên từ toàn bộ kho.");
+        availableText = badge(source, "", R.drawable.bg_pill_primary, R.color.primary_dark);
+        wordPicker = new LinearLayout(this);
+        wordPicker.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams pickerParams = new LinearLayout.LayoutParams(-1, -2);
+        pickerParams.topMargin = dp(10);
+        source.addView(wordPicker, pickerParams);
+        wordPicker.setVisibility(customWords ? View.VISIBLE : View.GONE);
+        button(wordPicker, "Chọn bộ từ kiểm tra", true, this::pickWords);
+        choices.setOnCheckedStateChangeListener((group, checked) -> {
+            customWords = checked.contains(manual.getId());
+            wordPicker.setVisibility(customWords ? View.VISIBLE : View.GONE);
+            textAvailable();
+        });
+
+        // 2. Số câu & Thời gian làm bài
+        LinearLayout configuration = section("Số câu & Thời gian", R.color.secondary_light, R.drawable.art_target);
         ChipGroup sizes = new ChipGroup(this);
         sizes.setSingleSelection(true);
         Map<Integer, Chip> presets = new LinkedHashMap<>();
@@ -197,52 +269,136 @@ public class SangExamActivity extends SangActivity {
         configuration.addView(sizes);
         count = field(configuration, "Số câu hỏi");
         count.setInputType(InputType.TYPE_CLASS_NUMBER);
-        count.setText(state == null ? "10" : state.getString("question_count", "10"));
+        String defaultCount = selectedIds.isEmpty() ? "10"
+                : String.valueOf(Math.min(selectedIds.size(), VocabularyCsv.MAX_ROWS));
+        count.setText(state == null ? defaultCount : state.getString("question_count", defaultCount));
         Chip currentPreset = presets.get(questionCount());
         if (currentPreset != null) sizes.check(currentPreset.getId());
+
+        TextView timeLabel = text(configuration, "Thời gian làm bài");
+        timeLabel.setTextColor(getColor(R.color.text_primary));
+        timeLabel.setTypeface(null, android.graphics.Typeface.BOLD);
+        timeLabel.setPadding(0, dp(14), 0, dp(6));
+
+        ChipGroup timeChips = new ChipGroup(this);
+        timeChips.setSingleSelection(true);
+        timeChips.setSelectionRequired(true);
+        int[] timeValues = {TIME_AUTO, 5, 10, 15, 30, TIME_UNLIMITED, TIME_CUSTOM};
+        String[] timeLabels = {"Tự động", "5 phút", "10 phút", "15 phút", "30 phút", "Không giới hạn", "Tự nhập"};
+        Map<Integer, Integer> modeToChipId = new LinkedHashMap<>();
+        for (int i = 0; i < timeValues.length; i++) {
+            int modeVal = timeValues[i];
+            Chip chip = choiceChip(timeLabels[i]);
+            modeToChipId.put(modeVal, chip.getId());
+            timeChips.addView(chip);
+            chip.setOnClickListener(v -> {
+                timeMode = modeVal;
+                if (customTimeWrap != null) {
+                    customTimeWrap.setVisibility(timeMode == TIME_CUSTOM ? View.VISIBLE : View.GONE);
+                }
+                if (timeMode != TIME_CUSTOM) hideKeyboard();
+                updateTimePreview();
+            });
+        }
+        Integer checkedTimeChip = modeToChipId.get(timeMode);
+        if (checkedTimeChip != null) timeChips.check(checkedTimeChip);
+        configuration.addView(timeChips);
+
+        customTimeWrap = new LinearLayout(this);
+        customTimeWrap.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams customWrapParams = new LinearLayout.LayoutParams(-1, -2);
+        customWrapParams.topMargin = dp(8);
+        configuration.addView(customTimeWrap, customWrapParams);
+        customTimeInput = field(customTimeWrap, "Nhập số phút (1–300)");
+        customTimeInput.setInputType(InputType.TYPE_CLASS_NUMBER);
+        customTimeInput.setText(state == null ? "15" : state.getString("custom_minutes", "15"));
+        customTimeWrap.setVisibility(timeMode == TIME_CUSTOM ? View.VISIBLE : View.GONE);
+        customTimeInput.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int length, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int length) {
+                if (timeMode == TIME_CUSTOM) updateTimePreview();
+            }
+            @Override public void afterTextChanged(Editable text) {}
+        });
+
         timePreview = badge(configuration, "", R.drawable.bg_mint, R.color.secondary);
         LinearLayout.LayoutParams timeSpacing = (LinearLayout.LayoutParams) timePreview.getLayoutParams();
         timeSpacing.topMargin = dp(12);
-        text(configuration, "Ví dụ: 10 câu / 5 phút · 40 câu / 30 phút");
+        text(configuration, "Tự động: 10 câu / 5 phút · 20 câu / 10 phút · 40 câu / 30 phút");
         count.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int length, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int length) {
                 Chip current = presets.get(questionCount());
                 if (current != null) sizes.check(current.getId()); else sizes.clearCheck();
                 updateTimePreview();
-                if (practiceExam && customWords) textAvailable();
+                if (customWords) textAvailable();
             }
             @Override public void afterTextChanged(Editable text) {}
         });
 
         updateTimePreview();
         textAvailable();
+
+        // 3. Dạng câu hỏi (chọn từng dạng, kết hợp nhiều dạng hoặc chọn tất cả)
         LinearLayout questionTypes = section("Dạng câu hỏi", R.color.peach);
-        if (practiceExam) {
-            modes = new CheckBox[MODES.length];
-            boolean[] checks = state == null ? null : state.getBooleanArray("question_types");
-            for (int i = 0; i < modes.length; i++) {
-                modes[i] = new MaterialCheckBox(this);
-                modes[i].setText(MODES[i]);
-                modes[i].setMinHeight(dp(44));
-                modes[i].setChecked(checks == null || i >= checks.length || checks[i]);
-                questionTypes.addView(modes[i]);
-            }
-        } else {
-            text(questionTypes, getString(R.string.sang_exam_check_types));
+        LinearLayout modeHeaderRow = new LinearLayout(this);
+        modeHeaderRow.setOrientation(LinearLayout.HORIZONTAL);
+        modeHeaderRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        modeSummary = new TextView(this);
+        modeSummary.setTextSize(14);
+        modeSummary.setTextColor(getColor(R.color.text_secondary));
+        modeHeaderRow.addView(modeSummary, new LinearLayout.LayoutParams(0, -2, 1));
+        selectAllModesBtn = new com.google.android.material.button.MaterialButton(
+                this, null, android.R.attr.borderlessButtonStyle);
+        selectAllModesBtn.setTextSize(13);
+        selectAllModesBtn.setAllCaps(false);
+        selectAllModesBtn.setTextColor(getColor(R.color.primary));
+        selectAllModesBtn.setMinHeight(dp(40));
+        selectAllModesBtn.setInsetTop(0);
+        selectAllModesBtn.setInsetBottom(0);
+        modeHeaderRow.addView(selectAllModesBtn, new LinearLayout.LayoutParams(-2, -2));
+        questionTypes.addView(modeHeaderRow, new LinearLayout.LayoutParams(-1, -2));
+
+        ChipGroup modeGroup = new ChipGroup(this);
+        modeGroup.setSingleSelection(false);
+        modeGroup.setChipSpacingHorizontal(dp(8));
+        modeGroup.setChipSpacingVertical(dp(4));
+        modeChips = new Chip[MODES.length];
+        boolean[] checks = state == null ? null : state.getBooleanArray("question_types");
+        for (int i = 0; i < modeChips.length; i++) {
+            Chip chip = choiceChip(MODES[i]);
+            chip.setChecked(checks == null || i >= checks.length || checks[i]);
+            chip.setOnCheckedChangeListener((buttonView, isChecked) -> updateModeSummary());
+            modeChips[i] = chip;
+            modeGroup.addView(chip);
         }
-        primary("Bắt đầu thi", () -> {
+        LinearLayout.LayoutParams modeGroupParams = new LinearLayout.LayoutParams(-1, -2);
+        modeGroupParams.topMargin = dp(8);
+        questionTypes.addView(modeGroup, modeGroupParams);
+        selectAllModesBtn.setOnClickListener(v -> {
+            boolean allChecked = true;
+            for (Chip chip : modeChips) if (!chip.isChecked()) { allChecked = false; break; }
+            for (Chip chip : modeChips) chip.setChecked(!allChecked);
+            updateModeSummary();
+        });
+        updateModeSummary();
+
+        primary("Bắt đầu kiểm tra", () -> {
             int size = questionCount();
             if (size < 1 || size > VocabularyCsv.MAX_ROWS) {
                 count.setError("Nhập từ 1 đến " + VocabularyCsv.MAX_ROWS + " câu");
                 return;
             }
+            int minutes = selectedMinutes();
+            if (timeMode == TIME_CUSTOM && minutes < 1) {
+                customTimeInput.setError("Nhập số phút từ 1 đến 300");
+                return;
+            }
             Random draw = new Random();
-            boolean useSelection = practiceExam && customWords;
-            List<VocabularyStore.Word> pool = useSelection ? pickedWords() : WordSelectionSampler.pick(
+            List<VocabularyStore.Word> pool = customWords ? pickedWords() : WordSelectionSampler.pick(
                     store.allWords(), word -> word.id, Collections.emptySet(), size, draw);
             if (pool.size() != size) {
-                if (useSelection) {
+                if (customWords) {
                     message(getString(pool.size() < size ? R.string.sang_exam_pick_more : R.string.sang_exam_pick_fewer,
                             Math.abs(size - pool.size())));
                 } else {
@@ -252,21 +408,21 @@ public class SangExamActivity extends SangActivity {
                 return;
             }
             List<Integer> types = new ArrayList<>();
-            if (practiceExam) {
-                for (int i = 0; i < modes.length; i++) if (modes[i].isChecked()) types.add(i);
-                if (types.isEmpty()) { message("Chọn ít nhất một dạng câu hỏi."); return; }
-                if (pool.size() < 2 && types.remove(Integer.valueOf(4)) && types.isEmpty()) {
-                    message("Dạng nối từ cần ít nhất hai từ."); return;
-                }
-                Collections.shuffle(types, draw);
-            } else {
-                types = SangExamPolicy.randomCheckTypes(size, draw);
+            for (int i = 0; i < modeChips.length; i++) if (modeChips[i].isChecked()) types.add(i);
+            if (types.isEmpty()) {
+                message("Chọn ít nhất một dạng câu hỏi.");
+                return;
             }
+            if (pool.size() < 2 && types.remove(Integer.valueOf(4)) && types.isEmpty()) {
+                message("Dạng nối từ cần ít nhất hai từ.");
+                return;
+            }
+            Collections.shuffle(types, draw);
             Collections.shuffle(pool, draw);
             questions = new ArrayList<>();
             for (int i = 0; i < size; i++) questions.add(create(types.get(i % types.size()), pool, i, draw));
             answers = new String[size];
-            deadline = SystemClock.elapsedRealtime() + SangExamPolicy.minutesFor(size) * 60000L;
+            deadline = minutes <= 0 ? 0L : SystemClock.elapsedRealtime() + minutes * 60000L;
             hideKeyboard();
             question();
             startTimer();
@@ -469,6 +625,7 @@ public class SangExamActivity extends SangActivity {
                 JSONArray totals = new JSONArray(), right = new JSONArray();
                 for (int i = 0; i < 5; i++) { totals.put(modeTotal[i]); right.put(modeRight[i]); }
                 history.put(new JSONObject().put("time", System.currentTimeMillis()).put("score", score)
+                        .put("percent", percent)
                         .put("mode", examTitle())
                         .put("rows", rows).put("totals", totals).put("right", right));
                 getSharedPreferences("sang_exams", MODE_PRIVATE).edit().putString(uid, history.toString()).apply();
@@ -515,11 +672,15 @@ public class SangExamActivity extends SangActivity {
         if (questions == null) {
             if (count != null) {
                 state.putString("question_count", count.getText().toString());
-                if (practiceExam) {
-                    state.putBoolean("custom_words", customWords);
-                    state.putStringArrayList("selected_exam_ids", new ArrayList<>(selectedIds));
-                    boolean[] checks = new boolean[modes.length];
-                    for (int i = 0; i < modes.length; i++) checks[i] = modes[i].isChecked();
+                state.putBoolean("custom_words", customWords);
+                state.putInt("time_mode", timeMode);
+                if (customTimeInput != null) {
+                    state.putString("custom_minutes", customTimeInput.getText().toString());
+                }
+                state.putStringArrayList("selected_exam_ids", new ArrayList<>(selectedIds));
+                if (modeChips != null) {
+                    boolean[] checks = new boolean[modeChips.length];
+                    for (int i = 0; i < modeChips.length; i++) checks[i] = modeChips[i].isChecked();
                     state.putBooleanArray("question_types", checks);
                 }
             }

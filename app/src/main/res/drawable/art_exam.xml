@@ -1,0 +1,69 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="136dp"
+    android:height="128dp"
+    android:viewportWidth="136"
+    android:viewportHeight="128">
+    <!-- Ground shadow -->
+    <path
+        android:fillColor="#19433783"
+        android:pathData="M20,109 a48,6 0,1 0,96,0 a48,6 0,1 0,-96,0" />
+    <!-- Clipboard backing -->
+    <path
+        android:fillColor="@color/primary_dark"
+        android:pathData="M34,20 H94 Q104,20 104,30 V98 Q104,108 94,108 H34 Q24,108 24,98 V30 Q24,20 34,20 Z" />
+    <!-- Inner exam sheet -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,28 H92 Q96,28 96,32 V96 Q96,100 92,100 H36 Q32,100 32,96 V32 Q32,28 36,28 Z" />
+    <!-- Clipboard top clip -->
+    <path
+        android:fillColor="#FFBE52"
+        android:pathData="M50,12 H78 Q83,12 83,17 V28 Q83,32 79,32 H49 Q45,32 45,28 V17 Q45,12 50,12 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M61,18 a3,3 0,1 0,6,0 a3,3 0,1 0,-6,0" />
+    <!-- Check row 1 -->
+    <path
+        android:fillColor="#44D4AE"
+        android:pathData="M42,46 l4,4 8,-9"
+        android:strokeColor="#44D4AE"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#CAD0FF"
+        android:pathData="M60,44 H84 Q86,44 86,46 Q86,48 84,48 H60 Q58,48 58,46 Q58,44 60,44 Z" />
+    <!-- Check row 2 -->
+    <path
+        android:fillColor="#44D4AE"
+        android:pathData="M42,64 l4,4 8,-9"
+        android:strokeColor="#44D4AE"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#CAD0FF"
+        android:pathData="M60,62 H80 Q82,62 82,64 Q82,66 80,66 H60 Q58,66 58,64 Q58,62 60,62 Z" />
+    <!-- Row 3 -->
+    <path
+        android:fillColor="#E2E5F0"
+        android:pathData="M42,80 H52 Q54,80 54,82 Q54,84 52,84 H42 Q40,84 40,82 Q40,80 42,80 Z" />
+    <path
+        android:fillColor="#CAD0FF"
+        android:pathData="M60,80 H76 Q78,80 78,82 Q78,84 76,84 H60 Q58,84 58,82 Q58,80 60,80 Z" />
+    <!-- Score/timer badge -->
+    <path
+        android:fillColor="@color/primary"
+        android:pathData="M82,82 a20,20 0,1 0,40,0 a20,20 0,1 0,-40,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M94,82 l6,6 11,-12"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Sparkles -->
+    <path
+        android:fillColor="#FFBE52"
+        android:pathData="M18,40 L20,47 27,49 20,51 18,58 16,51 9,49 16,47 Z M116,18 L119,26 127,29 119,32 116,40 113,32 105,29 113,26 Z" />
+</vector>

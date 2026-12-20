@@ -10,7 +10,7 @@
     <string name="sang_pick_random_count">Bốc ngẫu nhiên %1$d từ</string>
     <string name="sang_pick_random_remaining">Tất cả %1$d từ còn lại</string>
     <string name="flashcard_pick_words_description">Mở một bộ hoặc chủ đề để chọn từng từ, chọn cả bộ hoặc bốc từ ngẫu nhiên.</string>
-    <string name="practice_review_history_description">Xem lại các từ đã ôn bằng thẻ theo từng ngày.</string>
+    <string name="practice_review_history_description">Xem lại các từ đã ôn theo từng ngày</string>
     <string name="sang_review_question_number">Câu %1$d</string>
     <string name="sang_review_right">✓ Đúng</string>
     <string name="sang_review_wrong">✕ Sai</string>

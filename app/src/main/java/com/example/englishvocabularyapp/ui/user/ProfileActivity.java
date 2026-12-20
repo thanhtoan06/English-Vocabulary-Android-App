@@ -77,6 +77,7 @@ public class ProfileActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         loadProfile();
+        StreakManager.syncAndCheckCelebration(this);
     }
 
     private void loadProfile() {

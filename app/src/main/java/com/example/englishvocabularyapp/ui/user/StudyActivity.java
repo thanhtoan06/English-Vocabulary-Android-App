@@ -61,6 +61,7 @@ public class StudyActivity extends AppCompatActivity {
         renderCounts();
         if (store != null) store.data.observe(refreshCounts);
         catalogWatch = CatalogRepository.watch(this, refreshCounts);
+        StreakManager.syncAndCheckCelebration(this);
     }
 
     @Override

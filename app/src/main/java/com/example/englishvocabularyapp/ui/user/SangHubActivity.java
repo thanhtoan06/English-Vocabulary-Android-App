@@ -1,19 +1,112 @@
 package com.example.englishvocabularyapp.ui.user;
 
+import android.content.Intent;
 import android.os.Bundle;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
 import com.example.englishvocabularyapp.R;
+import com.example.englishvocabularyapp.databinding.ActivitySangHubBinding;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 
-public class SangHubActivity extends SangActivity {
-    @Override protected void onCreate(Bundle state) {
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+public class SangHubActivity extends AppCompatActivity {
+
+    private ActivitySangHubBinding binding;
+    private String uid;
+
+    @Override
+    protected void onCreate(Bundle state) {
         super.onCreate(state);
-        if (FirebaseManager.getInstance().getCurrentUid() == null) { finish(); return; }
-        screen("Kiểm tra", false);
+        uid = FirebaseManager.getInstance().getCurrentUid();
+        if (uid == null) {
+            finish();
+            return;
+        }
+        WindowCompat.enableEdgeToEdge(getWindow());
+        new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightStatusBars(false);
+        binding = ActivitySangHubBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
         UserHeaderAvatar.bind(this);
-        title("Thi và xem kết quả");
-        actionCard(R.drawable.ic_assignment, getString(R.string.mock_test),
-                getString(R.string.sang_random_check_description), () -> open(SangExamActivity.class));
-        actionCard(R.drawable.ic_calendar, "Lịch sử thi thử",
-                "Xem điểm và đối chiếu đáp án của các lần thi.", () -> open(SangExamHistoryActivity.class));
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.headerBar, (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(
+                    v.getPaddingLeft(),
+                    systemBars.top + getResources().getDimensionPixelSize(R.dimen.header_padding),
+                    v.getPaddingRight(),
+                    v.getPaddingBottom()
+            );
+            return insets;
+        });
+
+        TabNavigation.bind(this, R.id.nav_exam);
+        binding.cardStartExam.setOnClickListener(v ->
+                startActivity(SangExamActivity.intent(this, false)));
+        binding.cardExamHistory.setOnClickListener(v ->
+                startActivity(new Intent(this, SangExamHistoryActivity.class)));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (uid == null || !uid.equals(FirebaseManager.getInstance().getCurrentUid())) {
+            finish();
+            return;
+        }
+        updateExamStats();
+        StreakManager.syncAndCheckCelebration(this);
+    }
+
+    private void updateExamStats() {
+        JSONArray history = SangExamActivity.history(this, uid);
+        int total = history.length();
+        binding.tvExamCount.setText(String.valueOf(total));
+        if (total == 0) {
+            binding.tvExamLatest.setText("—");
+            binding.tvExamBest.setText("—");
+            return;
+        }
+        int latest = -1;
+        int best = -1;
+        for (int i = 0; i < total; i++) {
+            JSONObject record = history.optJSONObject(i);
+            if (record == null) continue;
+            int percent = extractPercent(record);
+            if (percent >= 0) {
+                latest = percent;
+                if (percent > best) best = percent;
+            }
+        }
+        binding.tvExamLatest.setText(latest >= 0 ? latest + "%" : "—");
+        binding.tvExamBest.setText(best >= 0 ? best + "%" : "—");
+    }
+
+    private static int extractPercent(JSONObject record) {
+        if (record.has("percent")) {
+            int p = record.optInt("percent", -1);
+            if (p >= 0 && p <= 100) return p;
+        }
+        String score = record.optString("score", "");
+        int pctIdx = score.lastIndexOf('%');
+        if (pctIdx > 0) {
+            int start = pctIdx - 1;
+            while (start >= 0 && Character.isDigit(score.charAt(start))) start--;
+            String num = score.substring(start + 1, pctIdx);
+            if (!num.isEmpty()) {
+                try {
+                    return Integer.parseInt(num);
+                } catch (NumberFormatException ignored) {}
+            }
+        }
+        return -1;
     }
 }

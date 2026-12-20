@@ -66,6 +66,7 @@ public class LeechWordsActivity extends AppCompatActivity {
         });
         binding.btnBack.setOnClickListener(view -> finish());
         binding.btnReview.setOnClickListener(view -> startReview());
+        binding.btnExamLeech.setOnClickListener(view -> startExam());
 
         adapter = new ArrayAdapter<LeechStore.Entry>(this, R.layout.item_leech_word) {
             @Override
@@ -131,6 +132,7 @@ public class LeechWordsActivity extends AppCompatActivity {
         binding.tvSummary.setText(getString(R.string.leech_summary, entries.size(), (int) totalWrong));
         binding.tvSummary.setVisibility(empty ? View.GONE : View.VISIBLE);
         binding.btnReview.setVisibility(empty ? View.GONE : View.VISIBLE);
+        binding.btnExamLeech.setVisibility(empty ? View.GONE : View.VISIBLE);
         binding.emptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
         binding.listLeech.setVisibility(empty ? View.GONE : View.VISIBLE);
         adapter.clear();
@@ -145,5 +147,13 @@ public class LeechWordsActivity extends AppCompatActivity {
         if (words.isEmpty()) return;
         store.setPracticeWords(words);
         startActivity(PracticeModesActivity.forSelectedVocabulary(this));
+    }
+
+    /** Chuyển thẳng toàn bộ từ hay sai sang màn Kiểm tra với danh sách đã chọn sẵn. */
+    private void startExam() {
+        ArrayList<String> ids = new ArrayList<>();
+        for (LeechStore.Entry entry : entries) ids.add(entry.word.id);
+        if (ids.isEmpty()) return;
+        startActivity(SangExamActivity.intentWithWords(this, ids));
     }
 }

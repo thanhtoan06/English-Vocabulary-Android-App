@@ -73,6 +73,7 @@
     <string name="not_started">Chưa bắt đầu</string>
     <string name="continue_learning">Tiếp tục học</string>
     <string name="see_all">Xem tất cả</string>
+    <string name="see_details">Xem chi tiết</string>
     <string name="no_recent_deck">Chưa có bộ từ đang học</string>
     <string name="choose_first_deck">Chọn một bộ từ để bắt đầu học</string>
     <string name="word_of_day">Từ vựng của ngày</string>
