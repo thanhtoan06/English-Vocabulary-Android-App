@@ -49,6 +49,13 @@
             android:name=".ui.user.PracticeActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.user.PracticeSessionActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.user.LeechWordsActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.user.FavoritesActivity"
             android:exported="false" />
         <activity
