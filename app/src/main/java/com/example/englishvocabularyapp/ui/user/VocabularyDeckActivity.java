@@ -3,6 +3,7 @@ package com.example.englishvocabularyapp.ui.user;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -265,30 +266,42 @@ public class VocabularyDeckActivity extends AppCompatActivity {
     }
 
     private void showManageOptions() {
-        String[] options = {
-                getString(R.string.vocabulary_deck_edit_title),
-                getString(R.string.vocabulary_csv_title),
-                getString(R.string.vocabulary_deck_delete_title),
-                getString(R.string.deck_copy_words),
-                getString(R.string.deck_sort_words)
-        };
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.vocabulary_deck_manage_title)
-                .setItems(options, (dialog, position) -> {
-                    if (position == 0) {
-                        editDeck();
-                    } else if (position == 1) {
-                        csvLauncher.launch(VocabularyCsvActivity.intent(this, deckName));
-                    } else if (position == 2) {
-                        confirmDelete();
-                    } else if (position == 3) {
-                        chooseCopyWords();
-                    } else {
-                        chooseSort();
-                    }
-                })
-                .setNegativeButton(R.string.catalog_cancel, null)
-                .show();
+        android.view.View content = getLayoutInflater().inflate(R.layout.dialog_deck_manage, null);
+        ((TextView) content.findViewById(R.id.deckManageSubtitle)).setText(deckName);
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setView(content)
+                .create();
+        content.findViewById(R.id.deckManageEdit).setOnClickListener(view -> {
+            dialog.dismiss();
+            editDeck();
+        });
+        content.findViewById(R.id.deckManageCsv).setOnClickListener(view -> {
+            dialog.dismiss();
+            csvLauncher.launch(VocabularyCsvActivity.intent(this, deckName));
+        });
+        content.findViewById(R.id.deckManageCopy).setOnClickListener(view -> {
+            dialog.dismiss();
+            chooseCopyWords();
+        });
+        content.findViewById(R.id.deckManageSort).setOnClickListener(view -> {
+            dialog.dismiss();
+            chooseSort();
+        });
+        content.findViewById(R.id.deckManageDelete).setOnClickListener(view -> {
+            dialog.dismiss();
+            confirmDelete();
+        });
+        content.findViewById(R.id.deckManageCancel).setOnClickListener(view -> dialog.dismiss());
+        dialog.setOnShowListener(shown -> {
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(
+                        new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+                int horizontalMargin = Math.round(20 * getResources().getDisplayMetrics().density);
+                int width = getResources().getDisplayMetrics().widthPixels - horizontalMargin * 2;
+                dialog.getWindow().setLayout(width, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            }
+        });
+        dialog.show();
     }
 
     private void editDeck() {

@@ -88,7 +88,7 @@
                 style="@style/VocabularyInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:completionThreshold="1"
+                android:completionThreshold="0"
                 android:drawableEnd="@drawable/ic_catalog_dropdown"
                 android:hint="@string/deck_folder"
                 android:inputType="textCapSentences"

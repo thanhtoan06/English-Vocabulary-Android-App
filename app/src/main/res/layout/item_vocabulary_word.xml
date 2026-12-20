@@ -38,6 +38,19 @@
         app:tint="@color/primary" />
 
     <ImageButton
+        android:id="@+id/btnSaveWord"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_marginEnd="6dp"
+        android:background="@drawable/bg_surface"
+        android:contentDescription="@string/word_detail_save_short"
+        android:focusable="false"
+        android:padding="8dp"
+        android:src="@drawable/ic_star_outline"
+        android:stateListAnimator="@animator/press_feedback"
+        app:tint="@color/text_hint" />
+
+    <ImageButton
         android:id="@+id/btnEditWord"
         android:layout_width="36dp"
         android:layout_height="36dp"

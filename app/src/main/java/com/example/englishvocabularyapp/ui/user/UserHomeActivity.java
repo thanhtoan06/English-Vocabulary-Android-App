@@ -23,9 +23,8 @@ import com.example.englishvocabularyapp.utils.Constants;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.example.englishvocabularyapp.utils.ImageUtils;
 import com.example.englishvocabularyapp.utils.WordSpeaker;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-
 import com.google.firebase.firestore.ListenerRegistration;
+import org.json.JSONArray;
 
 import java.util.Locale;
 import java.util.List;
@@ -39,6 +38,9 @@ public class UserHomeActivity extends AppCompatActivity {
     private WordSpeaker speaker;
     private int currentGoalMinutes = Constants.DEFAULT_DAILY_GOAL_MINUTES;
     private long studiedMillis;
+    private boolean goalMetToday;
+    private boolean todayProgressLoaded;
+    private boolean todayProgressError;
     private ListenerRegistration profile;
     private ListenerRegistration progress;
     private final Runnable nextDay = () -> {
@@ -76,8 +78,9 @@ public class UserHomeActivity extends AppCompatActivity {
     private void setupFeatureClicks() {
         binding.ivAvatar.setOnClickListener(v -> openProfile());
 
-        binding.btnNotifications.setOnClickListener(v -> showNotificationsSummary());
-        binding.tvStreak.setOnClickListener(v -> startActivity(new Intent(this, SangProgressActivity.class)));
+        binding.btnNotifications.setOnClickListener(v ->
+                startActivity(new Intent(this, SangNotificationsActivity.class)));
+        binding.cardStreak.setOnClickListener(v -> startActivity(new Intent(this, StreakActivity.class)));
 
         binding.cardDailyGoal.setOnClickListener(v ->
                 startActivity(new Intent(this, DailyGoalActivity.class)
@@ -96,6 +99,8 @@ public class UserHomeActivity extends AppCompatActivity {
                 TabNavigation.open(this, PracticeActivity.class));
 
         binding.tvSeeAllStudy.setOnClickListener(v -> openRecentDeck());
+        binding.tvSeeLearningStats.setOnClickListener(v ->
+                startActivity(new Intent(this, SangProgressActivity.class)));
 
         binding.cardContinueLearning.setOnClickListener(v -> {
             if (vocabularyStore == null || vocabularyStore.lastWords().isEmpty()) {
@@ -128,12 +133,12 @@ public class UserHomeActivity extends AppCompatActivity {
         binding.cardDailyGoal.setEnabled(false);
         loadUserAndDailyProgress();
         refreshDailyVocabulary();
+        StreakManager.syncAndCheckCelebration(this, this::updateNotificationBadge);
         if (vocabularyStore != null) vocabularyStore.data.observe(refreshLearning);
         catalogWatch = CatalogRepository.watch(this, () -> {
             refreshDailyVocabulary();
-            SangNotificationsActivity.trackCatalog(this, FirebaseManager.getInstance().getCurrentUid());
+            syncNotifications();
         });
-        SangNotificationsActivity.trackCatalog(this, FirebaseManager.getInstance().getCurrentUid());
     }
 
     @Override
@@ -163,6 +168,7 @@ public class UserHomeActivity extends AppCompatActivity {
         }
         binding.tvStatMastered.setText(String.valueOf(vocabularyStore.reviewed(true).size()));
         binding.tvStatTodayWords.setText(String.valueOf(vocabularyStore.reviewed(false).size()));
+        updateTodayAccuracy();
         List<VocabularyStore.Word> dueWords = vocabularyStore.dueWords();
         int overdueCount = 0;
         for (VocabularyStore.Word word : dueWords) {
@@ -181,11 +187,8 @@ public class UserHomeActivity extends AppCompatActivity {
         List<VocabularyStore.Word> recent = vocabularyStore.lastWords();
         if (!recent.isEmpty()) {
             int index = Math.min(vocabularyStore.lastIndex(), recent.size() - 1);
-            int mastered = 0;
-            for (VocabularyStore.Word word : recent) {
-                if (vocabularyStore.mastered(word)) mastered++;
-            }
-            int percent = mastered * 100 / recent.size();
+            int rated = vocabularyStore.sessionRatings(recent).size();
+            int percent = rated * 100 / recent.size();
             VocabularyStore.Word currentWord = recent.get(index);
             binding.tvRecentDeckTitle.setText(resolveRecentTitle(recent));
             binding.tvRecentDeckPercent.setText(percent + "%");
@@ -218,6 +221,7 @@ public class UserHomeActivity extends AppCompatActivity {
         binding.tvWotdExample.setText(words.isEmpty() ? ""
                 : "Ngày " + (day + 1) + " · " + getString(R.string.home_wotd_view_all, words.size()) + " →");
         updateFavoriteButton();
+        syncNotifications();
     }
 
     private void updateFavoriteButton() {
@@ -277,23 +281,54 @@ public class UserHomeActivity extends AppCompatActivity {
         if (firebaseManager.getCurrentUid() == null) return;
         long now = System.currentTimeMillis();
         studiedMillis = 0;
+        goalMetToday = false;
+        todayProgressLoaded = false;
+        todayProgressError = false;
         renderGoalProgress();
         progress = DailyLearning.observe(now, (day, error) -> {
-            if (day == null || error != null) return;
-            studiedMillis = day.studiedMillis;
-            renderGoalProgress();
-            long totalReviews = day.forgot + day.hard + day.remembered;
-            if (totalReviews > 0) {
-                int accuracy = (int) Math.round(day.remembered * 100.0 / totalReviews);
-                binding.tvStatAccuracy.setText(accuracy + "%");
-            } else {
-                binding.tvStatAccuracy.setText(R.string.placeholder_percent);
+            if (day == null || error != null) {
+                todayProgressLoaded = true;
+                todayProgressError = true;
+                renderGoalProgress();
+                return;
             }
+            todayProgressLoaded = true;
+            todayProgressError = false;
+            studiedMillis = day.studiedMillis;
+            goalMetToday = day.goalMet;
+            renderGoalProgress();
         });
         binding.getRoot().postDelayed(nextDay, StudyClock.untilMidnight(now));
     }
 
+    private void updateTodayAccuracy() {
+        String uid = firebaseManager.getCurrentUid();
+        if (uid == null || vocabularyStore == null) return;
+        JSONArray exams = SangExamActivity.history(this, uid);
+        LearningStatistics.Accuracy accuracy = LearningStatistics.accuracy(
+                exams, vocabularyStore.data.list(LearningData.PRACTICE),
+                StudyClock.date(System.currentTimeMillis()));
+        long total = accuracy.totalQuestions();
+        if (total == 0) {
+            binding.tvStatAccuracy.setText(R.string.placeholder_percent);
+            return;
+        }
+        int percent = (int) Math.round(accuracy.correctQuestions() * 100.0 / total);
+        binding.tvStatAccuracy.setText(percent + "%");
+    }
+
     private void renderGoalProgress() {
+        if (!todayProgressLoaded || todayProgressError) {
+            binding.progressGoal.setProgressCompat(0, false);
+            binding.tvGoalPercent.setText(R.string.placeholder_percent);
+            binding.tvGoalMinutes.setText("— / " + currentGoalMinutes + " phút");
+            binding.tvGoalStatus.setText(todayProgressError
+                    ? "Không tải được tiến độ hôm nay. Kiểm tra kết nối."
+                    : "Đang tải tiến độ hôm nay…");
+            resetGoalStatusStyle();
+            renderStreakChip();
+            return;
+        }
         long goal = currentGoalMinutes * 60000L;
         int percent = (int) Math.min(100L, studiedMillis * 100 / goal);
         binding.progressGoal.setProgressCompat(percent, true);
@@ -314,12 +349,71 @@ public class UserHomeActivity extends AppCompatActivity {
                     horizontalPadding, verticalPadding, horizontalPadding, verticalPadding);
         } else if (studiedMillis > 0) {
             long seconds = (goal - studiedMillis + 999) / 1000;
-            binding.tvGoalStatus.setText(seconds < 60 ? "Còn " + seconds + " giây để đạt mục tiêu"
-                    : "Còn " + (seconds + 59) / 60 + " phút để đạt mục tiêu");
+            long remainingMinutes = seconds / 60;
+            long remainingSeconds = seconds % 60;
+            String remainingText;
+            if (remainingMinutes == 0) {
+                remainingText = remainingSeconds + " giây";
+            } else if (remainingSeconds == 0) {
+                remainingText = remainingMinutes + " phút";
+            } else {
+                remainingText = remainingMinutes + " phút " + remainingSeconds + " giây";
+            }
+            String status = "Còn " + remainingText + " để đạt mục tiêu";
+            if (goalMetToday) {
+                status = "Còn " + remainingText + " · Đã giữ chuỗi hôm nay";
+            }
+            binding.tvGoalStatus.setText(status);
             resetGoalStatusStyle();
         } else {
             binding.tvGoalStatus.setText("Chưa bắt đầu");
             resetGoalStatusStyle();
+        }
+        renderStreakChip();
+    }
+
+    private void renderStreakChip() {
+        long goal = currentGoalMinutes * 60000L;
+        boolean earnedToday = goalMetToday || studiedMillis >= goal;
+        int dpStroke = Math.round((earnedToday ? 1.5f : 1f) * getResources().getDisplayMetrics().density);
+        if (earnedToday) {
+            binding.cardStreak.setCardBackgroundColor(0x38FF9800);
+            binding.cardStreak.setStrokeColor(0xB3FFC554);
+            binding.cardStreak.setStrokeWidth(dpStroke);
+            binding.ivStreakFire.clearColorFilter();
+            binding.ivStreakFire.setAlpha(1f);
+            binding.tvStreak.setTextColor(getColor(R.color.white));
+        } else {
+            binding.cardStreak.setCardBackgroundColor(getColor(R.color.header_chip_background));
+            binding.cardStreak.setStrokeColor(getColor(R.color.header_chip_stroke));
+            binding.cardStreak.setStrokeWidth(dpStroke);
+            binding.ivStreakFire.setColorFilter(0xFFB8C4E0);
+            binding.ivStreakFire.setAlpha(0.85f);
+            binding.tvStreak.setTextColor(0xFFD0DAF5);
+        }
+    }
+
+    private void syncNotifications() {
+        String uid = firebaseManager.getCurrentUid();
+        if (uid == null) {
+            binding.tvNotificationBadge.setVisibility(View.GONE);
+            return;
+        }
+        NotificationInbox.trackCatalog(this, uid);
+        if (vocabularyStore != null) {
+            NotificationInbox.syncDaily(this, uid, vocabularyStore);
+        }
+        updateNotificationBadge();
+    }
+
+    private void updateNotificationBadge() {
+        String uid = firebaseManager.getCurrentUid();
+        int unread = NotificationInbox.unreadCount(this, uid);
+        if (unread > 0) {
+            binding.tvNotificationBadge.setVisibility(View.VISIBLE);
+            binding.tvNotificationBadge.setText(unread > 99 ? "99+" : String.valueOf(unread));
+        } else {
+            binding.tvNotificationBadge.setVisibility(View.GONE);
         }
     }
 
@@ -328,36 +422,6 @@ public class UserHomeActivity extends AppCompatActivity {
         binding.tvGoalStatus.setTypeface(null, Typeface.NORMAL);
         binding.tvGoalStatus.setBackgroundResource(android.R.color.transparent);
         binding.tvGoalStatus.setPadding(0, 0, 0, 0);
-    }
-
-    private void showNotificationsSummary() {
-        if (vocabularyStore == null) vocabularyStore = new VocabularyStore(this);
-        List<VocabularyStore.Word> dueToday = vocabularyStore.dueWords();
-        int overdue = 0;
-        for (VocabularyStore.Word word : dueToday) {
-            if (vocabularyStore.overdueDays(word) > 0) overdue++;
-        }
-        int dueTomorrow = vocabularyStore.dueOnDay(StudyClock.today() + 1).size();
-        long goalMillis = currentGoalMinutes * 60000L;
-        int goalPercent = (int) Math.min(100L, studiedMillis * 100 / goalMillis);
-        StringBuilder message = new StringBuilder();
-        message.append("• Từ đến hạn hôm nay: ").append(dueToday.size()).append(" từ");
-        if (overdue > 0) message.append(" (").append(overdue).append(" quá hạn)");
-        message.append("\n• Dự kiến ngày mai: ").append(dueTomorrow).append(" từ");
-        message.append("\n• Mục tiêu hôm nay: ").append(goalPercent).append("% (")
-                .append(currentGoalMinutes).append(" phút)");
-
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.home_notifications_title)
-                .setMessage(message.toString())
-                .setNeutralButton("Thông báo", (dialog, which) ->
-                        startActivity(new Intent(this, SangNotificationsActivity.class)))
-                .setNegativeButton(android.R.string.ok, null);
-        if (!dueToday.isEmpty()) {
-            builder.setPositiveButton(R.string.review_now, (dialog, which) ->
-                    startActivity(VocabularyReviewActivity.intent(this, VocabularyReviewActivity.MODE_DUE)));
-        }
-        builder.show();
     }
 
     private String resolveRecentTitle(List<VocabularyStore.Word> recent) {

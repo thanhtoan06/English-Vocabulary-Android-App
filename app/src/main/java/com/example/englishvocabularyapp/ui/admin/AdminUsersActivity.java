@@ -163,7 +163,7 @@ public class AdminUsersActivity extends AppCompatActivity {
                 matches.add(account);
             }
         }
-        binding.userCount.setText(getString(R.string.admin_users_count, matches.size(), all.size()));
+        binding.userCount.setText(getString(R.string.admin_users_count, matches.size()));
         boolean empty = matches.isEmpty();
         binding.usersEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
         binding.usersEmptyText.setText(query.isEmpty() ? R.string.admin_users_empty

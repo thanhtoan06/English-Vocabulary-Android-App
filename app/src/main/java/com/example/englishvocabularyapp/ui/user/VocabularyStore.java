@@ -30,11 +30,9 @@ import java.util.Set;
 import java.util.UUID;
 
 final class VocabularyStore {
-    private static final int WORDS_PER_DAY = 10;
     static final String FAVORITES = "favorites";
     static final String RECENT = SESSIONS + "/flashcard";
     static final String SELECTED = SESSIONS + "/selection";
-    static final String ORIGIN = SESSIONS + "/origin";
     static final String SOURCE_DECK = "deck";
     static final String SOURCE_TOPIC = "topic";
     static final String SOURCE_FAVORITES = "favorites";
@@ -44,6 +42,7 @@ final class VocabularyStore {
     final LearningData data;
     final DeckFolders folders;
     volatile List<Word> words;
+    private volatile List<Word> dailyCatalogWords = Collections.emptyList();
 
     VocabularyStore(Context context) {
         data = LearningData.open(context);
@@ -52,7 +51,11 @@ final class VocabularyStore {
     }
 
     void reload() {
-        List<Word> combined = new ArrayList<>(readWords());
+        List<Word> catalogWords = readWords();
+        List<Word> dailyWords = new ArrayList<>(catalogWords);
+        dailyWords.sort(java.util.Comparator.comparing(item -> item.id));
+        dailyCatalogWords = Collections.unmodifiableList(dailyWords);
+        List<Word> combined = new ArrayList<>(catalogWords);
         List<Word> imported = new ArrayList<>();
         for (Map<String, Object> record : data.list(WORDS)) {
             if ("csv".equals(record.get("source"))) imported.add(decode(record));
@@ -203,6 +206,9 @@ final class VocabularyStore {
             long dueDay = dueDay(word);
             if (day == today ? dueDay <= today : dueDay == day) result.add(word);
         }
+        if (day == today) {
+            result.sort((a, b) -> Long.compare(dueDay(a), dueDay(b)));
+        }
         return result;
     }
 
@@ -222,30 +228,46 @@ final class VocabularyStore {
         data.put(path, fields("wordIds", selection, "index", (long) index));
     }
 
-    private void saveRecentSelection(List<Word> items, int index, String sourceType, String sourceName) {
+    void saveSession(List<Word> items, int index, String sourceType, String sourceName,
+                     Map<String, Integer> ratings) {
         List<String> selection = new ArrayList<>();
-        for (Word item : items) selection.add(item.id);
+        StringBuilder scores = new StringBuilder(items.size());
+        for (Word item : items) {
+            selection.add(item.id);
+            Integer days = ratings.get(item.id);
+            scores.append(days == null ? 0 : days);
+        }
         data.put(RECENT, fields(
                 "wordIds", selection,
+                "ratings", scores.toString(),
                 "index", (long) index,
                 "sourceType", sourceType == null ? "" : sourceType,
                 "sourceName", sourceName == null ? "" : sourceName));
     }
 
-    void startSession(List<Word> selection, int index) {
-        saveRecentSelection(selection, index, lastSourceType(), lastSourceName());
+    Map<String, Integer> sessionRatings(List<Word> items) {
+        Map<String, Object> session = data.get(RECENT);
+        List<String> original = ids(session);
+        String scores = text(session, "ratings");
+        Set<String> active = new HashSet<>();
+        for (Word item : items) active.add(item.id);
+        Map<String, Integer> ratings = new HashMap<>();
+        for (int i = 0; i < original.size() && i < scores.length(); i++) {
+            int days = scores.charAt(i) - '0';
+            String id = original.get(i);
+            if (active.contains(id) && (days == 1 || days == 3 || days == 7)) {
+                ratings.put(id, days);
+            }
+        }
+        return ratings;
     }
 
     void startSession(List<Word> selection, int index, String sourceType, String sourceName) {
-        saveRecentSelection(selection, index, sourceType, sourceName);
-    }
-
-    void updateSessionPosition(List<Word> selection, int index) {
-        saveRecentSelection(selection, index, lastSourceType(), lastSourceName());
+        saveSession(selection, index, sourceType, sourceName, Collections.emptyMap());
     }
 
     void clearSession() {
-        saveRecentSelection(Collections.emptyList(), 0, "", "");
+        startSession(Collections.emptyList(), 0, "", "");
     }
 
     String lastSourceType() {
@@ -282,10 +304,14 @@ final class VocabularyStore {
     }
 
     private List<Word> selection(String path) {
+        return wordsForIds(ids(data.get(path)));
+    }
+
+    List<Word> wordsForIds(List<String> wordIds) {
         Map<String, Word> lookup = new HashMap<>();
         for (Word word : allWords()) lookup.put(word.id, word);
         List<Word> result = new ArrayList<>();
-        for (String id : ids(data.get(path))) {
+        for (String id : wordIds) {
             Word word = lookup.get(id);
             if (word != null) result.add(word);
         }
@@ -293,16 +319,11 @@ final class VocabularyStore {
     }
 
     int dayIndex() {
-        long today = StudyClock.today();
-        long firstDay = number(data.get(ORIGIN), "firstDay", today);
-        int days = Math.max(1, (words.size() + WORDS_PER_DAY - 1) / WORDS_PER_DAY);
-        return (int) (Math.max(0L, today - firstDay) % days);
+        return DailyVocabularySchedule.dayIndex(dailyCatalogWords.size(), StudyClock.today());
     }
 
     List<Word> dailyWords(int day) {
-        List<Word> currentWords = words;
-        int start = Math.min(day * WORDS_PER_DAY, currentWords.size());
-        return currentWords.subList(start, Math.min(start + WORDS_PER_DAY, currentWords.size()));
+        return DailyVocabularySchedule.wordsForDay(dailyCatalogWords, day);
     }
 
     static String deckKey(String name) {
@@ -392,12 +413,19 @@ final class VocabularyStore {
         return result;
     }
 
+    static boolean isPersonalWord(Word word) {
+        return word != null && word.id.startsWith("@custom:");
+    }
+
     void savePersonalWord(String deck, Word existing, String english, String meaning, String ipa,
             String part, String exampleEn, String exampleVi) throws IOException {
         synchronized (data) {
             Map<String, Object> row = data.get(deck);
             if (row == null) throw new IOException("Bộ từ đã bị xóa.");
-            boolean editing = existing != null && existing.id.startsWith("@custom:");
+            if (existing != null && !isPersonalWord(existing)) {
+                throw new IOException("Chỉ có thể chỉnh sửa từ tự tạo.");
+            }
+            boolean editing = existing != null;
             if (!editing && allWords().size() >= VocabularyCsv.MAX_ROWS) throw new IOException("Kho từ đã đầy.");
             String id = editing ? existing.id : "@custom:" + UUID.randomUUID();
             if (part.isEmpty()) throw new IOException("Vui lòng nhập loại từ.");

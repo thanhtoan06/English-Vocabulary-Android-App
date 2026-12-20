@@ -8,7 +8,7 @@
     <string name="saved_remove">Bỏ yêu thích</string>
     <string name="favorites_empty">Chưa có từ yêu thích</string>
     <string name="favorites_no_matches">Không có từ phù hợp</string>
-    <string name="favorites_count">%1$d / %2$d từ</string>
+    <string name="favorites_count">%1$d từ</string>
     <string name="favorites_flashcards">Học bằng thẻ</string>
     <string name="favorites_practice">Luyện tập</string>
     <string name="favorite_removed">Đã bỏ yêu thích “%1$s”</string>

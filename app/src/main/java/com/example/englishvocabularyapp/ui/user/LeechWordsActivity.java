@@ -18,6 +18,7 @@ import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.catalog.CatalogRepository;
 import com.example.englishvocabularyapp.catalog.WordContent;
 import com.example.englishvocabularyapp.databinding.ActivityLeechWordsBinding;
+import com.example.englishvocabularyapp.databinding.ItemVocabularyWordBinding;
 import com.example.englishvocabularyapp.ui.user.VocabularyStore.Word;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.example.englishvocabularyapp.utils.WordSpeaker;
@@ -66,30 +67,43 @@ public class LeechWordsActivity extends AppCompatActivity {
         });
         binding.btnBack.setOnClickListener(view -> finish());
         binding.btnReview.setOnClickListener(view -> startReview());
+        binding.btnExamLeech.setOnClickListener(view -> startExam());
 
-        adapter = new ArrayAdapter<LeechStore.Entry>(this, R.layout.item_leech_word) {
+        adapter = new ArrayAdapter<LeechStore.Entry>(this, R.layout.item_vocabulary_word) {
             @Override
             public View getView(int position, View convertView, ViewGroup parent) {
-                View row = convertView != null ? convertView
-                        : LeechWordsActivity.this.getLayoutInflater()
-                                .inflate(R.layout.item_leech_word, parent, false);
+                ItemVocabularyWordBinding row = convertView == null
+                        ? ItemVocabularyWordBinding.inflate(LeechWordsActivity.this.getLayoutInflater(), parent, false)
+                        : ItemVocabularyWordBinding.bind(convertView);
                 LeechStore.Entry entry = getItem(position);
                 Word word = entry.word;
-                ((TextView) row.findViewById(R.id.tvWord)).setText(
+                row.wordSummary.wordTitle.setText(
                         WordContent.wordLabel(word.english, word.partOfSpeech));
-                ((TextView) row.findViewById(R.id.tvMeaning)).setText(word.summary());
-                ((TextView) row.findViewById(R.id.tvCount)).setText(
+                row.wordSummary.wordMeaning.setText(word.summary());
+                boolean hasStatus = VocabularyWordAdapter.bindStatus(
+                        LeechWordsActivity.this, row.wordSummary.wordStatus, store, word);
+                row.wordSummary.wordMeta.setText(
                         getString(R.string.leech_wrong_count, (int) entry.wrongCount));
-                ((ImageButton) row.findViewById(R.id.btnSpeak))
-                        .setOnClickListener(view -> speaker.speak(word.english, false));
-                ((ImageButton) row.findViewById(R.id.btnRemove)).setOnClickListener(view -> {
+                row.wordSummary.wordMeta.setBackgroundResource(R.drawable.bg_pill_error);
+                row.wordSummary.wordMeta.setTextColor(getColor(R.color.error));
+                row.wordSummary.wordMeta.setVisibility(View.VISIBLE);
+                row.wordSummary.wordSelection.setVisibility(View.GONE);
+                row.wordSummary.wordBadges.setVisibility(View.VISIBLE);
+                row.btnSpeakWord.setOnClickListener(view -> speaker.speak(word.english, false));
+                VocabularyWordAdapter.bindSaveButton(
+                        LeechWordsActivity.this, row.btnSaveWord, store, word, null);
+                row.btnEditWord.setVisibility(View.GONE);
+                row.btnDeleteWord.setVisibility(View.VISIBLE);
+                row.btnDeleteWord.setContentDescription(getString(R.string.leech_remove));
+                row.btnDeleteWord.setOnClickListener(view -> {
                     leech.remove(word);
                     render();
                 });
-                row.setOnClickListener(view ->
+                row.btnDetails.setVisibility(View.GONE);
+                row.getRoot().setOnClickListener(view ->
                         startActivity(VocabularyWordDetailActivity.intent(
                                 LeechWordsActivity.this, word.id)));
-                return row;
+                return row.getRoot();
             }
         };
         binding.listLeech.setAdapter(adapter);
@@ -131,6 +145,7 @@ public class LeechWordsActivity extends AppCompatActivity {
         binding.tvSummary.setText(getString(R.string.leech_summary, entries.size(), (int) totalWrong));
         binding.tvSummary.setVisibility(empty ? View.GONE : View.VISIBLE);
         binding.btnReview.setVisibility(empty ? View.GONE : View.VISIBLE);
+        binding.btnExamLeech.setVisibility(empty ? View.GONE : View.VISIBLE);
         binding.emptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
         binding.listLeech.setVisibility(empty ? View.GONE : View.VISIBLE);
         adapter.clear();
@@ -145,5 +160,13 @@ public class LeechWordsActivity extends AppCompatActivity {
         if (words.isEmpty()) return;
         store.setPracticeWords(words);
         startActivity(PracticeModesActivity.forSelectedVocabulary(this));
+    }
+
+    /** Chuyển thẳng toàn bộ từ hay sai sang màn Kiểm tra với danh sách đã chọn sẵn. */
+    private void startExam() {
+        ArrayList<String> ids = new ArrayList<>();
+        for (LeechStore.Entry entry : entries) ids.add(entry.word.id);
+        if (ids.isEmpty()) return;
+        startActivity(SangExamActivity.intentWithWords(this, ids));
     }
 }

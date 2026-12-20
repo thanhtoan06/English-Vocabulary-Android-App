@@ -152,7 +152,8 @@ public class VocabularyWordDetailActivity extends AppCompatActivity {
             return;
         }
         if (FirebaseManager.getInstance().getCurrentUid() != null) {
-            store = new VocabularyStore(this);
+            if (store == null) store = new VocabularyStore(this);
+            else store.reload();
         }
         List<Word> words = store == null ? VocabularyStore.readWords() : store.allWords();
         String wordId = getIntent().getStringExtra(EXTRA_WORD_ID);
@@ -178,8 +179,12 @@ public class VocabularyWordDetailActivity extends AppCompatActivity {
             binding.tvTopic.setVisibility(View.VISIBLE);
             binding.tvTopic.setText(getString(R.string.word_detail_topic, word.topic));
         }
-        binding.tvIpa.setText(word.ipa == null || word.ipa.trim().isEmpty()
-                ? getString(R.string.placeholder_value) : "/" + word.ipa.trim() + "/");
+        if (word.ipa == null || word.ipa.trim().isEmpty()) {
+            binding.tvIpa.setVisibility(View.GONE);
+        } else {
+            binding.tvIpa.setVisibility(View.VISIBLE);
+            binding.tvIpa.setText("/" + word.ipa.trim() + "/");
+        }
         if (word.partOfSpeech == null || word.partOfSpeech.trim().isEmpty()) {
             binding.tvPartOfSpeech.setVisibility(View.GONE);
         } else {
@@ -225,7 +230,8 @@ public class VocabularyWordDetailActivity extends AppCompatActivity {
         boolean fromDeck = deckKey != null;
         binding.btnAddToDeck.setVisibility(fromDeck ? View.GONE : View.VISIBLE);
         binding.personalActions.setVisibility(fromDeck ? View.VISIBLE : View.GONE);
-        binding.btnEditPersonal.setVisibility(fromDeck ? View.VISIBLE : View.GONE);
+        binding.btnEditPersonal.setVisibility(
+                fromDeck && VocabularyStore.isPersonalWord(word) ? View.VISIBLE : View.GONE);
         binding.btnRemoveFromDeck.setVisibility(fromDeck ? View.VISIBLE : View.GONE);
     }
 
@@ -305,15 +311,25 @@ public class VocabularyWordDetailActivity extends AppCompatActivity {
                     .show();
             return;
         }
+        String[] labels = new String[decks.size()];
+        for (int i = 0; i < decks.size(); i++) {
+            String deck = decks.get(i);
+            boolean exists = store.isSaved(VocabularyStore.deckKey(deck), word);
+            labels[i] = exists ? deck + " (Đã có)" : deck;
+        }
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.word_detail_choose_deck)
-                .setItems(decks.toArray(new String[0]), (dialog, position) -> {
+                .setItems(labels, (dialog, position) -> {
                     String deck = decks.get(position);
                     if (!store.decks().contains(deck)) {
                         Toast.makeText(this, R.string.word_detail_deck_missing, Toast.LENGTH_SHORT).show();
                         return;
                     }
                     String deckKey = VocabularyStore.deckKey(deck);
+                    if (store.isSaved(deckKey, word)) {
+                        Toast.makeText(this, "Từ này đã có trong bộ từ " + deck + ".", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
                     store.setSaved(deckKey, word, true);
                     if (!store.isSaved(deckKey, word)) {
                         Toast.makeText(this, R.string.word_detail_deck_missing, Toast.LENGTH_SHORT).show();
@@ -326,7 +342,7 @@ public class VocabularyWordDetailActivity extends AppCompatActivity {
     }
 
     private void editPersonalWord() {
-        if (deckKey == null || word == null) return;
+        if (deckKey == null || !VocabularyStore.isPersonalWord(word)) return;
         wordEditorLauncher.launch(VocabularyWordEditorActivity.intent(this, deckKey, word));
     }
 
@@ -337,6 +353,7 @@ public class VocabularyWordDetailActivity extends AppCompatActivity {
                 .setMessage(getString(R.string.vocabulary_remove_word_message, word.english))
                 .setNegativeButton(R.string.catalog_cancel, null)
                 .setPositiveButton(R.string.catalog_delete, (dialog, which) -> {
+                    store.data.remove(changed);
                     store.setSaved(deckKey, word, false);
                     finish();
                 })

@@ -64,11 +64,11 @@
 
             <ImageButton
                 android:id="@+id/btnPreviousDate"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="@drawable/bg_tint"
                 android:contentDescription="@string/review_previous_date"
-                android:padding="10dp"
+                android:padding="12dp"
                 android:src="@drawable/ic_arrow_back"
                 app:tint="@color/primary" />
 
@@ -93,11 +93,11 @@
 
             <ImageButton
                 android:id="@+id/btnNextDate"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="@drawable/bg_tint"
                 android:contentDescription="@string/review_next_date"
-                android:padding="10dp"
+                android:padding="12dp"
                 android:src="@drawable/ic_chevron_right"
                 app:tint="@color/primary" />
         </LinearLayout>
@@ -110,7 +110,7 @@
         android:layout_marginStart="@dimen/screen_margin"
         android:layout_marginTop="8dp"
         android:layout_marginEnd="@dimen/screen_margin"
-        android:gravity="center_vertical"
+        android:gravity="center_vertical|end"
         android:orientation="horizontal"
         android:visibility="gone"
         tools:visibility="visible">

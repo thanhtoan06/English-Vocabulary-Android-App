@@ -72,6 +72,37 @@ final class StudyClock {
         if (endSession) session = null;
     }
 
+    static void recordDuration(String uid, long durationMillis) {
+        if (uid == null || durationMillis <= 0L || !uid.equals(FirebaseManager.getInstance().getCurrentUid())) {
+            return;
+        }
+        long remaining = durationMillis;
+        long time = System.currentTimeMillis() - remaining;
+        while (remaining > 0) {
+            long duration = Math.min(remaining, untilMidnight(time));
+            saveMinutesOnly(uid, time, duration);
+            remaining -= duration;
+            time += duration;
+        }
+    }
+
+    private static void saveMinutesOnly(String uid, long time, long duration) {
+        FirebaseFirestore db = FirebaseManager.getInstance().getFirestore();
+        String day = date(time);
+        DocumentReference stats = db.collection(Constants.COLLECTION_DAILY_STATS).document(uid + "_" + day);
+        db.runTransaction(transaction -> {
+            DocumentSnapshot daily = transaction.get(stats);
+            Map<String, Object> dailyValues = new HashMap<>();
+            dailyValues.put("uid", uid);
+            dailyValues.put("date", day);
+            dailyValues.put("minutesLearned",
+                    numberAsDouble(daily.get("minutesLearned")) + duration / 60000.0);
+            dailyValues.put("updatedAt", FieldValue.serverTimestamp());
+            transaction.set(stats, dailyValues, SetOptions.merge());
+            return null;
+        }).addOnFailureListener(e -> Log.e("StudyClock", "Cannot save study time", e));
+    }
+
     private void record(int rating) {
         if (started < 0 || word == null) return;
         long remaining = Math.max(1L, SystemClock.elapsedRealtime() - started);

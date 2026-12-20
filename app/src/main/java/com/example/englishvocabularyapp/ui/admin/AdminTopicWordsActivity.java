@@ -176,13 +176,7 @@ public class AdminTopicWordsActivity extends AppCompatActivity {
         }
         matches.sort((first, second) -> catalog.words.get(first).word
                 .compareToIgnoreCase(catalog.words.get(second).word));
-        int total = 0;
-        for (Entry entry : catalog.words.values()) {
-            if (topicId.equals(entry.topicId)) {
-                total++;
-            }
-        }
-        binding.wordCount.setText(getString(R.string.admin_topic_word_count, matches.size(), total));
+        binding.wordCount.setText(getString(R.string.admin_topic_word_count, matches.size()));
         binding.emptyText.setText(query.isEmpty() ? R.string.catalog_empty_words
                 : R.string.catalog_empty_search);
         binding.wordRows.setVisibility(matches.isEmpty() ? View.GONE : View.VISIBLE);

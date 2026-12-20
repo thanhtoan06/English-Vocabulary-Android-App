@@ -46,7 +46,6 @@ public class VocabularyReviewActivity extends AppCompatActivity {
     private List<Word> allWords;
     private List<Word> words;
     private VocabularyWordAdapter wordAdapter;
-    private WordListFilter wordFilter;
     private String mode;
     private Calendar selectedDate;
     private String requestedHistoryDate;
@@ -105,7 +104,7 @@ public class VocabularyReviewActivity extends AppCompatActivity {
         binding.btnNextDate.setOnClickListener(view -> changeSelectedDate(1));
         binding.btnSelectDate.setOnClickListener(view -> chooseDate());
         binding.btnJumpToday.setOnClickListener(view -> jumpToToday());
-        wordFilter = new WordListFilter(this, binding.content.wordFilters, this::applyWordFilter);
+        binding.content.wordFilters.getRoot().setVisibility(View.GONE);
         binding.content.btnPrimary.setOnClickListener(view -> {
             boolean historical = MODE_HISTORY.equals(mode) || isPastSelectedDate();
             if (historical && historyFailed) {
@@ -180,9 +179,10 @@ public class VocabularyReviewActivity extends AppCompatActivity {
         binding.dateNavigation.setVisibility(View.GONE);
         binding.reviewMetaRow.setVisibility(View.GONE);
         binding.progressHistory.setVisibility(View.GONE);
-        wordFilter.bind(allWords, !mastered, true);
-        applyWordFilter();
-        binding.content.btnPrimary.setVisibility(allWords.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.content.wordFilters.getRoot().setVisibility(View.GONE);
+        words = allWords;
+        renderWordList();
+        binding.content.btnPrimary.setVisibility(words.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     private void renderDueDate() {
@@ -221,8 +221,9 @@ public class VocabularyReviewActivity extends AppCompatActivity {
         }
         binding.content.btnPrimary.setText(selectedDay == today && allWords.isEmpty()
                 ? R.string.review_explore_decks : R.string.vocabulary_due_start);
-        wordFilter.bind(allWords, true, true);
-        applyWordFilter();
+        binding.content.wordFilters.getRoot().setVisibility(View.GONE);
+        words = allWords;
+        renderWordList();
         binding.content.btnPrimary.setVisibility(
                 selectedDay == today ? View.VISIBLE : View.GONE);
     }
@@ -257,25 +258,18 @@ public class VocabularyReviewActivity extends AppCompatActivity {
                 ? getString(R.string.review_history_empty)
                 : getString(R.string.review_history_count, allWords.size()));
         binding.content.btnPrimary.setText(R.string.review_again);
-        wordFilter.bind(allWords, true, true);
-        applyWordFilter();
-        binding.content.btnPrimary.setVisibility(allWords.isEmpty() ? View.GONE : View.VISIBLE);
-    }
-
-    private void applyWordFilter() {
-        words = wordFilter.apply(allWords, store);
+        binding.content.wordFilters.getRoot().setVisibility(View.GONE);
+        words = allWords;
         renderWordList();
+        binding.content.btnPrimary.setVisibility(words.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     private void renderWordList() {
         boolean empty = words.isEmpty();
-        boolean sourceEmpty = allWords == null || allWords.isEmpty();
         binding.content.listWords.setVisibility(empty ? View.GONE : View.VISIBLE);
         binding.content.emptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
         if (empty) {
-            binding.content.tvEmptyMessage.setText(sourceEmpty
-                    ? binding.content.tvDescription.getText()
-                    : getString(R.string.favorites_no_matches));
+            binding.content.tvEmptyMessage.setText(binding.content.tvDescription.getText());
         }
         boolean isDueToday = MODE_DUE.equals(mode)
                 && StudyClock.dayOf(selectedDate.getTimeInMillis()) == StudyClock.today();

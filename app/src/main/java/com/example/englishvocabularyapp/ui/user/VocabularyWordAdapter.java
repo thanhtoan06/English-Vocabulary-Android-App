@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import com.example.englishvocabularyapp.R;
@@ -107,12 +108,16 @@ final class VocabularyWordAdapter extends ArrayAdapter<Word> {
             if (speaker == null) speaker = new WordSpeaker(getContext());
             speaker.speak(word.english, false);
         });
-        boolean editable = onEdit != null || onDelete != null;
-        row.btnEditWord.setVisibility(onEdit != null ? View.VISIBLE : View.GONE);
+        bindSaveButton(getContext(), row.btnSaveWord, store, word, null);
+        boolean canEdit = onEdit != null && VocabularyStore.isPersonalWord(word);
+        boolean hasActions = canEdit || onDelete != null;
+        row.btnEditWord.setVisibility(canEdit ? View.VISIBLE : View.GONE);
         row.btnDeleteWord.setVisibility(onDelete != null ? View.VISIBLE : View.GONE);
-        row.btnDetails.setVisibility(editable ? View.GONE : View.VISIBLE);
-        if (onEdit != null) {
+        row.btnDetails.setVisibility(hasActions ? View.GONE : View.VISIBLE);
+        if (canEdit) {
             row.btnEditWord.setOnClickListener(view -> onEdit.accept(word));
+        } else {
+            row.btnEditWord.setOnClickListener(null);
         }
         if (onDelete != null) {
             row.btnDeleteWord.setOnClickListener(view -> onDelete.accept(word));
@@ -126,6 +131,34 @@ final class VocabularyWordAdapter extends ArrayAdapter<Word> {
             speaker.close();
             speaker = null;
         }
+    }
+
+    static void bindSaveButton(Context context, ImageButton button, VocabularyStore store,
+                               Word word, Consumer<Word> onCustomToggle) {
+        if (store == null) {
+            button.setVisibility(View.GONE);
+            return;
+        }
+        button.setVisibility(View.VISIBLE);
+        boolean saved = store.isSaved(VocabularyStore.FAVORITES, word);
+        applySaveStyle(context, button, saved, word);
+        button.setOnClickListener(view -> {
+            if (onCustomToggle != null) {
+                onCustomToggle.accept(word);
+            } else {
+                boolean next = !store.isSaved(VocabularyStore.FAVORITES, word);
+                store.setSaved(VocabularyStore.FAVORITES, word, next);
+                applySaveStyle(context, button, next, word);
+            }
+        });
+    }
+
+    private static void applySaveStyle(Context context, ImageButton button, boolean saved, Word word) {
+        button.setImageResource(saved ? R.drawable.ic_star : R.drawable.ic_star_outline);
+        button.setBackgroundResource(saved ? R.drawable.bg_peach : R.drawable.bg_surface);
+        button.setColorFilter(context.getColor(saved ? R.color.warning : R.color.text_hint));
+        button.setContentDescription(context.getString(
+                saved ? R.string.saved_remove : R.string.word_detail_save_short) + " " + word.english);
     }
 
     static boolean bindStatus(Context context, TextView label, VocabularyStore store, Word word) {

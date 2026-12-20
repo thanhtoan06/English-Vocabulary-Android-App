@@ -188,10 +188,11 @@ public class VocabularySourcesActivity extends AppCompatActivity {
 
     private List<Row> buildRows() {
         List<Row> result = new ArrayList<>();
+        List<Word> allWords = store.allWords();
 
         if (!practice) {
             result.add(Row.header(getString(R.string.vocabulary_difficult_section)));
-            List<Word> difficult = store.difficultWords(store.allWords());
+            List<Word> difficult = store.difficultWords(allWords);
             if (difficult.isEmpty()) {
                 result.add(Row.header(getString(R.string.vocabulary_difficult_empty)));
             } else {
@@ -204,7 +205,7 @@ public class VocabularySourcesActivity extends AppCompatActivity {
                             R.drawable.ic_folder, R.drawable.bg_peach, R.color.warning);
                 }
                 Map<String, List<Word>> difficultTopics = new LinkedHashMap<>();
-                for (Word word : store.difficultWords(store.words)) {
+                for (Word word : difficult) {
                     difficultTopics.computeIfAbsent(word.topic, ignored -> new ArrayList<>()).add(word);
                 }
                 for (Map.Entry<String, List<Word>> topic : difficultTopics.entrySet()) {
@@ -220,11 +221,25 @@ public class VocabularySourcesActivity extends AppCompatActivity {
                 store.dailyWords(store.dayIndex()),
                 R.drawable.ic_calendar, R.drawable.bg_tint, R.color.primary);
         addSource(suggested, "library", getString(R.string.vocabulary_source_library),
-                store.allWords(),
+                allWords,
                 R.drawable.ic_book, R.drawable.bg_tint, R.color.primary);
         addSource(suggested, "favorites", getString(R.string.vocabulary_source_favorites),
                 store.savedWords(VocabularyStore.FAVORITES),
                 R.drawable.ic_star, R.drawable.bg_peach, R.color.warning);
+        if (practice) {
+            addSource(suggested, "due", getString(R.string.vocabulary_due_title),
+                    store.dueWords(),
+                    R.drawable.ic_calendar, R.drawable.bg_tint, R.color.primary);
+            addSource(suggested, "difficult:all", getString(R.string.vocabulary_difficult_all),
+                    store.difficultWords(allWords),
+                    R.drawable.ic_flashcard, R.drawable.bg_peach, R.color.warning);
+            List<Word> leechWords = new ArrayList<>();
+            for (LeechStore.Entry entry : new LeechStore(store).entries()) {
+                leechWords.add(entry.word);
+            }
+            addSource(suggested, "leech", getString(R.string.leech_title), leechWords,
+                    R.drawable.ic_warning, R.drawable.bg_peach, R.color.warning);
+        }
         addSection(result, R.string.vocabulary_section_suggested, suggested);
 
         List<Row> decks = new ArrayList<>();
@@ -236,7 +251,7 @@ public class VocabularySourcesActivity extends AppCompatActivity {
         addSection(result, R.string.vocabulary_section_decks, decks);
 
         Map<String, List<Word>> topics = new LinkedHashMap<>();
-        for (Word word : store.words) {
+        for (Word word : allWords) {
             topics.computeIfAbsent(word.topic, key -> new ArrayList<>()).add(word);
         }
         List<Row> topicRows = new ArrayList<>();
@@ -265,7 +280,7 @@ public class VocabularySourcesActivity extends AppCompatActivity {
 
     private void toggle(Row row) {
         if (row == null || !row.isSource()) return;
-        int limit = examWordLimit > 0 ? examWordLimit : practice ? PracticeSessionActivity.SESSION_SIZE : 0;
+        int limit = examWordLimit;
         VocabularyWordSelection.showWords(this, row.title, row.words, chosenWords, limit, selection -> {
             chosenWords.clear();
             chosenWords.addAll(selection);

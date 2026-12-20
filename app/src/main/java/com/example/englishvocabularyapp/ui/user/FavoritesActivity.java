@@ -135,7 +135,7 @@ public class FavoritesActivity extends AppCompatActivity {
             binding.tvDescription.setText(R.string.favorites_no_matches);
         } else {
             binding.tvDescription.setText(getString(
-                    R.string.favorites_count, matches.size(), saved.size()));
+                    R.string.favorites_count, matches.size()));
         }
         boolean empty = matches.isEmpty();
         binding.emptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
