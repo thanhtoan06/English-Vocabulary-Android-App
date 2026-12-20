@@ -183,11 +183,8 @@ public class UserHomeActivity extends AppCompatActivity {
         List<VocabularyStore.Word> recent = vocabularyStore.lastWords();
         if (!recent.isEmpty()) {
             int index = Math.min(vocabularyStore.lastIndex(), recent.size() - 1);
-            int mastered = 0;
-            for (VocabularyStore.Word word : recent) {
-                if (vocabularyStore.mastered(word)) mastered++;
-            }
-            int percent = mastered * 100 / recent.size();
+            int rated = vocabularyStore.sessionRatings(recent).size();
+            int percent = rated * 100 / recent.size();
             VocabularyStore.Word currentWord = recent.get(index);
             binding.tvRecentDeckTitle.setText(resolveRecentTitle(recent));
             binding.tvRecentDeckPercent.setText(percent + "%");

@@ -48,14 +48,26 @@ public class FlashcardActivity extends AppCompatActivity {
             return;
         }
         store = new VocabularyStore(this);
-        words = store.lastWords();
+        ArrayList<String> summaryIds = state == null ? null : state.getStringArrayList("summary_ids");
+        if (summaryIds != null) {
+            words = store.wordsForIds(summaryIds);
+            sessionSourceType = state.getString("summary_source_type", "");
+            sessionSourceName = state.getString("summary_source_name", "");
+            Bundle savedRatings = state.getBundle("flashcard_ratings");
+            if (savedRatings != null) {
+                for (Word word : words) ratings.put(word.id, savedRatings.getInt(word.id));
+            }
+        } else {
+            words = store.lastWords();
+            index = Math.min(store.lastIndex(), words.size() - 1);
+            sessionSourceType = store.lastSourceType();
+            sessionSourceName = store.lastSourceName();
+            ratings.putAll(store.sessionRatings(words));
+        }
         if (words.isEmpty()) {
             finish();
             return;
         }
-        index = Math.min(store.lastIndex(), words.size() - 1);
-        sessionSourceType = store.lastSourceType();
-        sessionSourceName = store.lastSourceName();
         clock = new StudyClock(store.data.uid);
         binding = ActivityFlashcardBinding.inflate(getLayoutInflater());
         WindowCompat.enableEdgeToEdge(getWindow());
@@ -84,24 +96,31 @@ public class FlashcardActivity extends AppCompatActivity {
         binding.btnReviewMissed.setOnClickListener(view -> reviewMissed());
         // Tạo bộ đọc ngay khi mở màn để lần bấm loa đầu tiên không bị trễ.
         speaker = new WordSpeaker(this);
-        showCard();
-        if (state != null) {
-            Bundle savedRatings = state.getBundle("flashcard_ratings");
-            if (savedRatings != null) for (String id : savedRatings.keySet()) {
-                ratings.put(id, savedRatings.getInt(id));
-            }
-            if (state.getBoolean("flashcard_summary")) showSummary();
+        if (summaryIds != null) {
+            showSummary();
+        } else if (ratings.size() == words.size()) {
+            store.clearSession();
+            showSummary();
+        } else {
+            showCard();
         }
     }
 
     @Override
     protected void onSaveInstanceState(Bundle state) {
-        Bundle savedRatings = new Bundle();
-        for (Map.Entry<String, Integer> rating : ratings.entrySet()) {
-            savedRatings.putInt(rating.getKey(), rating.getValue());
+        if (summaryVisible) {
+            ArrayList<String> ids = new ArrayList<>();
+            Bundle savedRatings = new Bundle();
+            for (Word word : words) {
+                ids.add(word.id);
+                Integer days = ratings.get(word.id);
+                if (days != null) savedRatings.putInt(word.id, days);
+            }
+            state.putStringArrayList("summary_ids", ids);
+            state.putString("summary_source_type", sessionSourceType);
+            state.putString("summary_source_name", sessionSourceName);
+            state.putBundle("flashcard_ratings", savedRatings);
         }
-        state.putBundle("flashcard_ratings", savedRatings);
-        state.putBoolean("flashcard_summary", summaryVisible);
         super.onSaveInstanceState(state);
     }
 
@@ -138,7 +157,7 @@ public class FlashcardActivity extends AppCompatActivity {
         binding.tvTitle.setText(R.string.flashcard_title);
         binding.tvDescription.setText(getString(
                 R.string.flashcard_description, index + 1, words.size(), word.topic));
-        int percent = (index + 1) * 100 / words.size();
+        int percent = ratings.size() * 100 / words.size();
         binding.progressFlashcard.setProgressCompat(percent, true);
         binding.tvCardTopic.setText(word.topic.isEmpty()
                 ? getString(R.string.flashcard_word_label) : word.topic);
@@ -238,19 +257,23 @@ public class FlashcardActivity extends AppCompatActivity {
         binding.cardSurface.setRotationY(0f);
         Toast.makeText(this, getString(R.string.flashcard_review_scheduled, days),
                 Toast.LENGTH_SHORT).show();
-        if (index + 1 < words.size()) {
-            moveCard(1);
-        } else {
-            showSummary();
+        for (int offset = 1; offset < words.size(); offset++) {
+            int next = (index + offset) % words.size();
+            if (!ratings.containsKey(words.get(next).id)) {
+                openCard(next);
+                return;
+            }
         }
+        clock.leave(true, 0);
+        store.clearSession();
+        showSummary();
     }
 
     // Màn tổng kết cuối phiên: số thẻ Quên / Khó / Nhớ và lối tắt ôn lại các từ chưa nhớ.
     private void showSummary() {
         if (speaker != null) speaker.stop();
         summaryVisible = true;
-        clock.leave(true, 0);
-        store.clearSession();
+
         int forgot = 0;
         int hard = 0;
         int remembered = 0;
@@ -302,14 +325,11 @@ public class FlashcardActivity extends AppCompatActivity {
     // Xáo trộn thứ tự các thẻ và học lại từ thẻ đầu tiên.
     private void shuffleCards() {
         if (words.size() < 2 || (cardFlip != null && cardFlip.isRunning())) return;
-        if (speaker != null) speaker.stop();
         clock.leave(false, 0);
         List<Word> shuffled = new ArrayList<>(words);
         Collections.shuffle(shuffled);
         words = shuffled;
-        index = 0;
-        store.startSession(words, 0, sessionSourceType, sessionSourceName);
-        showCard();
+        openCard(0);
         Toast.makeText(this, R.string.flashcard_shuffled, Toast.LENGTH_SHORT).show();
     }
 
@@ -318,9 +338,13 @@ public class FlashcardActivity extends AppCompatActivity {
         if (target < 0 || target >= words.size()
                 || (cardFlip != null && cardFlip.isRunning())) return;
         clock.leave(false, 0);
+        openCard(target);
+    }
+
+    private void openCard(int target) {
         if (speaker != null) speaker.stop();
         index = target;
-        store.updateSessionPosition(words, index);
+        store.saveSession(words, index, sessionSourceType, sessionSourceName, ratings);
         showCard();
     }
 

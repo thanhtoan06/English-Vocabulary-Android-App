@@ -225,30 +225,46 @@ final class VocabularyStore {
         data.put(path, fields("wordIds", selection, "index", (long) index));
     }
 
-    private void saveRecentSelection(List<Word> items, int index, String sourceType, String sourceName) {
+    void saveSession(List<Word> items, int index, String sourceType, String sourceName,
+                     Map<String, Integer> ratings) {
         List<String> selection = new ArrayList<>();
-        for (Word item : items) selection.add(item.id);
+        StringBuilder scores = new StringBuilder(items.size());
+        for (Word item : items) {
+            selection.add(item.id);
+            Integer days = ratings.get(item.id);
+            scores.append(days == null ? 0 : days);
+        }
         data.put(RECENT, fields(
                 "wordIds", selection,
+                "ratings", scores.toString(),
                 "index", (long) index,
                 "sourceType", sourceType == null ? "" : sourceType,
                 "sourceName", sourceName == null ? "" : sourceName));
     }
 
-    void startSession(List<Word> selection, int index) {
-        saveRecentSelection(selection, index, lastSourceType(), lastSourceName());
+    Map<String, Integer> sessionRatings(List<Word> items) {
+        Map<String, Object> session = data.get(RECENT);
+        List<String> original = ids(session);
+        String scores = text(session, "ratings");
+        Set<String> active = new HashSet<>();
+        for (Word item : items) active.add(item.id);
+        Map<String, Integer> ratings = new HashMap<>();
+        for (int i = 0; i < original.size() && i < scores.length(); i++) {
+            int days = scores.charAt(i) - '0';
+            String id = original.get(i);
+            if (active.contains(id) && (days == 1 || days == 3 || days == 7)) {
+                ratings.put(id, days);
+            }
+        }
+        return ratings;
     }
 
     void startSession(List<Word> selection, int index, String sourceType, String sourceName) {
-        saveRecentSelection(selection, index, sourceType, sourceName);
-    }
-
-    void updateSessionPosition(List<Word> selection, int index) {
-        saveRecentSelection(selection, index, lastSourceType(), lastSourceName());
+        saveSession(selection, index, sourceType, sourceName, Collections.emptyMap());
     }
 
     void clearSession() {
-        saveRecentSelection(Collections.emptyList(), 0, "", "");
+        startSession(Collections.emptyList(), 0, "", "");
     }
 
     String lastSourceType() {
@@ -285,10 +301,14 @@ final class VocabularyStore {
     }
 
     private List<Word> selection(String path) {
+        return wordsForIds(ids(data.get(path)));
+    }
+
+    List<Word> wordsForIds(List<String> wordIds) {
         Map<String, Word> lookup = new HashMap<>();
         for (Word word : allWords()) lookup.put(word.id, word);
         List<Word> result = new ArrayList<>();
-        for (String id : ids(data.get(path))) {
+        for (String id : wordIds) {
             Word word = lookup.get(id);
             if (word != null) result.add(word);
         }
