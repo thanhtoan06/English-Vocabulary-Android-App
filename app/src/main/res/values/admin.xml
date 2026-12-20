@@ -44,7 +44,7 @@
     <string name="admin_user_search">Tìm theo họ tên hoặc email</string>
     <string name="admin_users_loading">Đang tải tài khoản người học…</string>
     <string name="admin_user_action_loading">Đang cập nhật tài khoản…</string>
-    <string name="admin_users_count">%1$d / %2$d tài khoản người học</string>
+    <string name="admin_users_count">%1$d tài khoản người học</string>
     <string name="admin_users_empty">Chưa có tài khoản người học.</string>
     <string name="admin_users_search_empty">Không tìm thấy tài khoản phù hợp.</string>
     <string name="admin_users_load_error">Không tải được danh sách người học.</string>
@@ -74,7 +74,7 @@
     <string name="admin_user_detail_loading">Đang tải thông tin tài khoản…</string>
     <string name="admin_user_detail_load_error">Không tải được thông tin tài khoản.</string>
     <string name="admin_user_detail_not_found">Không tìm thấy tài khoản người học.</string>
-    <string name="admin_topic_word_count">%1$d / %2$d từ vựng trong chủ đề</string>
+    <string name="admin_topic_word_count">%1$d từ vựng trong chủ đề</string>
     <string name="admin_topic_load_error">Không tải được danh sách từ vựng của chủ đề.</string>
     <string name="admin_topic_not_found">Không tìm thấy chủ đề này.</string>
     <string name="admin_topic_rename">Đổi tên chủ đề</string>

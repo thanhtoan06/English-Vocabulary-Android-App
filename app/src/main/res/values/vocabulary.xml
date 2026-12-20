@@ -136,7 +136,7 @@
     <string name="flashcard_shuffle">Trộn thẻ</string>
     <string name="flashcard_shuffled">Đã trộn thứ tự thẻ.</string>
     <string name="flashcard_summary_title">Kết quả phiên học</string>
-    <string name="flashcard_summary_total">Đã đánh giá %1$d / %2$d thẻ</string>
+    <string name="flashcard_summary_total">Đã đánh giá %1$d thẻ</string>
     <string name="flashcard_summary_missed">Ôn lại các từ chưa nhớ ngay bây giờ để ghi nhớ chắc hơn.</string>
     <string name="flashcard_summary_all_good">Tuyệt vời! Bạn đã nhớ tất cả các thẻ trong phiên này.</string>
     <string name="flashcard_review_missed">Ôn lại %1$d từ chưa nhớ</string>

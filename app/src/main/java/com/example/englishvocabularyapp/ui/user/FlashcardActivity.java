@@ -293,7 +293,7 @@ public class FlashcardActivity extends AppCompatActivity {
         binding.btnNext.setVisibility(View.GONE);
         binding.btnShuffle.setVisibility(View.GONE);
         binding.tvSummaryTotal.setText(getString(
-                R.string.flashcard_summary_total, ratings.size(), words.size()));
+                R.string.flashcard_summary_total, ratings.size()));
         binding.tvSummaryForgot.setText(String.valueOf(forgot));
         binding.tvSummaryHard.setText(String.valueOf(hard));
         binding.tvSummaryRemembered.setText(String.valueOf(remembered));

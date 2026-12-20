@@ -2,14 +2,19 @@ package com.example.englishvocabularyapp.ui.user;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
+
+import androidx.appcompat.app.AlertDialog;
 
 import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.ui.user.VocabularyStore.StudyStatus;
 import com.example.englishvocabularyapp.ui.user.VocabularyStore.Word;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -112,10 +117,13 @@ final class FlashcardSessionLauncher {
                 R.color.primary,
                 words));
 
-        BottomSheetDialog sheet = new BottomSheetDialog(context);
         LayoutInflater inflater = LayoutInflater.from(context);
         View root = inflater.inflate(R.layout.dialog_flashcard_filter, null);
         android.widget.LinearLayout container = root.findViewById(R.id.optionsContainer);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(context)
+                .setView(root)
+                .create();
 
         for (Option option : options) {
             View row = inflater.inflate(R.layout.item_flashcard_filter, container, false);
@@ -135,21 +143,22 @@ final class FlashcardSessionLauncher {
             count.setTextColor(context.getColor(option.pillTextColor));
 
             row.setOnClickListener(v -> {
-                sheet.dismiss();
+                dialog.dismiss();
                 startFlashcard(context, store, option.words, safeType, safeName);
             });
             container.addView(row);
         }
 
-        root.findViewById(R.id.btnCancel).setOnClickListener(v -> sheet.dismiss());
-        sheet.setContentView(root);
-        if (sheet.getWindow() != null) {
-            View bottomSheet = sheet.findViewById(com.google.android.material.R.id.design_bottom_sheet);
-            if (bottomSheet != null) {
-                bottomSheet.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        root.findViewById(R.id.btnCancel).setOnClickListener(v -> dialog.dismiss());
+        dialog.setOnShowListener(shown -> {
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                int horizontalMargin = Math.round(20 * context.getResources().getDisplayMetrics().density);
+                int width = context.getResources().getDisplayMetrics().widthPixels - horizontalMargin * 2;
+                dialog.getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
             }
-        }
-        sheet.show();
+        });
+        dialog.show();
     }
 
     private static void startFlashcard(Context context, VocabularyStore store, List<Word> selection,

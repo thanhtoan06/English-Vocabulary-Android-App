@@ -188,10 +188,11 @@ public class VocabularySourcesActivity extends AppCompatActivity {
 
     private List<Row> buildRows() {
         List<Row> result = new ArrayList<>();
+        List<Word> allWords = store.allWords();
 
         if (!practice) {
             result.add(Row.header(getString(R.string.vocabulary_difficult_section)));
-            List<Word> difficult = store.difficultWords(store.allWords());
+            List<Word> difficult = store.difficultWords(allWords);
             if (difficult.isEmpty()) {
                 result.add(Row.header(getString(R.string.vocabulary_difficult_empty)));
             } else {
@@ -204,7 +205,7 @@ public class VocabularySourcesActivity extends AppCompatActivity {
                             R.drawable.ic_folder, R.drawable.bg_peach, R.color.warning);
                 }
                 Map<String, List<Word>> difficultTopics = new LinkedHashMap<>();
-                for (Word word : store.difficultWords(store.words)) {
+                for (Word word : difficult) {
                     difficultTopics.computeIfAbsent(word.topic, ignored -> new ArrayList<>()).add(word);
                 }
                 for (Map.Entry<String, List<Word>> topic : difficultTopics.entrySet()) {
@@ -220,7 +221,7 @@ public class VocabularySourcesActivity extends AppCompatActivity {
                 store.dailyWords(store.dayIndex()),
                 R.drawable.ic_calendar, R.drawable.bg_tint, R.color.primary);
         addSource(suggested, "library", getString(R.string.vocabulary_source_library),
-                store.allWords(),
+                allWords,
                 R.drawable.ic_book, R.drawable.bg_tint, R.color.primary);
         addSource(suggested, "favorites", getString(R.string.vocabulary_source_favorites),
                 store.savedWords(VocabularyStore.FAVORITES),
@@ -236,7 +237,7 @@ public class VocabularySourcesActivity extends AppCompatActivity {
         addSection(result, R.string.vocabulary_section_decks, decks);
 
         Map<String, List<Word>> topics = new LinkedHashMap<>();
-        for (Word word : store.words) {
+        for (Word word : allWords) {
             topics.computeIfAbsent(word.topic, key -> new ArrayList<>()).add(word);
         }
         List<Row> topicRows = new ArrayList<>();

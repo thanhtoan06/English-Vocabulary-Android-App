@@ -230,7 +230,8 @@ public class VocabularyWordDetailActivity extends AppCompatActivity {
         boolean fromDeck = deckKey != null;
         binding.btnAddToDeck.setVisibility(fromDeck ? View.GONE : View.VISIBLE);
         binding.personalActions.setVisibility(fromDeck ? View.VISIBLE : View.GONE);
-        binding.btnEditPersonal.setVisibility(fromDeck ? View.VISIBLE : View.GONE);
+        binding.btnEditPersonal.setVisibility(
+                fromDeck && VocabularyStore.isPersonalWord(word) ? View.VISIBLE : View.GONE);
         binding.btnRemoveFromDeck.setVisibility(fromDeck ? View.VISIBLE : View.GONE);
     }
 
@@ -341,7 +342,7 @@ public class VocabularyWordDetailActivity extends AppCompatActivity {
     }
 
     private void editPersonalWord() {
-        if (deckKey == null || word == null) return;
+        if (deckKey == null || !VocabularyStore.isPersonalWord(word)) return;
         wordEditorLauncher.launch(VocabularyWordEditorActivity.intent(this, deckKey, word));
     }
 

@@ -413,12 +413,19 @@ final class VocabularyStore {
         return result;
     }
 
+    static boolean isPersonalWord(Word word) {
+        return word != null && word.id.startsWith("@custom:");
+    }
+
     void savePersonalWord(String deck, Word existing, String english, String meaning, String ipa,
             String part, String exampleEn, String exampleVi) throws IOException {
         synchronized (data) {
             Map<String, Object> row = data.get(deck);
             if (row == null) throw new IOException("Bộ từ đã bị xóa.");
-            boolean editing = existing != null && existing.id.startsWith("@custom:");
+            if (existing != null && !isPersonalWord(existing)) {
+                throw new IOException("Chỉ có thể chỉnh sửa từ tự tạo.");
+            }
+            boolean editing = existing != null;
             if (!editing && allWords().size() >= VocabularyCsv.MAX_ROWS) throw new IOException("Kho từ đã đầy.");
             String id = editing ? existing.id : "@custom:" + UUID.randomUUID();
             if (part.isEmpty()) throw new IOException("Vui lòng nhập loại từ.");

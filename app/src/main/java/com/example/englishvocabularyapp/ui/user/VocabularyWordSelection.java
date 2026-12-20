@@ -1,26 +1,33 @@
 package com.example.englishvocabularyapp.ui.user;
 
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.ArrayAdapter;
-import android.widget.CheckedTextView;
+import android.widget.CheckBox;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import androidx.appcompat.app.AlertDialog;
+
 import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.catalog.LearningCatalog;
 import com.example.englishvocabularyapp.ui.user.VocabularyStore.Word;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
+
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.Random;
+import java.util.Set;
 import java.util.function.Consumer;
 
 final class VocabularyWordSelection {
@@ -30,34 +37,55 @@ final class VocabularyWordSelection {
             List<Word> words, Set<String> initial, int target, Consumer<Set<String>> onApply) {
         Set<String> selected = new LinkedHashSet<>(initial);
         View root = activity.getLayoutInflater().inflate(R.layout.dialog_sang_pick_words, null);
+        TextView titleView = root.findViewById(R.id.sangPickerTitle);
+        titleView.setText(title);
         ListView list = root.findViewById(R.id.sangPickerList);
         TextInputEditText search = root.findViewById(R.id.sangPickerSearch);
         TextView count = root.findViewById(R.id.sangPickerCount);
         View all = root.findViewById(R.id.sangPickerAll);
-        TextView randomButton = root.findViewById(R.id.sangPickerRandom);
+        MaterialButton randomButton = root.findViewById(R.id.sangPickerRandom);
+        View cancelButton = root.findViewById(R.id.sangPickerCancel);
+        View doneButton = root.findViewById(R.id.sangPickerDone);
         randomButton.setVisibility(View.VISIBLE);
+
         Runnable updateCount = () -> {
             int inDeck = count(words, selected);
             int remaining = target > 0 ? Math.max(0, target - selected.size()) : Integer.MAX_VALUE;
             int available = words.size() - inDeck;
-            count.setText(target > 0 ? activity.getString(R.string.sang_target_progress, selected.size(), target)
-                    : activity.getString(R.string.sang_source_row_count, inDeck, words.size()));
+            count.setText(target > 0
+                    ? selected.size() + "/" + target + " từ"
+                    : inDeck + "/" + words.size() + " từ");
+            boolean isFull = target > 0 && selected.size() >= target;
+            count.setBackgroundResource(isFull
+                    ? R.drawable.bg_sang_widget_ipa_pill : R.drawable.bg_sang_widget_icon_blue);
+            count.setTextColor(activity.getColor(isFull ? R.color.secondary : R.color.header_background));
             all.setEnabled(available > 0 && available <= remaining);
+            all.setAlpha(all.isEnabled() ? 1f : 0.45f);
             randomButton.setEnabled(available > 0 && remaining > 0);
+            randomButton.setAlpha(randomButton.isEnabled() ? 1f : 0.45f);
             randomButton.setText(target > 0
-                    ? activity.getString(R.string.sang_pick_random_count, Math.min(available, remaining))
-                    : activity.getString(R.string.sang_pick_random));
+                    ? "Ngẫu nhiên (" + Math.min(available, remaining) + ")"
+                    : "Ngẫu nhiên");
         };
-        ArrayAdapter<Word> adapter = new ArrayAdapter<Word>(activity, android.R.layout.simple_list_item_multiple_choice,
-                new ArrayList<>(words)) {
+
+        ArrayAdapter<Word> adapter = new ArrayAdapter<Word>(activity,
+                R.layout.item_sang_picker_word, new ArrayList<>(words)) {
             @Override public View getView(int position, View recycled, ViewGroup parent) {
-                CheckedTextView row = recycled == null ? (CheckedTextView) LayoutInflater.from(activity)
-                        .inflate(android.R.layout.simple_list_item_multiple_choice, parent, false)
-                        : (CheckedTextView) recycled;
+                View row = recycled == null ? LayoutInflater.from(activity)
+                        .inflate(R.layout.item_sang_picker_word, parent, false) : recycled;
                 Word word = getItem(position);
                 if (word != null) {
-                    row.setText(word.english + "  ·  " + word.summary());
-                    row.setChecked(selected.contains(word.id));
+                    boolean isChecked = selected.contains(word.id);
+                    TextView wordText = row.findViewById(R.id.sangPickerWord);
+                    TextView meaningText = row.findViewById(R.id.sangPickerMeaning);
+                    CheckBox checkBox = row.findViewById(R.id.sangPickerCheck);
+                    View rowRoot = row.findViewById(R.id.sangPickerRowRoot);
+                    wordText.setText(word.english);
+                    meaningText.setText(word.summary());
+                    checkBox.setChecked(isChecked);
+                    rowRoot.setBackgroundResource(isChecked
+                            ? R.drawable.bg_sang_picker_row_selected
+                            : R.drawable.bg_sang_picker_row);
                 }
                 return row;
             }
@@ -74,9 +102,18 @@ final class VocabularyWordSelection {
                 }
                 selected.add(word.id);
             }
-            ((CheckedTextView) row).setChecked(selected.contains(word.id));
+            boolean isChecked = selected.contains(word.id);
+            CheckBox checkBox = row.findViewById(R.id.sangPickerCheck);
+            View rowRoot = row.findViewById(R.id.sangPickerRowRoot);
+            if (checkBox != null) checkBox.setChecked(isChecked);
+            if (rowRoot != null) {
+                rowRoot.setBackgroundResource(isChecked
+                        ? R.drawable.bg_sang_picker_row_selected
+                        : R.drawable.bg_sang_picker_row);
+            }
             updateCount.run();
         });
+
         all.setOnClickListener(view -> {
             for (Word word : words) selected.add(word.id);
             adapter.notifyDataSetChanged();
@@ -119,7 +156,9 @@ final class VocabularyWordSelection {
                 String query = LearningCatalog.searchKey(text.toString());
                 List<Word> found = new ArrayList<>();
                 for (Word word : words) {
-                    if (LearningCatalog.searchKey(word.english + " " + word.summary()).contains(query)) found.add(word);
+                    if (LearningCatalog.searchKey(word.english + " " + word.summary()).contains(query)) {
+                        found.add(word);
+                    }
                 }
                 adapter.setNotifyOnChange(false);
                 adapter.clear();
@@ -129,15 +168,25 @@ final class VocabularyWordSelection {
             @Override public void afterTextChanged(Editable text) {}
         });
         updateCount.run();
-        AlertDialog dialog = new MaterialAlertDialogBuilder(activity).setTitle(title).setView(root)
-                .setNegativeButton(R.string.catalog_cancel, null)
-                .setPositiveButton(R.string.sang_source_done, (shown, which) -> onApply.accept(selected))
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(activity)
+                .setView(root)
                 .create();
+        cancelButton.setOnClickListener(view -> dialog.dismiss());
+        doneButton.setOnClickListener(view -> {
+            dialog.dismiss();
+            onApply.accept(selected);
+        });
         dialog.setOnShowListener(shown -> {
             root.setFocusableInTouchMode(true);
             root.requestFocus();
-            if (dialog.getWindow() != null) dialog.getWindow().setSoftInputMode(
-                    android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
+                int horizontalMargin = Math.round(18 * activity.getResources().getDisplayMetrics().density);
+                int width = activity.getResources().getDisplayMetrics().widthPixels - horizontalMargin * 2;
+                dialog.getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+            }
         });
         dialog.show();
     }

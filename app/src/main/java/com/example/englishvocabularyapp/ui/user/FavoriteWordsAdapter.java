@@ -49,9 +49,12 @@ final class FavoriteWordsAdapter extends ArrayAdapter<Word> {
         row.btnSpeakWord.setContentDescription(
                 context.getString(R.string.saved_play) + " " + word.english);
         row.btnSpeakWord.setOnClickListener(view -> onSpeak.accept(word));
-        VocabularyWordAdapter.bindSaveButton(context, row.btnSaveWord, store, word, onRemove);
+        row.btnSaveWord.setVisibility(View.GONE);
         row.btnEditWord.setVisibility(View.GONE);
-        row.btnDeleteWord.setVisibility(View.GONE);
+        row.btnDeleteWord.setVisibility(View.VISIBLE);
+        row.btnDeleteWord.setContentDescription(
+                context.getString(R.string.saved_remove) + " " + word.english);
+        row.btnDeleteWord.setOnClickListener(view -> onRemove.accept(word));
         row.btnDetails.setVisibility(View.VISIBLE);
         row.btnDetails.setOnClickListener(onDetails == null
                 ? null : view -> onDetails.accept(word));

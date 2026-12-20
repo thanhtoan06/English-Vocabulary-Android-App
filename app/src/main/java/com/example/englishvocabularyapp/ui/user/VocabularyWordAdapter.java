@@ -109,12 +109,15 @@ final class VocabularyWordAdapter extends ArrayAdapter<Word> {
             speaker.speak(word.english, false);
         });
         bindSaveButton(getContext(), row.btnSaveWord, store, word, null);
-        boolean editable = onEdit != null || onDelete != null;
-        row.btnEditWord.setVisibility(onEdit != null ? View.VISIBLE : View.GONE);
+        boolean canEdit = onEdit != null && VocabularyStore.isPersonalWord(word);
+        boolean hasActions = canEdit || onDelete != null;
+        row.btnEditWord.setVisibility(canEdit ? View.VISIBLE : View.GONE);
         row.btnDeleteWord.setVisibility(onDelete != null ? View.VISIBLE : View.GONE);
-        row.btnDetails.setVisibility(editable ? View.GONE : View.VISIBLE);
-        if (onEdit != null) {
+        row.btnDetails.setVisibility(hasActions ? View.GONE : View.VISIBLE);
+        if (canEdit) {
             row.btnEditWord.setOnClickListener(view -> onEdit.accept(word));
+        } else {
+            row.btnEditWord.setOnClickListener(null);
         }
         if (onDelete != null) {
             row.btnDeleteWord.setOnClickListener(view -> onDelete.accept(word));

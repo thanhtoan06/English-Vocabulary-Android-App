@@ -413,14 +413,32 @@ public class PracticeSessionActivity extends AppCompatActivity {
 
     private void buildRounds() {
         rounds.clear();
-        for (int start = 0; start < sessionWords.size(); start += PAIRS_PER_ROUND) {
-            rounds.add(new ArrayList<>(sessionWords.subList(start,
-                    Math.min(start + PAIRS_PER_ROUND, sessionWords.size()))));
+        List<Word> pending = new ArrayList<>(sessionWords);
+        while (!pending.isEmpty()) {
+            List<Word> currentRound = new ArrayList<>();
+            List<Word> deferred = new ArrayList<>();
+            Set<String> meanings = new HashSet<>();
+            for (Word word : pending) {
+                String meaning = PracticeQuestion.normalize(word.summary());
+                if (currentRound.size() < PAIRS_PER_ROUND && meanings.add(meaning)) {
+                    currentRound.add(word);
+                } else {
+                    deferred.add(word);
+                }
+            }
+            rounds.add(currentRound);
+            pending = deferred;
         }
-        // Tránh vòng cuối chỉ có 1 từ: gộp vào vòng trước.
         if (rounds.size() > 1 && rounds.get(rounds.size() - 1).size() == 1) {
-            List<Word> lone = rounds.remove(rounds.size() - 1);
-            rounds.get(rounds.size() - 1).addAll(lone);
+            List<Word> lastRound = rounds.get(rounds.size() - 1);
+            List<Word> previousRound = rounds.get(rounds.size() - 2);
+            String lastMeaning = PracticeQuestion.normalize(lastRound.get(0).summary());
+            for (int i = previousRound.size() - 1; i >= 0; i--) {
+                if (!lastMeaning.equals(PracticeQuestion.normalize(previousRound.get(i).summary()))) {
+                    lastRound.add(previousRound.remove(i));
+                    break;
+                }
+            }
         }
     }
 
@@ -443,13 +461,13 @@ public class PracticeSessionActivity extends AppCompatActivity {
         binding.colMeaning.removeAllViews();
 
         List<Word> left = new ArrayList<>(words);
-        List<Word> right = new ArrayList<>(words);
         Collections.shuffle(left, random);
-        Collections.shuffle(right, random);
         for (Word word : left) {
             MaterialButton button = pairButton(binding.colEnglish, word.english);
             button.setOnClickListener(view -> onLeft(button, word));
         }
+        List<Word> right = new ArrayList<>(words);
+        Collections.shuffle(right, random);
         for (Word word : right) {
             MaterialButton button = pairButton(binding.colMeaning, word.summary());
             button.setOnClickListener(view -> onRight(button, word, words.size()));
@@ -485,7 +503,7 @@ public class PracticeSessionActivity extends AppCompatActivity {
         selectedButton = null;
         selectedWord = null;
 
-        if (picked.summary().equals(word.summary())) {
+        if (picked.id.equals(word.id)) {
             style(left, CORRECT);
             style(button, CORRECT);
             matchedButtons.add(left);
