@@ -47,6 +47,7 @@ public final class LearningData {
 
     private final Map<String, Map<String, Object>> rows = new LinkedHashMap<>();
     private final Map<String, Long> pending = new LinkedHashMap<>();
+    private final Set<String> receivedGroups = new HashSet<>();
     private final Set<String> syncedGroups = new HashSet<>();
     private final List<ListenerRegistration> subscriptions = new ArrayList<>();
     private final Set<Runnable> callbacks = new HashSet<>();
@@ -136,6 +137,10 @@ public final class LearningData {
 
     synchronized boolean isSynced(String group) {
         return syncedGroups.contains(group);
+    }
+
+    synchronized boolean hasSnapshot(String group) {
+        return receivedGroups.contains(group);
     }
 
     synchronized boolean awaitSynced(List<String> groups, long timeoutMillis) throws InterruptedException {
@@ -229,7 +234,7 @@ public final class LearningData {
 
     private synchronized void receive(String group, QuerySnapshot snapshot) {
         if (stopped || !uid.equals(firebase.getCurrentUid())) return;
-        boolean firstSnapshot = !syncedGroups.contains(group);
+        boolean firstSnapshot = receivedGroups.add(group);
         boolean fromServer = !snapshot.getMetadata().isFromCache()
                 && !snapshot.getMetadata().hasPendingWrites();
         if (fromServer && syncedGroups.add(group)) notifyAll();

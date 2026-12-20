@@ -98,7 +98,7 @@
     <string name="missing_word">Chưa có dữ liệu từ vựng</string>
     <string name="learning_overview">Tổng quan học tập</string>
     <string name="words_mastered">Từ đã thuộc</string>
-    <string name="words_today">Từ hôm nay</string>
+    <string name="words_today">Đã ôn hôm nay</string>
     <string name="accuracy">Độ chính xác</string>
     <string name="joined_placeholder">Ngày tham gia: —</string>
     <string name="days_placeholder">— ngày</string>

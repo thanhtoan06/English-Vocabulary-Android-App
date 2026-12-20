@@ -5,6 +5,12 @@ import android.content.*;
 import android.os.Build;
 import android.util.Log;
 import androidx.core.app.NotificationCompat;
+import androidx.work.Constraints;
+import androidx.work.Data;
+import androidx.work.ExistingWorkPolicy;
+import androidx.work.NetworkType;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.WorkManager;
 import com.example.englishvocabularyapp.MainActivity;
 import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.utils.Constants;
@@ -12,6 +18,7 @@ import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.google.firebase.firestore.DocumentSnapshot;
 import java.util.Calendar;
 import java.util.TimeZone;
+import java.util.concurrent.TimeUnit;
 
 public class SangReminderReceiver extends BroadcastReceiver {
     static final String CHANNEL = "daily_learning";
@@ -176,14 +183,35 @@ public class SangReminderReceiver extends BroadcastReceiver {
 
         if (uid != null && uid.equals(prefs.getString(SETTINGS_UID, null))
                 && prefs.getBoolean("enabled", false) && canDeliver(context)) {
-            NotificationManager manager = context.getSystemService(NotificationManager.class);
-            PendingIntent open = PendingIntent.getActivity(context, 81, new Intent(context, MainActivity.class),
-                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-            manager.notify(82, new NotificationCompat.Builder(context, CHANNEL)
-                    .setSmallIcon(R.drawable.ic_notifications).setContentTitle(context.getString(R.string.sang_reminder_notice_title))
-                    .setContentText(context.getString(R.string.sang_reminder_notice_body))
-                    .setContentIntent(open).setAutoCancel(true).build());
+            String date = StudyClock.date(System.currentTimeMillis());
+            Constraints constraints = new Constraints.Builder()
+                    .setRequiredNetworkType(NetworkType.CONNECTED)
+                    .build();
+            OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(DailyGoalReminderWorker.class)
+                    .setConstraints(constraints)
+                    .setInputData(new Data.Builder().putString("uid", uid).putString("date", date).build())
+                    .setBackoffCriteria(androidx.work.BackoffPolicy.EXPONENTIAL,
+                            1, TimeUnit.MINUTES)
+                    .build();
+            WorkManager.getInstance(context.getApplicationContext()).enqueueUniqueWork(
+                    "daily_goal_reminder_" + uid + "_" + date,
+                    ExistingWorkPolicy.KEEP, request);
         }
         schedule(context);
+    }
+
+    static void notifyReminder(Context context) {
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        PendingIntent open = PendingIntent.getActivity(context, 81,
+                new Intent(context, MainActivity.class),
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        manager.notify(82, new NotificationCompat.Builder(context, CHANNEL)
+                .setSmallIcon(R.drawable.ic_notifications)
+                .setContentTitle(context.getString(R.string.sang_reminder_notice_title))
+                .setContentText(context.getString(R.string.sang_reminder_notice_body))
+                .setContentIntent(open)
+                .setOnlyAlertOnce(true)
+                .setAutoCancel(true)
+                .build());
     }
 }

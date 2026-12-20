@@ -24,6 +24,7 @@ import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.example.englishvocabularyapp.utils.ImageUtils;
 import com.example.englishvocabularyapp.utils.WordSpeaker;
 import com.google.firebase.firestore.ListenerRegistration;
+import org.json.JSONArray;
 
 import java.util.Locale;
 import java.util.List;
@@ -38,6 +39,8 @@ public class UserHomeActivity extends AppCompatActivity {
     private int currentGoalMinutes = Constants.DEFAULT_DAILY_GOAL_MINUTES;
     private long studiedMillis;
     private boolean goalMetToday;
+    private boolean todayProgressLoaded;
+    private boolean todayProgressError;
     private ListenerRegistration profile;
     private ListenerRegistration progress;
     private final Runnable nextDay = () -> {
@@ -165,6 +168,7 @@ public class UserHomeActivity extends AppCompatActivity {
         }
         binding.tvStatMastered.setText(String.valueOf(vocabularyStore.reviewed(true).size()));
         binding.tvStatTodayWords.setText(String.valueOf(vocabularyStore.reviewed(false).size()));
+        updateTodayAccuracy();
         List<VocabularyStore.Word> dueWords = vocabularyStore.dueWords();
         int overdueCount = 0;
         for (VocabularyStore.Word word : dueWords) {
@@ -278,24 +282,53 @@ public class UserHomeActivity extends AppCompatActivity {
         long now = System.currentTimeMillis();
         studiedMillis = 0;
         goalMetToday = false;
+        todayProgressLoaded = false;
+        todayProgressError = false;
         renderGoalProgress();
         progress = DailyLearning.observe(now, (day, error) -> {
-            if (day == null || error != null) return;
+            if (day == null || error != null) {
+                todayProgressLoaded = true;
+                todayProgressError = true;
+                renderGoalProgress();
+                return;
+            }
+            todayProgressLoaded = true;
+            todayProgressError = false;
             studiedMillis = day.studiedMillis;
             goalMetToday = day.goalMet;
             renderGoalProgress();
-            long totalReviews = day.forgot + day.hard + day.remembered;
-            if (totalReviews > 0) {
-                int accuracy = (int) Math.round(day.remembered * 100.0 / totalReviews);
-                binding.tvStatAccuracy.setText(accuracy + "%");
-            } else {
-                binding.tvStatAccuracy.setText(R.string.placeholder_percent);
-            }
         });
         binding.getRoot().postDelayed(nextDay, StudyClock.untilMidnight(now));
     }
 
+    private void updateTodayAccuracy() {
+        String uid = firebaseManager.getCurrentUid();
+        if (uid == null || vocabularyStore == null) return;
+        JSONArray exams = SangExamActivity.history(this, uid);
+        LearningStatistics.Accuracy accuracy = LearningStatistics.accuracy(
+                exams, vocabularyStore.data.list(LearningData.PRACTICE),
+                StudyClock.date(System.currentTimeMillis()));
+        long total = accuracy.totalQuestions();
+        if (total == 0) {
+            binding.tvStatAccuracy.setText(R.string.placeholder_percent);
+            return;
+        }
+        int percent = (int) Math.round(accuracy.correctQuestions() * 100.0 / total);
+        binding.tvStatAccuracy.setText(percent + "%");
+    }
+
     private void renderGoalProgress() {
+        if (!todayProgressLoaded || todayProgressError) {
+            binding.progressGoal.setProgressCompat(0, false);
+            binding.tvGoalPercent.setText(R.string.placeholder_percent);
+            binding.tvGoalMinutes.setText("— / " + currentGoalMinutes + " phút");
+            binding.tvGoalStatus.setText(todayProgressError
+                    ? "Không tải được tiến độ hôm nay. Kiểm tra kết nối."
+                    : "Đang tải tiến độ hôm nay…");
+            resetGoalStatusStyle();
+            renderStreakChip();
+            return;
+        }
         long goal = currentGoalMinutes * 60000L;
         int percent = (int) Math.min(100L, studiedMillis * 100 / goal);
         binding.progressGoal.setProgressCompat(percent, true);

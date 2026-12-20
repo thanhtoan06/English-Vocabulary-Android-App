@@ -21,11 +21,11 @@ abstract class SangActivity extends AppCompatActivity {
     int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
 
     void screen(String title) {
-        screen(title, true);
+        screen(title, true, false);
     }
 
     void screen(String title, boolean showBack) {
-        screen(title, showBack, true);
+        screen(title, showBack, false);
     }
 
     void screen(String title, boolean showBack, boolean showBottomNav) {

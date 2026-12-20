@@ -28,10 +28,10 @@
     <string name="sang_reminder_time_label">Giờ nhắc · %1$s</string>
     <string name="sang_reminder_open_permissions">Mở cài đặt thông báo</string>
     <string name="sang_reminder_blocked">Thông báo đang bị tắt trong cài đặt Android.</string>
-    <string name="sang_reminder_on">Đang nhắc hằng ngày theo giờ của thiết bị.</string>
+    <string name="sang_reminder_on">Sẽ nhắc nếu bạn chưa hoàn thành mục tiêu hôm nay.</string>
     <string name="sang_reminder_off">Nhắc học đang tắt.</string>
     <string name="sang_reminder_notice_title">Đến giờ học từ vựng</string>
-    <string name="sang_reminder_notice_body">Mở ứng dụng để tiếp tục mục tiêu hôm nay.</string>
+    <string name="sang_reminder_notice_body">Hoàn thành mục tiêu hôm nay để duy trì chuỗi học.</string>
     <string name="sang_reminder_profile_hint">Bật nhắc hằng ngày và chọn giờ</string>
     <string name="sang_widget_profile_hint">Xem trước và thêm Từ vựng của ngày</string>
     <string name="sang_widget_name">Từ vựng của ngày</string>
