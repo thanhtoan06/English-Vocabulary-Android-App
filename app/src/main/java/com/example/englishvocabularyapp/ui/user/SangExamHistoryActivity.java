@@ -50,19 +50,23 @@ public class SangExamHistoryActivity extends SangActivity {
 
     private void showHistory() {
         selected = -1;
-        screen("Lịch sử thi thử");
+        screen(getString(R.string.sang_exam_history_title));
         if (history.length() == 0) {
-            LinearLayout empty = section("Chưa có bài thi");
-            text(empty, "Kết quả và đáp án sẽ xuất hiện ở đây sau khi bạn nộp bài.");
+            LinearLayout empty = section(getString(R.string.sang_exam_empty_history_title),
+                    R.color.primary_light, R.drawable.art_exam);
+            text(empty, getString(R.string.sang_exam_empty_history_description));
             button(empty, getString(R.string.mock_test), true, () -> open(SangExamActivity.class));
             return;
         }
-        title(history.length() + " bài đã nộp");
+        title(getString(R.string.sang_exam_history_count, history.length()));
         for (int i = history.length() - 1; i >= 0; i--) {
             JSONObject record = history.optJSONObject(i);
             if (record == null) continue;
             int position = i;
             String source = record.optString("mode");
+            if (getString(R.string.sang_exam_legacy_training_title).equals(source)) {
+                source = getString(R.string.sang_training_exam_title);
+            }
             String date = DateFormat.getDateTimeInstance().format(new Date(record.optLong("time")));
             actionCard(R.drawable.ic_assignment, record.optString("score"),
                     source.isEmpty() ? date : source + " · " + date,
@@ -72,7 +76,7 @@ public class SangExamHistoryActivity extends SangActivity {
 
     private void showRecord(int position, JSONObject record) {
         selected = position;
-        screen("Chi tiết đáp án");
+        screen(getString(R.string.sang_exam_answer_detail_title));
         title(record.optString("score"));
         SangExamReview.render(this, record.optJSONArray("rows"));
     }

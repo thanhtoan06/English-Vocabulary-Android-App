@@ -196,13 +196,13 @@ public class SangProgressActivity extends SangActivity {
         addMilestoneTile(milestonesRow, R.drawable.ic_chart, "Lượt luyện",
                 learningDataReady ? String.valueOf(practice.size()) : "…",
                 R.color.header_background, 0xFFF1F4FC, false);
-        addMilestoneTile(milestonesRow, R.drawable.ic_assignment, "Bài thi",
+        addMilestoneTile(milestonesRow, R.drawable.ic_assignment, "Bài kiểm tra",
                 learningDataReady ? String.valueOf(exams.length()) : "…",
                 R.color.stats_warning, 0xFFFDF5EB, true);
         overview.addView(milestonesRow, milestonesLayout);
 
         if (!learningDataReady) {
-            statusBanner(overview, "Đang đồng bộ tiến độ, bài luyện tập và lịch sử thi…",
+            statusBanner(overview, "Đang đồng bộ tiến độ, bài luyện tập và lịch sử kiểm tra…",
                     0xFFF8FAFC, 0xFFE6EAF2, R.color.stats_muted);
         } else if (!learningDataSynced) {
             statusBanner(overview, "Đang hiển thị bản sao cục bộ; dữ liệu sẽ tự cập nhật khi có mạng.",
@@ -676,7 +676,7 @@ public class SangProgressActivity extends SangActivity {
         long total = accuracy.totalQuestions();
         if (total == 0) {
             statusBanner(section,
-                    "Chưa có kết quả. Hoàn thành một lượt luyện tập hoặc bài thi để xem thống kê.",
+                    "Chưa có kết quả. Hoàn thành một lượt luyện tập hoặc bài kiểm tra để xem thống kê.",
                     0xFFF8FAFC, 0xFFE6EAF2, R.color.stats_muted);
             return;
         }
