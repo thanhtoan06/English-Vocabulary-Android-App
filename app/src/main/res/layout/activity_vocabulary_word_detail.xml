@@ -168,27 +168,49 @@
                             app:iconSize="20dp" />
 
                         <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnSave"
+                            android:id="@+id/btnSpeakSlow"
                             style="@style/Widget.Material3.Button.TonalButton"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="10dp"
                             android:layout_weight="1"
+                            android:contentDescription="@string/speak_slow"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
                             android:minHeight="48dp"
                             android:stateListAnimator="@animator/press_feedback"
-                            android:text="@string/word_detail_save_short"
-                            android:textColor="@color/warning"
+                            android:text="@string/speak_slow"
+                            android:textColor="@color/secondary"
                             android:textSize="14sp"
                             android:textStyle="bold"
-                            app:backgroundTint="@color/peach"
+                            app:backgroundTint="@color/mint"
                             app:cornerRadius="14dp"
-                            app:icon="@drawable/ic_star_outline"
+                            app:icon="@drawable/ic_volume_up"
                             app:iconGravity="textStart"
                             app:iconSize="20dp"
-                            app:iconTint="@color/warning" />
+                            app:iconTint="@color/secondary" />
                     </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSave"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minHeight="48dp"
+                        android:stateListAnimator="@animator/press_feedback"
+                        android:text="@string/word_detail_save_short"
+                        android:textColor="@color/warning"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/peach"
+                        app:cornerRadius="14dp"
+                        app:icon="@drawable/ic_star_outline"
+                        app:iconGravity="textStart"
+                        app:iconSize="20dp"
+                        app:iconTint="@color/warning" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
