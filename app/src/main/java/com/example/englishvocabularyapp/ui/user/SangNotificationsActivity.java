@@ -4,41 +4,61 @@ import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.content.pm.PackageManager;
 import android.provider.Settings;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
+import com.example.englishvocabularyapp.R;
+import com.example.englishvocabularyapp.catalog.CatalogRepository;
+import com.example.englishvocabularyapp.databinding.ActivitySangNotificationsBinding;
+import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
-import android.widget.TextView;
-import android.widget.LinearLayout;
-import com.example.englishvocabularyapp.catalog.CatalogRepository;
-import com.example.englishvocabularyapp.R;
-import com.example.englishvocabularyapp.catalog.LearningCatalog;
-import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.google.firebase.firestore.ListenerRegistration;
-import java.util.*;
+
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.List;
 
 public class SangNotificationsActivity extends SangActivity {
     private static final String PROFILE_SETTINGS = "profile_reminder_settings";
     private static final String TIME_PICKER = "reminder_time_picker";
+    private static final String REMINDER_PREF_ID = "reminder";
     private SharedPreferences prefs;
     private int hour, minute;
     private TextView clock;
     private TextView status;
     private MaterialSwitch enabled;
     private MaterialButton permissionSettings;
-    private boolean binding;
+    private boolean bindingSwitch;
     private boolean profileSettings;
     private ListenerRegistration listener;
-    private LinearLayout inbox;
     private String uid;
+    private ActivitySangNotificationsBinding ui;
+    private VocabularyStore store;
+    private boolean showUnreadOnly;
+    private final Runnable refreshInboxListener = this::renderInbox;
     private final ActivityResultLauncher<String> notificationPermission = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), granted -> {
                 if (enabled != null) changeReminder(granted && SangReminderReceiver.canDeliver(this));
@@ -56,8 +76,197 @@ public class SangNotificationsActivity extends SangActivity {
         uid = FirebaseManager.getInstance().getCurrentUid();
         if (uid == null) { finish(); return; }
         prefs = SangReminderReceiver.settings(this);
-        hour = prefs.getInt("hour", 19); minute = prefs.getInt("minute", 0);
-        screen(profileSettings ? getString(R.string.reminders_title) : getString(R.string.sang_notifications_title));
+        hour = prefs.getInt("hour", 19);
+        minute = prefs.getInt("minute", 0);
+        syncReminderFromCloud();
+
+        if (profileSettings) {
+            setupReminderSettings();
+            return;
+        }
+        setupInbox();
+    }
+
+    private void setupInbox() {
+        WindowCompat.enableEdgeToEdge(getWindow());
+        new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightStatusBars(false);
+        ui = ActivitySangNotificationsBinding.inflate(getLayoutInflater());
+        setContentView(ui.getRoot());
+
+        ViewCompat.setOnApplyWindowInsetsListener(ui.headerBar, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(v.getPaddingLeft(),
+                    bars.top + getResources().getDimensionPixelSize(R.dimen.header_padding),
+                    v.getPaddingRight(), v.getPaddingBottom());
+            return insets;
+        });
+
+        store = new VocabularyStore(this);
+        ui.btnBack.setOnClickListener(v -> finish());
+        ui.btnReminderSettings.setOnClickListener(v -> startActivity(settingsIntent(this)));
+        ui.btnClearAll.setOnClickListener(v -> confirmClearAll());
+        ui.tvMarkAllRead.setOnClickListener(v -> {
+            NotificationInbox.markAllRead(this, uid);
+            renderInbox();
+        });
+        ui.chipGroupFilter.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            showUnreadOnly = checkedIds.contains(R.id.chipUnread);
+            renderInbox();
+        });
+
+        listener = CatalogRepository.watch(this, () -> {
+            trackCatalog(this, uid);
+            syncAndRender();
+        });
+        syncAndRender();
+    }
+
+    private void syncAndRender() {
+        if (ui == null || store == null || !uid.equals(FirebaseManager.getInstance().getCurrentUid())) return;
+        store.reload();
+        trackCatalog(this, uid);
+        NotificationInbox.syncDaily(this, uid, store);
+        renderInbox();
+    }
+
+    private void renderInbox() {
+        if (ui == null) return;
+        List<NotificationInbox.Item> all = NotificationInbox.list(this, uid);
+        int unreadTotal = 0;
+        List<NotificationInbox.Item> visible = new ArrayList<>();
+        for (NotificationInbox.Item item : all) {
+            if (!item.read) unreadTotal++;
+            if (!showUnreadOnly || !item.read) visible.add(item);
+        }
+
+        ui.chipAll.setText("Tất cả (" + all.size() + ")");
+        ui.chipUnread.setText("Chưa xem (" + unreadTotal + ")");
+        ui.tvMarkAllRead.setVisibility(unreadTotal > 0 ? View.VISIBLE : View.GONE);
+        ui.btnClearAll.setVisibility(all.isEmpty() ? View.GONE : View.VISIBLE);
+
+        ui.layoutNotifications.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(this);
+        for (NotificationInbox.Item item : visible) {
+            View row = inflater.inflate(R.layout.item_notification, ui.layoutNotifications, false);
+            MaterialCardView card = row.findViewById(R.id.cardNotifItem);
+            ImageView icon = row.findViewById(R.id.ivNotifIcon);
+            View dot = row.findViewById(R.id.dotUnread);
+            TextView title = row.findViewById(R.id.tvNotifTitle);
+            TextView message = row.findViewById(R.id.tvNotifMessage);
+            TextView time = row.findViewById(R.id.tvNotifTime);
+            TextView toggleRead = row.findViewById(R.id.tvNotifToggleRead);
+            ImageButton deleteBtn = row.findViewById(R.id.btnDeleteNotif);
+
+            applyTypeIcon(icon, item.type);
+            title.setText(item.title);
+            message.setText(item.message);
+            time.setText(NotificationInbox.formatTime(item.timestamp));
+
+            if (item.read) {
+                card.setCardBackgroundColor(ContextCompat.getColor(this, R.color.surface));
+                card.setStrokeColor(ContextCompat.getColor(this, R.color.border));
+                dot.setVisibility(View.GONE);
+                title.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+                toggleRead.setText("Đánh dấu chưa xem");
+            } else {
+                card.setCardBackgroundColor(0xFFF3F6FF);
+                card.setStrokeColor(0xFFC9D4FF);
+                dot.setVisibility(View.VISIBLE);
+                title.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
+                toggleRead.setText("Đánh dấu đã xem");
+            }
+
+            toggleRead.setOnClickListener(v -> {
+                NotificationInbox.markRead(this, uid, item.id, !item.read);
+                renderInbox();
+            });
+
+            deleteBtn.setOnClickListener(v -> {
+                NotificationInbox.delete(this, uid, item.id);
+                renderInbox();
+            });
+
+            card.setOnClickListener(v -> {
+                if (!item.read) {
+                    NotificationInbox.markRead(this, uid, item.id, true);
+                }
+                openTarget(item.type);
+                renderInbox();
+            });
+
+            ui.layoutNotifications.addView(row);
+        }
+
+        boolean isEmpty = visible.isEmpty();
+        ui.layoutEmpty.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+        if (isEmpty) {
+            ui.tvEmptyTitle.setText(showUnreadOnly ? "Không còn thông báo chưa xem" : "Chưa có thông báo nào");
+            ui.tvEmptySubtitle.setText(showUnreadOnly
+                    ? "Bạn đã xem hết tất cả thông báo rồi."
+                    : "Thông báo ôn tập, mục tiêu, chuỗi học và chủ đề mới sẽ xuất hiện tại đây.");
+        }
+    }
+
+    private void applyTypeIcon(ImageView icon, String type) {
+        switch (type) {
+            case NotificationInbox.TYPE_GOAL:
+                icon.setImageResource(R.drawable.ic_fire);
+                icon.setBackgroundResource(R.drawable.bg_peach);
+                icon.clearColorFilter();
+                break;
+            case NotificationInbox.TYPE_TOPIC:
+                icon.setImageResource(R.drawable.ic_book);
+                icon.setBackgroundResource(R.drawable.bg_tint);
+                icon.setColorFilter(ContextCompat.getColor(this, R.color.primary));
+                break;
+            case NotificationInbox.TYPE_WOTD:
+                icon.setImageResource(R.drawable.ic_star);
+                icon.setBackgroundResource(R.drawable.bg_mint);
+                icon.setColorFilter(ContextCompat.getColor(this, R.color.secondary));
+                break;
+            default:
+                icon.setImageResource(R.drawable.ic_calendar);
+                icon.setBackgroundResource(R.drawable.bg_tint);
+                icon.setColorFilter(ContextCompat.getColor(this, R.color.primary));
+                break;
+        }
+    }
+
+    private void openTarget(String type) {
+        switch (type) {
+            case NotificationInbox.TYPE_DUE:
+                startActivity(VocabularyReviewActivity.intent(this, VocabularyReviewActivity.MODE_DUE));
+                break;
+            case NotificationInbox.TYPE_GOAL:
+                startActivity(new Intent(this, SangProgressActivity.class));
+                break;
+            case NotificationInbox.TYPE_TOPIC:
+                startActivity(new Intent(this, TopicsActivity.class));
+                break;
+            case NotificationInbox.TYPE_WOTD:
+                startActivity(DailyVocabularyActivity.intent(this));
+                break;
+            default:
+                break;
+        }
+    }
+
+    private void confirmClearAll() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Xóa tất cả thông báo?")
+                .setMessage("Toàn bộ thông báo trong hộp thư sẽ bị xóa.")
+                .setNegativeButton("Hủy", null)
+                .setPositiveButton("Xóa", (d, w) -> {
+                    NotificationInbox.deleteAll(this, uid);
+                    renderInbox();
+                })
+                .show();
+    }
+
+    private void setupReminderSettings() {
+        screen(getString(R.string.reminders_title));
         LinearLayout reminders = section(getString(R.string.sang_reminder_schedule), R.color.peach, R.drawable.art_target);
         enabled = new MaterialSwitch(this);
         enabled.setText(R.string.sang_reminder_daily);
@@ -70,7 +279,7 @@ public class SangNotificationsActivity extends SangActivity {
         permissionSettings = button(reminders, getString(R.string.sang_reminder_open_permissions),
                 false, this::openNotificationSettings);
         enabled.setOnCheckedChangeListener((view, on) -> {
-            if (binding) return;
+            if (bindingSwitch) return;
             if (!on || SangReminderReceiver.canDeliver(this)) {
                 changeReminder(on);
             } else {
@@ -87,19 +296,53 @@ public class SangNotificationsActivity extends SangActivity {
         MaterialTimePicker restored = (MaterialTimePicker) getSupportFragmentManager().findFragmentByTag(TIME_PICKER);
         if (restored != null) onTimeSelected(restored);
         updateDisplay();
-        if (!profileSettings) {
-            LinearLayout announcements = section("Chủ đề mới", R.color.primary_light);
-            inbox = new LinearLayout(this);
-            inbox.setOrientation(LinearLayout.VERTICAL);
-            announcements.addView(inbox);
-            renderCatalog();
-            listener = CatalogRepository.watch(this, this::renderCatalog);
-        }
     }
 
     @Override protected void onResume() {
         super.onResume();
-        if (enabled != null) updateDisplay();
+        if (profileSettings) {
+            syncReminderFromCloud();
+            if (enabled != null) updateDisplay();
+        } else {
+            if (store != null) store.data.observe(refreshInboxListener);
+            syncAndRender();
+        }
+    }
+
+    @Override protected void onPause() {
+        if (store != null) store.data.remove(refreshInboxListener);
+        super.onPause();
+    }
+
+    private void syncReminderFromCloud() {
+        LearningData data = LearningData.get(this);
+        if (data == null) return;
+        String prefKey = LearningData.key(LearningData.PREFERENCES, REMINDER_PREF_ID);
+        java.util.Map<String, Object> row = data.get(prefKey);
+        if (row != null) {
+            Object hourVal = row.get("hour");
+            Object minuteVal = row.get("minute");
+            boolean cloudEnabled = Boolean.TRUE.equals(row.get("enabled"));
+            if (hourVal instanceof Number) hour = ((Number) hourVal).intValue();
+            if (minuteVal instanceof Number) minute = ((Number) minuteVal).intValue();
+            prefs.edit()
+                    .putBoolean("enabled", cloudEnabled)
+                    .putInt("hour", hour)
+                    .putInt("minute", minute)
+                    .apply();
+            if (enabled != null) {
+                bindingSwitch = true;
+                enabled.setChecked(cloudEnabled);
+                bindingSwitch = false;
+            }
+            SangReminderReceiver.schedule(this);
+        } else if (prefs.contains("enabled") || prefs.contains("hour") || prefs.contains("minute")) {
+            data.put(prefKey, LearningData.fields(
+                    "enabled", prefs.getBoolean("enabled", false),
+                    "hour", (long) hour,
+                    "minute", (long) minute
+            ));
+        }
     }
 
     private void chooseTime() {
@@ -133,10 +376,15 @@ public class SangNotificationsActivity extends SangActivity {
     }
 
     private void changeReminder(boolean on) {
-        binding = true;
+        bindingSwitch = true;
         enabled.setChecked(on);
-        binding = false;
+        bindingSwitch = false;
         prefs.edit().putBoolean("enabled", on).putInt("hour", hour).putInt("minute", minute).apply();
+        LearningData data = LearningData.get(this);
+        if (data != null) {
+            data.put(LearningData.key(LearningData.PREFERENCES, REMINDER_PREF_ID),
+                    LearningData.fields("enabled", on, "hour", (long) hour, "minute", (long) minute));
+        }
         SangReminderReceiver.schedule(this);
         updateDisplay();
     }
@@ -160,42 +408,12 @@ public class SangNotificationsActivity extends SangActivity {
         }
     }
 
-    static void trackCatalog(android.content.Context context, String uid) {
-        LearningCatalog catalog = CatalogRepository.current();
-        if (catalog == null || uid == null) return;
-        SharedPreferences prefs = context.getSharedPreferences("sang_catalog_inbox", MODE_PRIVATE);
-        if (!prefs.contains(uid + ":seen")) {
-            prefs.edit().putStringSet(uid + ":seen", new HashSet<>(catalog.topics.keySet())).apply();
-            return;
-        }
-        Set<String> seen = new HashSet<>(prefs.getStringSet(uid + ":seen", Collections.emptySet()));
-        Set<String> news = new HashSet<>(prefs.getStringSet(uid + ":new", Collections.emptySet()));
-        for (String id : catalog.topics.keySet()) if (seen.add(id)) news.add(id);
-        prefs.edit().putStringSet(uid + ":seen", seen).putStringSet(uid + ":new", news).apply();
+    static void trackCatalog(Context context, String uid) {
+        NotificationInbox.trackCatalog(context, uid);
     }
 
-    private void renderCatalog() {
-        if (!uid.equals(FirebaseManager.getInstance().getCurrentUid())) return;
-        trackCatalog(this, uid);
-        LearningCatalog catalog = CatalogRepository.current();
-        inbox.removeAllViews();
-        SharedPreferences notifications = getSharedPreferences("sang_catalog_inbox", MODE_PRIVATE);
-        Set<String> news = notifications.getStringSet(uid + ":new", Collections.emptySet());
-        Set<String> read = new HashSet<>(notifications.getStringSet(uid + ":read", Collections.emptySet()));
-        if (catalog != null) for (Map.Entry<String, String> topic : catalog.topics.entrySet()) {
-            if (!news.contains(topic.getKey())) continue;
-            actionCard(inbox, R.drawable.ic_book, topic.getValue(),
-                    read.contains(topic.getKey()) ? "Mở kho chủ đề" : "Mới", () -> {
-                read.add(topic.getKey());
-                notifications.edit().putStringSet(uid + ":read", new HashSet<>(read)).apply();
-                open(TopicsActivity.class);
-                renderCatalog();
-            });
-        }
-        if (inbox.getChildCount() == 0) {
-            text(inbox, catalog == null ? "Đang tải danh mục…" : "Chưa có chủ đề mới.");
-        }
+    @Override protected void onDestroy() {
+        if (listener != null) listener.remove();
+        super.onDestroy();
     }
-
-    @Override protected void onDestroy() { if (listener != null) listener.remove(); super.onDestroy(); }
 }

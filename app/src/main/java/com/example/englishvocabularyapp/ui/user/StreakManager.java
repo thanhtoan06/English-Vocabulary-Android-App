@@ -106,6 +106,10 @@ final class StreakManager {
     }
 
     static void syncAndCheckCelebration(Activity activity) {
+        syncAndCheckCelebration(activity, null);
+    }
+
+    static void syncAndCheckCelebration(Activity activity, Runnable onInboxChanged) {
         FirebaseManager firebase = FirebaseManager.getInstance();
         String uid = firebase.getCurrentUid();
         if (uid == null || activity.isFinishing() || activity.isDestroyed()) return;
@@ -163,6 +167,8 @@ final class StreakManager {
 
                                 if (result.todayCompleted && shouldCelebrateToday(activity, uid, todayKey)) {
                                     markCelebratedToday(activity, uid, todayKey);
+                                    NotificationInbox.addGoalCompleted(activity, uid, Math.max(1, result.currentStreak));
+                                    if (onInboxChanged != null) onInboxChanged.run();
                                     showCelebrationBanner(activity, Math.max(1, result.currentStreak));
                                 }
                             });
@@ -170,13 +176,29 @@ final class StreakManager {
     }
 
     private static boolean shouldCelebrateToday(Context context, String uid, String todayKey) {
+        LearningData data = LearningData.get(context);
+        if (data != null) {
+            if (!data.isSynced(LearningData.PREFERENCES)) return false;
+            String prefKey = LearningData.key(LearningData.PREFERENCES, PREFS);
+            Map<String, Object> row = data.get(prefKey);
+            if (row != null && todayKey.equals(row.get("lastDate"))) return false;
+        }
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        return !prefs.getBoolean(uid + "_" + todayKey, false);
+        if (prefs.getBoolean(uid + "_" + todayKey, false)) {
+            markCelebratedToday(context, uid, todayKey);
+            return false;
+        }
+        return true;
     }
 
     private static void markCelebratedToday(Context context, String uid, String todayKey) {
+        LearningData data = LearningData.get(context);
+        if (data != null) {
+            data.put(LearningData.key(LearningData.PREFERENCES, PREFS),
+                    LearningData.fields("lastDate", todayKey));
+        }
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        prefs.edit().putBoolean(uid + "_" + todayKey, true).apply();
+        prefs.edit().remove(uid + "_" + todayKey).apply();
     }
 
     private static void showCelebrationBanner(Activity activity, int streakDays) {

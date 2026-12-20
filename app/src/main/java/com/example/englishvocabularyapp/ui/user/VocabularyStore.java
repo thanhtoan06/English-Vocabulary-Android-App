@@ -203,6 +203,9 @@ final class VocabularyStore {
             long dueDay = dueDay(word);
             if (day == today ? dueDay <= today : dueDay == day) result.add(word);
         }
+        if (day == today) {
+            result.sort((a, b) -> Long.compare(dueDay(a), dueDay(b)));
+        }
         return result;
     }
 

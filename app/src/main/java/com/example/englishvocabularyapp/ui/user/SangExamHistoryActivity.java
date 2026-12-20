@@ -13,11 +13,20 @@ import com.example.englishvocabularyapp.utils.FirebaseManager;
 public class SangExamHistoryActivity extends SangActivity {
     private JSONArray history;
     private int selected = -1;
+    private String uid;
+    private LearningData data;
+    private final Runnable refresh = () -> {
+        if (selected < 0 && uid != null) {
+            history = SangExamActivity.history(this, uid);
+            showHistory();
+        }
+    };
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        String uid = FirebaseManager.getInstance().getCurrentUid();
+        uid = FirebaseManager.getInstance().getCurrentUid();
         if (uid == null) { finish(); return; }
+        data = LearningData.get(this);
         history = SangExamActivity.history(this, uid);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
@@ -27,6 +36,16 @@ public class SangExamHistoryActivity extends SangActivity {
         int saved = state == null ? -1 : state.getInt("record", -1);
         JSONObject record = history.optJSONObject(saved);
         if (record == null) showHistory(); else showRecord(saved, record);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (data != null) data.observe(refresh);
+    }
+
+    @Override protected void onPause() {
+        if (data != null) data.remove(refresh);
+        super.onPause();
     }
 
     private void showHistory() {

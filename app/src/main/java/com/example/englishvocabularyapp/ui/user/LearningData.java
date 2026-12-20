@@ -41,8 +41,11 @@ public final class LearningData {
     static final String SESSIONS = "study_sessions";
     static final String LEECH = "leech_words";
     static final String PRACTICE = "practice_results";
+    static final String EXAMS = "exam_history";
+    static final String NOTIFICATIONS = "notifications";
+    static final String PREFERENCES = "user_preferences";
     private static final List<String> GROUPS = Arrays.asList(WORDS, DECKS, FOLDERS, SAVED, PROGRESS, SESSIONS,
-            LEECH, PRACTICE);
+            LEECH, PRACTICE, EXAMS, NOTIFICATIONS, PREFERENCES);
     private static final Executor WORKER = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final String PENDING = "pending";
@@ -51,6 +54,7 @@ public final class LearningData {
     private final Map<String, Map<String, Object>> rows = new LinkedHashMap<>();
     private final Map<String, Long> pending = new LinkedHashMap<>();
     private final Set<String> legacy = new HashSet<>();
+    private final Set<String> syncedGroups = new HashSet<>();
     private final List<ListenerRegistration> subscriptions = new ArrayList<>();
     private final Set<Runnable> callbacks = new HashSet<>();
     private final SharedPreferences cache;
@@ -68,6 +72,13 @@ public final class LearningData {
         }
         for (Runnable listener : listeners) listener.run();
     };
+
+    public static synchronized LearningData get(Context context) {
+        if (context == null) return null;
+        String uid = FirebaseManager.getInstance().getCurrentUid();
+        if (uid == null) return null;
+        return open(context);
+    }
 
     static synchronized LearningData open(Context context) {
         String uid = FirebaseManager.getInstance().getCurrentUid();
@@ -187,6 +198,10 @@ public final class LearningData {
         return rows.get(key);
     }
 
+    synchronized boolean isSynced(String group) {
+        return syncedGroups.contains(group);
+    }
+
     synchronized List<Map<String, Object>> list(String group) {
         List<Map<String, Object>> items = new ArrayList<>();
         String prefix = group + "/";
@@ -259,6 +274,7 @@ public final class LearningData {
 
     private synchronized void receive(String group, QuerySnapshot snapshot) {
         if (stopped || !uid.equals(firebase.getCurrentUid())) return;
+        boolean firstSync = syncedGroups.add(group);
         String prefix = group + "/";
         Set<String> removed = new HashSet<>();
         for (String key : rows.keySet()) {
@@ -299,7 +315,7 @@ public final class LearningData {
                     .putStringSet("legacy", new HashSet<>(legacy));
             MAIN.post(upload);
         }
-        if (changed || reconciling || !removed.isEmpty()) {
+        if (changed || reconciling || !removed.isEmpty() || firstSync) {
             editor.apply();
             MAIN.removeCallbacks(notifyViews);
             MAIN.postDelayed(notifyViews, 120);

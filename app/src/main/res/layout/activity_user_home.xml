@@ -23,6 +23,20 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/ivAvatar"
+            android:stateListAnimator="@animator/press_feedback"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="12dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_default_avatar"
+            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.App.Circle"
+            app:strokeColor="@color/white"
+            app:strokeWidth="2dp"
+            android:contentDescription="@string/profile_title" />
+
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -49,9 +63,14 @@
         </LinearLayout>
 
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardStreak"
             android:layout_width="wrap_content"
             android:layout_height="36dp"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="4dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:stateListAnimator="@animator/press_feedback"
             app:cardBackgroundColor="@color/header_chip_background"
             app:cardCornerRadius="18dp"
             app:cardElevation="0dp"
@@ -67,6 +86,7 @@
                 android:paddingEnd="10dp">
 
                 <ImageView
+                    android:id="@+id/ivStreakFire"
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:importantForAccessibility="no"
@@ -84,30 +104,43 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <ImageButton
-            android:id="@+id/btnNotifications"
-            android:stateListAnimator="@animator/press_feedback"
+        <FrameLayout
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:layout_marginEnd="8dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:padding="8dp"
-            android:src="@drawable/ic_notifications"
-            app:tint="@color/white"
-            android:contentDescription="@string/notifications_title" />
+            android:clipChildren="false"
+            android:clipToPadding="false">
 
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/ivAvatar"
-            android:stateListAnimator="@animator/press_feedback"
-            android:foreground="?attr/selectableItemBackgroundBorderless"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:scaleType="centerCrop"
-            android:src="@drawable/ic_default_avatar"
-            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.App.Circle"
-            app:strokeColor="@color/white"
-            app:strokeWidth="2dp"
-            android:contentDescription="@string/profile_title" />
+            <ImageButton
+                android:id="@+id/btnNotifications"
+                android:stateListAnimator="@animator/press_feedback"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:padding="10dp"
+                android:src="@drawable/ic_notifications"
+                app:tint="@color/white"
+                android:contentDescription="@string/notifications_title" />
+
+            <TextView
+                android:id="@+id/tvNotificationBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="18dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="4dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_notification_badge"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:minWidth="18dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:textColor="@color/white"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="3"
+                tools:visibility="visible" />
+        </FrameLayout>
     </LinearLayout>
 
     <ScrollView

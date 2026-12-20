@@ -23,8 +23,6 @@ import com.example.englishvocabularyapp.utils.Constants;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.example.englishvocabularyapp.utils.ImageUtils;
 import com.example.englishvocabularyapp.utils.WordSpeaker;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-
 import com.google.firebase.firestore.ListenerRegistration;
 
 import java.util.Locale;
@@ -39,6 +37,7 @@ public class UserHomeActivity extends AppCompatActivity {
     private WordSpeaker speaker;
     private int currentGoalMinutes = Constants.DEFAULT_DAILY_GOAL_MINUTES;
     private long studiedMillis;
+    private boolean goalMetToday;
     private ListenerRegistration profile;
     private ListenerRegistration progress;
     private final Runnable nextDay = () -> {
@@ -76,8 +75,9 @@ public class UserHomeActivity extends AppCompatActivity {
     private void setupFeatureClicks() {
         binding.ivAvatar.setOnClickListener(v -> openProfile());
 
-        binding.btnNotifications.setOnClickListener(v -> showNotificationsSummary());
-        binding.tvStreak.setOnClickListener(v -> startActivity(new Intent(this, SangProgressActivity.class)));
+        binding.btnNotifications.setOnClickListener(v ->
+                startActivity(new Intent(this, SangNotificationsActivity.class)));
+        binding.cardStreak.setOnClickListener(v -> startActivity(new Intent(this, SangProgressActivity.class)));
 
         binding.cardDailyGoal.setOnClickListener(v ->
                 startActivity(new Intent(this, DailyGoalActivity.class)
@@ -130,13 +130,12 @@ public class UserHomeActivity extends AppCompatActivity {
         binding.cardDailyGoal.setEnabled(false);
         loadUserAndDailyProgress();
         refreshDailyVocabulary();
-        StreakManager.syncAndCheckCelebration(this);
+        StreakManager.syncAndCheckCelebration(this, this::updateNotificationBadge);
         if (vocabularyStore != null) vocabularyStore.data.observe(refreshLearning);
         catalogWatch = CatalogRepository.watch(this, () -> {
             refreshDailyVocabulary();
-            SangNotificationsActivity.trackCatalog(this, FirebaseManager.getInstance().getCurrentUid());
+            syncNotifications();
         });
-        SangNotificationsActivity.trackCatalog(this, FirebaseManager.getInstance().getCurrentUid());
     }
 
     @Override
@@ -221,6 +220,7 @@ public class UserHomeActivity extends AppCompatActivity {
         binding.tvWotdExample.setText(words.isEmpty() ? ""
                 : "Ngày " + (day + 1) + " · " + getString(R.string.home_wotd_view_all, words.size()) + " →");
         updateFavoriteButton();
+        syncNotifications();
     }
 
     private void updateFavoriteButton() {
@@ -280,10 +280,12 @@ public class UserHomeActivity extends AppCompatActivity {
         if (firebaseManager.getCurrentUid() == null) return;
         long now = System.currentTimeMillis();
         studiedMillis = 0;
+        goalMetToday = false;
         renderGoalProgress();
         progress = DailyLearning.observe(now, (day, error) -> {
             if (day == null || error != null) return;
             studiedMillis = day.studiedMillis;
+            goalMetToday = day.goalMet;
             renderGoalProgress();
             long totalReviews = day.forgot + day.hard + day.remembered;
             if (totalReviews > 0) {
@@ -333,6 +335,52 @@ public class UserHomeActivity extends AppCompatActivity {
             binding.tvGoalStatus.setText("Chưa bắt đầu");
             resetGoalStatusStyle();
         }
+        renderStreakChip();
+    }
+
+    private void renderStreakChip() {
+        long goal = currentGoalMinutes * 60000L;
+        boolean earnedToday = goalMetToday || studiedMillis >= goal;
+        int dpStroke = Math.round((earnedToday ? 1.5f : 1f) * getResources().getDisplayMetrics().density);
+        if (earnedToday) {
+            binding.cardStreak.setCardBackgroundColor(0x38FF9800);
+            binding.cardStreak.setStrokeColor(0xB3FFC554);
+            binding.cardStreak.setStrokeWidth(dpStroke);
+            binding.ivStreakFire.clearColorFilter();
+            binding.ivStreakFire.setAlpha(1f);
+            binding.tvStreak.setTextColor(getColor(R.color.white));
+        } else {
+            binding.cardStreak.setCardBackgroundColor(getColor(R.color.header_chip_background));
+            binding.cardStreak.setStrokeColor(getColor(R.color.header_chip_stroke));
+            binding.cardStreak.setStrokeWidth(dpStroke);
+            binding.ivStreakFire.setColorFilter(0xFFB8C4E0);
+            binding.ivStreakFire.setAlpha(0.85f);
+            binding.tvStreak.setTextColor(0xFFD0DAF5);
+        }
+    }
+
+    private void syncNotifications() {
+        String uid = firebaseManager.getCurrentUid();
+        if (uid == null) {
+            binding.tvNotificationBadge.setVisibility(View.GONE);
+            return;
+        }
+        NotificationInbox.trackCatalog(this, uid);
+        if (vocabularyStore != null) {
+            NotificationInbox.syncDaily(this, uid, vocabularyStore);
+        }
+        updateNotificationBadge();
+    }
+
+    private void updateNotificationBadge() {
+        String uid = firebaseManager.getCurrentUid();
+        int unread = NotificationInbox.unreadCount(this, uid);
+        if (unread > 0) {
+            binding.tvNotificationBadge.setVisibility(View.VISIBLE);
+            binding.tvNotificationBadge.setText(unread > 99 ? "99+" : String.valueOf(unread));
+        } else {
+            binding.tvNotificationBadge.setVisibility(View.GONE);
+        }
     }
 
     private void resetGoalStatusStyle() {
@@ -340,36 +388,6 @@ public class UserHomeActivity extends AppCompatActivity {
         binding.tvGoalStatus.setTypeface(null, Typeface.NORMAL);
         binding.tvGoalStatus.setBackgroundResource(android.R.color.transparent);
         binding.tvGoalStatus.setPadding(0, 0, 0, 0);
-    }
-
-    private void showNotificationsSummary() {
-        if (vocabularyStore == null) vocabularyStore = new VocabularyStore(this);
-        List<VocabularyStore.Word> dueToday = vocabularyStore.dueWords();
-        int overdue = 0;
-        for (VocabularyStore.Word word : dueToday) {
-            if (vocabularyStore.overdueDays(word) > 0) overdue++;
-        }
-        int dueTomorrow = vocabularyStore.dueOnDay(StudyClock.today() + 1).size();
-        long goalMillis = currentGoalMinutes * 60000L;
-        int goalPercent = (int) Math.min(100L, studiedMillis * 100 / goalMillis);
-        StringBuilder message = new StringBuilder();
-        message.append("• Từ đến hạn hôm nay: ").append(dueToday.size()).append(" từ");
-        if (overdue > 0) message.append(" (").append(overdue).append(" quá hạn)");
-        message.append("\n• Dự kiến ngày mai: ").append(dueTomorrow).append(" từ");
-        message.append("\n• Mục tiêu hôm nay: ").append(goalPercent).append("% (")
-                .append(currentGoalMinutes).append(" phút)");
-
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.home_notifications_title)
-                .setMessage(message.toString())
-                .setNeutralButton("Thông báo", (dialog, which) ->
-                        startActivity(new Intent(this, SangNotificationsActivity.class)))
-                .setNegativeButton(android.R.string.ok, null);
-        if (!dueToday.isEmpty()) {
-            builder.setPositiveButton(R.string.review_now, (dialog, which) ->
-                    startActivity(VocabularyReviewActivity.intent(this, VocabularyReviewActivity.MODE_DUE)));
-        }
-        builder.show();
     }
 
     private String resolveRecentTitle(List<VocabularyStore.Word> recent) {

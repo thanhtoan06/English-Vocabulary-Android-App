@@ -63,8 +63,19 @@ public class SangHubActivity extends AppCompatActivity {
             return;
         }
         updateExamStats();
+        LearningData data = LearningData.get(this);
+        if (data != null) data.observe(refreshStats);
         StreakManager.syncAndCheckCelebration(this);
     }
+
+    @Override
+    protected void onPause() {
+        LearningData data = LearningData.get(this);
+        if (data != null) data.remove(refreshStats);
+        super.onPause();
+    }
+
+    private final Runnable refreshStats = this::updateExamStats;
 
     private void updateExamStats() {
         JSONArray history = SangExamActivity.history(this, uid);

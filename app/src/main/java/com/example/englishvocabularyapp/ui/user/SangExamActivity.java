@@ -621,14 +621,28 @@ public class SangExamActivity extends SangActivity {
         String score = correct + "/" + answers.length + " câu đúng · " + percent + "%";
         if (save && uid.equals(FirebaseManager.getInstance().getCurrentUid())) {
             try {
-                JSONArray history = history(this, uid);
+                long time = System.currentTimeMillis();
                 JSONArray totals = new JSONArray(), right = new JSONArray();
                 for (int i = 0; i < 5; i++) { totals.put(modeTotal[i]); right.put(modeRight[i]); }
-                history.put(new JSONObject().put("time", System.currentTimeMillis()).put("score", score)
+                JSONObject record = new JSONObject()
+                        .put("time", time)
+                        .put("score", score)
                         .put("percent", percent)
                         .put("mode", examTitle())
-                        .put("rows", rows).put("totals", totals).put("right", right));
-                getSharedPreferences("sang_exams", MODE_PRIVATE).edit().putString(uid, history.toString()).apply();
+                        .put("rows", rows)
+                        .put("totals", totals)
+                        .put("right", right);
+                LearningData data = LearningData.get(this);
+                if (data != null) {
+                    data.put(LearningData.key(LearningData.EXAMS, String.valueOf(time)),
+                            LearningData.fields(
+                                    "time", time,
+                                    "score", score,
+                                    "percent", (long) percent,
+                                    "mode", examTitle(),
+                                    "payload", record.toString()
+                            ));
+                }
             } catch (JSONException error) { message("Không lưu được lịch sử thi."); }
         }
         screen("Kết quả thi thử");
@@ -649,8 +663,53 @@ public class SangExamActivity extends SangActivity {
     }
 
     static JSONArray history(android.content.Context context, String uid) {
-        try { return new JSONArray(context.getSharedPreferences("sang_exams", MODE_PRIVATE).getString(uid, "[]")); }
-        catch (JSONException error) { return new JSONArray(); }
+        JSONArray result = new JSONArray();
+        if (uid == null) return result;
+        LearningData data = LearningData.get(context);
+        if (data == null) return result;
+        migrateLegacyExams(context, uid, data);
+        List<Map<String, Object>> rows = data.list(LearningData.EXAMS);
+        rows.sort((a, b) -> Long.compare(longValue(a.get("time")), longValue(b.get("time"))));
+        for (Map<String, Object> row : rows) {
+            Object payload = row.get("payload");
+            if (payload instanceof String) {
+                try {
+                    result.put(new JSONObject((String) payload));
+                } catch (JSONException ignored) {}
+            }
+        }
+        return result;
+    }
+
+    private static void migrateLegacyExams(android.content.Context context, String uid, LearningData data) {
+        android.content.SharedPreferences legacy = context.getSharedPreferences("sang_exams", MODE_PRIVATE);
+        if (!legacy.contains(uid)) return;
+        try {
+            JSONArray old = new JSONArray(legacy.getString(uid, "[]"));
+            Map<String, Map<String, Object>> changes = new java.util.HashMap<>();
+            for (int i = 0; i < old.length(); i++) {
+                JSONObject record = old.optJSONObject(i);
+                if (record == null) continue;
+                long time = record.optLong("time", System.currentTimeMillis() + i);
+                String key = LearningData.key(LearningData.EXAMS, String.valueOf(time));
+                if (data.get(key) == null) {
+                    changes.put(key, LearningData.fields(
+                            "time", time,
+                            "score", record.optString("score"),
+                            "percent", (long) record.optInt("percent", 0),
+                            "mode", record.optString("mode"),
+                            "payload", record.toString()
+                    ));
+                }
+            }
+            if (!changes.isEmpty()) data.write(changes);
+        } catch (JSONException ignored) {}
+        legacy.edit().remove(uid).apply();
+    }
+
+    private static long longValue(Object value) {
+        if (value instanceof Number) return ((Number) value).longValue();
+        return 0L;
     }
 
     private boolean restore(String name) {

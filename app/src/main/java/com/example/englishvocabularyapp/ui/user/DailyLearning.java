@@ -17,6 +17,7 @@ public final class DailyLearning {
     public final long forgot;
     public final long hard;
     public final long remembered;
+    public final boolean goalMet;
 
     private DailyLearning(String date, DocumentSnapshot doc) {
         this.date = date;
@@ -30,6 +31,7 @@ public final class DailyLearning {
         forgot = number(doc, "flashcards.forgot");
         hard = number(doc, "flashcards.hard");
         remembered = number(doc, "flashcards.remembered");
+        goalMet = Boolean.TRUE.equals(doc.getBoolean("goalMet"));
     }
 
     private static long number(DocumentSnapshot doc, String field) {
