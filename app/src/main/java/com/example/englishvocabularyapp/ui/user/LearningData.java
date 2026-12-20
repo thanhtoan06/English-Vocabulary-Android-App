@@ -39,7 +39,10 @@ public final class LearningData {
     static final String SAVED = "favorites";
     static final String PROGRESS = "word_progress";
     static final String SESSIONS = "study_sessions";
-    private static final List<String> GROUPS = Arrays.asList(WORDS, DECKS, FOLDERS, SAVED, PROGRESS, SESSIONS);
+    static final String LEECH = "leech_words";
+    static final String PRACTICE = "practice_results";
+    private static final List<String> GROUPS = Arrays.asList(WORDS, DECKS, FOLDERS, SAVED, PROGRESS, SESSIONS,
+            LEECH, PRACTICE);
     private static final Executor WORKER = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final String PENDING = "pending";

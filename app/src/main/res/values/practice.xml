@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phần III (Trinh): Luyện tập phản xạ + Sổ tay từ hay sai -->
+<resources>
+    <string name="practice_choose_mode">Chọn dạng bài luyện tập</string>
+    <string name="practice_selected_hint">Đã chọn %1$d từ · Chạm để chọn dạng bài</string>
+    <string name="practice_need_words">Hãy chọn bộ từ trước khi luyện tập.</string>
+    <string name="practice_need_two_words">Dạng nối cặp cần ít nhất 2 từ.</string>
+
+    <string name="practice_mode_en_vi">Dạng 1 – Trắc nghiệm Anh – Việt</string>
+    <string name="practice_mode_vi_en">Dạng 2 – Trắc nghiệm Việt – Anh</string>
+    <string name="practice_mode_fill">Dạng 3 – Điền từ theo nghĩa</string>
+    <string name="practice_mode_match">Dạng 4 – Nối cặp Từ – Nghĩa</string>
+    <string name="practice_mode_listen">Dạng 5 – Nghe phát âm chọn từ</string>
+
+    <string name="practice_ask_en_vi">Chọn nghĩa tiếng Việt đúng</string>
+    <string name="practice_ask_vi_en">Chọn từ tiếng Anh đúng</string>
+    <string name="practice_ask_listen_en">Nghe và chọn từ tiếng Anh bạn vừa nghe</string>
+    <string name="practice_ask_listen_vi">Nghe và chọn nghĩa tiếng Việt của từ vừa nghe</string>
+    <string name="practice_ask_fill">Nhập từ tiếng Anh có nghĩa sau</string>
+    <string name="practice_ask_match">Chạm 1 từ tiếng Anh rồi chạm nghĩa tương ứng</string>
+    <string name="practice_listen_replay">Nghe lại để chọn đáp án</string>
+
+    <string name="practice_counter">%1$d/%2$d</string>
+    <string name="practice_answer_hint">Nhập từ tiếng Anh</string>
+    <string name="practice_hint">Gợi ý</string>
+    <string name="practice_check">Kiểm tra</string>
+    <string name="practice_type_answer">Hãy nhập đáp án trước khi kiểm tra.</string>
+    <string name="practice_correct_answer">Đáp án: %1$s</string>
+    <string name="practice_next">Tiếp tục</string>
+    <string name="practice_next_round">Vòng tiếp theo</string>
+    <string name="practice_finish">Xem kết quả</string>
+
+    <string name="practice_result_title">Kết quả luyện tập</string>
+    <string name="practice_result_great">Xuất sắc! Bạn nhớ từ rất tốt.</string>
+    <string name="practice_result_ok">Khá tốt! Luyện thêm để chắc hơn nhé.</string>
+    <string name="practice_result_low">Cần luyện thêm. Hãy xem lại các từ hay sai.</string>
+    <string name="practice_result_time">Thời gian nối cặp: %1$s</string>
+    <string name="practice_retry">Luyện lại</string>
+    <string name="practice_view_leech">Xem từ hay sai</string>
+    <string name="practice_done">Hoàn thành</string>
+
+    <string name="leech_title">Từ hay sai</string>
+    <string name="leech_summary">%1$d từ · %2$d lần sai</string>
+    <string name="leech_review">Ôn tập khắc phục</string>
+    <string name="leech_empty">Chưa có từ hay sai nào. Các từ bạn trả lời sai khi luyện tập sẽ xuất hiện ở đây.</string>
+    <string name="leech_wrong_count">Sai %1$d lần</string>
+    <string name="leech_remove">Xóa khỏi sổ tay</string>
+    <string name="leech_badge">%1$d từ</string>
+    <string name="leech_badge_default">0 từ</string>
+</resources>
