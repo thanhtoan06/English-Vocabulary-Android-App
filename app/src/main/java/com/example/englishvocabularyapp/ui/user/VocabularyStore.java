@@ -312,6 +312,31 @@ final class VocabularyStore {
         }
     }
 
+    int copyWordsToDeck(String sourceName, String targetName, List<Word> selected) throws IOException {
+        synchronized (data) {
+            if (sourceName.equals(targetName)) throw new IOException("Chọn bộ đích khác bộ nguồn.");
+            Map<String, Object> target = data.get(deckKey(targetName));
+            if (target == null || data.get(deckKey(sourceName)) == null) {
+                throw new IOException("Bộ từ đã bị xóa. Hãy chọn lại.");
+            }
+            Set<String> sourceIds = new HashSet<>(ids(data.get(deckKey(sourceName))));
+            List<Word> valid = new ArrayList<>();
+            for (Word word : selected) {
+                if (!sourceIds.contains(word.id)) throw new IOException("Danh sách từ đã thay đổi. Hãy chọn lại.");
+                valid.add(word);
+            }
+            List<Word> additions = DeckWordTools.additions(savedWords(deckKey(targetName)), valid);
+            Set<String> members = new java.util.LinkedHashSet<>(ids(target));
+            for (Word word : additions) members.add(word.id);
+            if (!additions.isEmpty()) {
+                Map<String, Map<String, Object>> changes = new LinkedHashMap<>();
+                changes.put(deckKey(targetName), withMembers(target, members));
+                data.write(changes);
+            }
+            return additions.size();
+        }
+    }
+
     void deleteDeck(String name) {
         synchronized (data) {
             String path = deckKey(name);

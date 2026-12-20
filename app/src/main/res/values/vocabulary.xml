@@ -149,4 +149,19 @@
     <string name="vocabulary_clear_selection">Bỏ chọn</string>
     <string name="source_state_selected">Đã chọn</string>
     <string name="source_state_unselected">Chưa chọn</string>
+    <string name="deck_copy_words">Sao chép nhiều từ sang bộ khác</string>
+    <string name="deck_sort_words">Sắp xếp danh sách</string>
+    <string name="deck_sort_default">Thứ tự mặc định</string>
+    <string name="deck_sort_due">Ngày ôn: sớm nhất trước</string>
+    <string name="deck_copy_target">Chọn bộ đích</string>
+    <string name="deck_copy_select">Chọn từ cần sao chép</string>
+    <string name="deck_copy_confirm">Sao chép</string>
+    <string name="deck_copy_empty">Chọn ít nhất một từ.</string>
+    <string name="deck_copy_no_target">Hãy tạo thêm một bộ cá nhân để sao chép vào.</string>
+    <string name="deck_copy_result">Đã thêm %1$d từ; bỏ qua %2$d từ đã có.</string>
+    <string name="flashcard_session_size">Chọn số thẻ mỗi phiên</string>
+    <string name="flashcard_session_all">Tất cả (%1$d thẻ)</string>
+    <string name="flashcard_session_preview">Xem trước danh sách</string>
+    <string name="flashcard_session_preview_count">Sẽ học %1$d thẻ đầu tiên</string>
+    <string name="flashcard_session_change_size">Đổi số thẻ</string>
 </resources>

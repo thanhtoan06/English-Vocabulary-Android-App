@@ -4,12 +4,17 @@ import android.content.Context;
 import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.ArrayAdapter;
+import android.widget.ListView;
 
 import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.ui.user.VocabularyStore.StudyStatus;
 import com.example.englishvocabularyapp.ui.user.VocabularyStore.Word;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.example.englishvocabularyapp.catalog.WordContent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -147,7 +152,50 @@ final class FlashcardSessionLauncher {
 
     private static void startFlashcard(Context context, VocabularyStore store, List<Word> selection) {
         if (selection.isEmpty()) return;
-        store.startSession(selection, 0);
-        context.startActivity(new Intent(context, FlashcardActivity.class));
+        List<Word> snapshot = new ArrayList<>(selection);
+        List<Integer> limits = new ArrayList<>();
+        if (snapshot.size() > 10) limits.add(10);
+        if (snapshot.size() > 20) limits.add(20);
+        limits.add(snapshot.size());
+        String[] labels = new String[limits.size()];
+        for (int i = 0; i < limits.size(); i++) {
+            labels[i] = i == limits.size() - 1
+                    ? context.getString(R.string.flashcard_session_all, limits.get(i))
+                    : context.getString(R.string.flashcard_filter_count, limits.get(i));
+        }
+        showSessionSize(context, store, snapshot, limits, labels, limits.size() - 1);
+    }
+
+    private static void showSessionSize(Context context, VocabularyStore store, List<Word> words,
+            List<Integer> limits, String[] labels, int selected) {
+        int[] choice = {selected};
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.flashcard_session_size)
+                .setSingleChoiceItems(labels, selected, (dialog, which) -> choice[0] = which)
+                .setNegativeButton(R.string.catalog_cancel, null)
+                .setPositiveButton(R.string.flashcard_session_preview, (dialog, which) -> {
+                    List<Word> session = FlashcardSessionSelection.first(words, limits.get(choice[0]));
+                    List<String> rows = new ArrayList<>();
+                    for (int i = 0; i < session.size(); i++) {
+                        Word word = session.get(i);
+                        rows.add((i + 1) + ". " + word.english + "\n" + WordContent.meanings(word.meaning));
+                    }
+                    ListView list = new ListView(context);
+                    list.setLayoutParams(new ViewGroup.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            (int) (context.getResources().getDisplayMetrics().heightPixels * 0.45f)));
+                    list.setAdapter(new ArrayAdapter<>(context, android.R.layout.simple_list_item_1, rows));
+                    new MaterialAlertDialogBuilder(context)
+                            .setTitle(context.getString(R.string.flashcard_session_preview_count, session.size()))
+                            .setView(list)
+                            .setNegativeButton(R.string.flashcard_session_change_size,
+                                    (preview, button) -> showSessionSize(context, store, words,
+                                            limits, labels, choice[0]))
+                            .setNeutralButton(R.string.catalog_cancel, null)
+                            .setPositiveButton(R.string.vocabulary_start, (preview, button) -> {
+                                store.startSession(session, 0);
+                                context.startActivity(new Intent(context, FlashcardActivity.class));
+                            }).show();
+                }).show();
     }
 }
