@@ -175,6 +175,11 @@ public class SangProgressActivity extends SangActivity {
         String goalDayValue = dailyAvailable ? String.valueOf(goalDates.size()) : dailyLoaded ? "—" : "…";
         String streakValue = streak != null ? streak.currentStreak + " ngày" : dailyLoaded ? "—" : "…";
         double todayMins = dailyAvailable ? dailyMinutes.getOrDefault(StudyClock.date(nowCal.getTimeInMillis()), 0.0) : 0.0;
+        if (dailyAvailable && profileAvailable) {
+            int currentStreakValue = streak != null ? streak.currentStreak : 0;
+            SangWordWidget.saveStats(this, uid, StudyClock.date(nowCal.getTimeInMillis()),
+                    todayMins, goal, currentStreakValue);
+        }
         int todayPercent = dailyAvailable && profileAvailable && goal > 0
                 ? (int) Math.min(100, Math.round(todayMins * 100.0 / goal)) : -1;
         renderHero(timeValue, activeDayValue, goalDayValue, streakValue, todayPercent);

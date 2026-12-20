@@ -5,33 +5,55 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="top"
+        android:layout_height="match_parent"
         android:background="@drawable/bg_sang_widget_card"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="10dp"
-        android:paddingTop="5dp"
-        android:paddingEnd="3dp"
-        android:paddingBottom="5dp">
+        android:paddingStart="12dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="10dp">
 
         <LinearLayout
             android:id="@+id/widgetWordCard"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:minHeight="44dp"
             android:gravity="center_vertical"
             android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="11dp"
+                    android:layout_height="11dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_book"
+                    android:tint="#3453C6" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:letterSpacing="0.06"
+                    android:text="TỪ HÔM NAY"
+                    android:textColor="#3453C6"
+                    android:textSize="8.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/widgetWord"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
                 android:ellipsize="end"
-                android:includeFontPadding="false"
                 android:maxLines="1"
-                android:textColor="@color/white"
+                android:textColor="#191D39"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -39,34 +61,30 @@
                 android:id="@+id/widgetIpa"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
                 android:ellipsize="end"
-                android:includeFontPadding="false"
                 android:maxLines="1"
-                android:textColor="@color/mint"
-                android:textSize="10sp" />
+                android:textColor="#087960"
+                android:textSize="10.5sp" />
 
             <TextView
                 android:id="@+id/widgetMeaning"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
                 android:ellipsize="end"
-                android:includeFontPadding="false"
                 android:maxLines="1"
-                android:textColor="@color/white"
-                android:textSize="11sp" />
+                android:textColor="#585F79"
+                android:textSize="11.5sp" />
         </LinearLayout>
 
         <ImageView
             android:id="@+id/widgetOpenDaily"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="1dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="6dp"
             android:background="@drawable/bg_sang_widget_refresh"
             android:contentDescription="@string/sang_widget_open_daily"
-            android:padding="14dp"
+            android:padding="8dp"
             android:src="@drawable/ic_chevron_right"
-            android:tint="@color/white" />
+            android:tint="#3453C6" />
     </LinearLayout>
 </FrameLayout>
