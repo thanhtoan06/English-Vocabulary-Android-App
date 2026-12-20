@@ -259,8 +259,5 @@ public final class LearningData {
             MAIN.removeCallbacks(notifyViews);
             MAIN.postDelayed(notifyViews, 120);
         }
-        if (SESSIONS.equals(group) && fromServer && !rows.containsKey(SESSIONS + "/origin")) {
-            put(SESSIONS + "/origin", fields("firstDay", StudyClock.today()));
-        }
     }
 }

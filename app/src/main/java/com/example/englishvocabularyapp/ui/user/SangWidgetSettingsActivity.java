@@ -15,8 +15,7 @@ import com.example.englishvocabularyapp.utils.FirebaseManager;
 public class SangWidgetSettingsActivity extends SangActivity {
     private AppWidgetManager manager;
     private TextView word, ipa, meaning, installed;
-    private View refresh;
-    private String previewId = "";
+    private View openDaily;
 
     @Override int activeTab() { return R.id.nav_profile; }
 
@@ -32,8 +31,8 @@ public class SangWidgetSettingsActivity extends SangActivity {
         word = widget.findViewById(R.id.widgetWord);
         ipa = widget.findViewById(R.id.widgetIpa);
         meaning = widget.findViewById(R.id.widgetMeaning);
-        refresh = widget.findViewById(R.id.widgetRefresh);
-        refresh.setOnClickListener(view -> renderPreview(CatalogRepository.current(), true));
+        openDaily = widget.findViewById(R.id.widgetOpenDaily);
+        openDaily.setOnClickListener(view -> startActivity(DailyVocabularyActivity.intent(this)));
 
         LinearLayout setup = section(getString(R.string.sang_widget_add), R.color.secondary_light, R.drawable.art_book);
         installed = text(setup, "");
@@ -43,13 +42,13 @@ public class SangWidgetSettingsActivity extends SangActivity {
 
         LearningCatalog current = CatalogRepository.current();
         if (current != null) {
-            renderPreview(current, false);
+            renderPreview(current);
         } else {
             word.setText(R.string.sang_widget_loading);
-            refresh.setEnabled(false);
+            openDaily.setEnabled(false);
             new CatalogRepository(this).load(false).addOnCompleteListener(this, result -> {
                 if (!uid.equals(FirebaseManager.getInstance().getCurrentUid()) || isFinishing()) return;
-                renderPreview(result.isSuccessful() ? result.getResult().catalog : null, false);
+                renderPreview(result.isSuccessful() ? result.getResult().catalog : null);
             });
         }
     }
@@ -77,13 +76,13 @@ public class SangWidgetSettingsActivity extends SangActivity {
                 : getString(R.string.sang_widget_installed, count));
     }
 
-    private void renderPreview(LearningCatalog catalog, boolean change) {
-        previewId = SangWordWidget.previewWordId(this, catalog, previewId, change);
+    private void renderPreview(LearningCatalog catalog) {
+        String previewId = SangWordWidget.dailyWordId(catalog);
         LearningCatalog.Entry entry = catalog == null ? null : catalog.words.get(previewId);
         word.setText(entry == null ? getString(R.string.sang_widget_no_words) : entry.word);
         ipa.setText(entry == null ? "" : entry.ipa);
         ipa.setVisibility(entry == null || entry.ipa.isEmpty() ? View.GONE : View.VISIBLE);
         meaning.setText(entry == null ? "" : WordContent.meanings(entry.meaning));
-        refresh.setEnabled(catalog != null && catalog.words.size() > 1);
+        openDaily.setEnabled(entry != null);
     }
 }

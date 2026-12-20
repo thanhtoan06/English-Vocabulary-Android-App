@@ -35,7 +35,7 @@
     <string name="sang_reminder_profile_hint">Bật nhắc hằng ngày và chọn giờ</string>
     <string name="sang_widget_profile_hint">Xem trước và thêm Từ vựng của ngày</string>
     <string name="sang_widget_name">Từ vựng của ngày</string>
-    <string name="sang_widget_refresh">Đổi từ</string>
+    <string name="sang_widget_open_daily">Mở danh sách từ hôm nay</string>
     <string name="sang_widget_preview">Xem trước widget</string>
     <string name="sang_widget_add">Thêm vào màn hình chính</string>
     <string name="sang_widget_loading">Đang tải kho từ…</string>

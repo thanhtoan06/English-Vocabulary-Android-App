@@ -30,11 +30,9 @@ import java.util.Set;
 import java.util.UUID;
 
 final class VocabularyStore {
-    private static final int WORDS_PER_DAY = 10;
     static final String FAVORITES = "favorites";
     static final String RECENT = SESSIONS + "/flashcard";
     static final String SELECTED = SESSIONS + "/selection";
-    static final String ORIGIN = SESSIONS + "/origin";
     static final String SOURCE_DECK = "deck";
     static final String SOURCE_TOPIC = "topic";
     static final String SOURCE_FAVORITES = "favorites";
@@ -44,6 +42,7 @@ final class VocabularyStore {
     final LearningData data;
     final DeckFolders folders;
     volatile List<Word> words;
+    private volatile List<Word> dailyCatalogWords = Collections.emptyList();
 
     VocabularyStore(Context context) {
         data = LearningData.open(context);
@@ -52,7 +51,11 @@ final class VocabularyStore {
     }
 
     void reload() {
-        List<Word> combined = new ArrayList<>(readWords());
+        List<Word> catalogWords = readWords();
+        List<Word> dailyWords = new ArrayList<>(catalogWords);
+        dailyWords.sort(java.util.Comparator.comparing(item -> item.id));
+        dailyCatalogWords = Collections.unmodifiableList(dailyWords);
+        List<Word> combined = new ArrayList<>(catalogWords);
         List<Word> imported = new ArrayList<>();
         for (Map<String, Object> record : data.list(WORDS)) {
             if ("csv".equals(record.get("source"))) imported.add(decode(record));
@@ -316,16 +319,11 @@ final class VocabularyStore {
     }
 
     int dayIndex() {
-        long today = StudyClock.today();
-        long firstDay = number(data.get(ORIGIN), "firstDay", today);
-        int days = Math.max(1, (words.size() + WORDS_PER_DAY - 1) / WORDS_PER_DAY);
-        return (int) (Math.max(0L, today - firstDay) % days);
+        return DailyVocabularySchedule.dayIndex(dailyCatalogWords.size(), StudyClock.today());
     }
 
     List<Word> dailyWords(int day) {
-        List<Word> currentWords = words;
-        int start = Math.min(day * WORDS_PER_DAY, currentWords.size());
-        return currentWords.subList(start, Math.min(start + WORDS_PER_DAY, currentWords.size()));
+        return DailyVocabularySchedule.wordsForDay(dailyCatalogWords, day);
     }
 
     static String deckKey(String name) {

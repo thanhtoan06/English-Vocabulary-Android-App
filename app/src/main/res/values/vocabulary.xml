@@ -54,7 +54,7 @@
     <string name="vocabulary_csv_error">Lỗi CSV: %1$s</string>
     <string name="vocabulary_csv_file_name">tu-vung.csv</string>
     <string name="vocabulary_daily_title">Từ vựng hằng ngày</string>
-    <string name="vocabulary_daily_empty">Chưa đọc được dữ liệu CSV.</string>
+    <string name="vocabulary_daily_empty">Chưa có từ vựng trong danh mục dùng chung.</string>
     <string name="vocabulary_daily_description">Ngày %1$d · %2$d từ</string>
     <string name="vocabulary_due_title">Ôn từ đến hạn</string>
     <string name="vocabulary_due_empty">Hôm nay chưa có từ đến hạn. Lật thẻ rồi chọn Quên, Khó hoặc Nhớ để lên lịch.</string>
