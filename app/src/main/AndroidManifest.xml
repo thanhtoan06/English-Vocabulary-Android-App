@@ -26,6 +26,7 @@
         <activity android:name=".ui.user.SangExamActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.user.SangExamHistoryActivity" android:exported="false" />
         <activity android:name=".ui.user.SangProgressActivity" android:exported="false" />
+        <activity android:name=".ui.user.StreakActivity" android:exported="false" />
         <activity android:name=".ui.user.SangNotificationsActivity" android:exported="false" />
         <activity android:name=".ui.user.SangWidgetSettingsActivity" android:exported="false" />
         <receiver android:name=".ui.user.SangReminderReceiver" android:exported="false">

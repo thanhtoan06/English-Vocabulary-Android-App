@@ -1,7 +1,5 @@
 package com.example.englishvocabularyapp.ui.analytics;
 
-import android.content.Context;
-import android.content.SharedPreferences;
 import android.util.Log;
 
 import com.example.englishvocabularyapp.utils.Constants;
@@ -9,6 +7,7 @@ import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FieldValue;
+import com.google.firebase.firestore.DocumentReference;
 
 import java.text.SimpleDateFormat;
 import java.util.Collections;
@@ -22,23 +21,20 @@ import java.util.TimeZone;
 
 public final class DailyActivityAnalytics {
     private static final String TAG = "DailyActivityAnalytics";
-    private static final String PREFERENCES = "daily_activity_analytics";
     private static final Set<String> IN_FLIGHT_UIDS =
             Collections.synchronizedSet(new HashSet<>());
 
     private DailyActivityAnalytics() {
     }
 
-    public static void record(Context context) {
+    public static void record() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
             return;
         }
         String uid = user.getUid();
         String today = today();
-        SharedPreferences preferences = context.getApplicationContext()
-                .getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
-        if (today.equals(preferences.getString(uid, null)) || !IN_FLIGHT_UIDS.add(uid)) {
+        if (!IN_FLIGHT_UIDS.add(uid)) {
             return;
         }
 
@@ -46,12 +42,11 @@ public final class DailyActivityAnalytics {
         event.put("uid", uid);
         event.put("date", today);
         event.put("createdAt", FieldValue.serverTimestamp());
-        FirebaseManager.getInstance().getFirestore()
-                .collection(Constants.COLLECTION_DAILY_ACTIVE_EVENTS)
-                .document(uid + "_" + today)
-                .set(event)
-                .addOnSuccessListener(result -> {
-                    preferences.edit().putString(uid, today).apply();
+        DocumentReference dailyEvent = FirebaseManager.getInstance().getFirestore()
+                .collection(Constants.COLLECTION_DAILY_ACTIVE_EVENTS).document(uid + "_" + today);
+        FirebaseManager.getInstance().getFirestore().runTransaction(transaction -> {
+                    if (!transaction.get(dailyEvent).exists()) transaction.set(dailyEvent, event);
+                    return null;
                 })
                 .addOnFailureListener(error ->
                         Log.e(TAG, "Could not record daily account activity.", error))

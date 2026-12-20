@@ -25,17 +25,22 @@ abstract class SangActivity extends AppCompatActivity {
     }
 
     void screen(String title, boolean showBack) {
+        screen(title, showBack, true);
+    }
+
+    void screen(String title, boolean showBack, boolean showBottomNav) {
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_sang_shell);
         body = findViewById(R.id.sangBody);
         View root = findViewById(R.id.sangRoot);
         View header = findViewById(R.id.sangHeader);
         View bottomNav = findViewById(R.id.bottomNav);
+        bottomNav.setVisibility(showBottomNav ? View.VISIBLE : View.GONE);
         int initialTop = header.getPaddingTop();
         new WindowInsetsControllerCompat(getWindow(), root).setAppearanceLightStatusBars(false);
         ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
             boolean keyboardVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
-            int navVisibility = keyboardVisible ? View.GONE : View.VISIBLE;
+            int navVisibility = showBottomNav && !keyboardVisible ? View.VISIBLE : View.GONE;
             if (bottomNav.getVisibility() != navVisibility) bottomNav.setVisibility(navVisibility);
             androidx.core.graphics.Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
@@ -48,7 +53,7 @@ abstract class SangActivity extends AppCompatActivity {
         View back = findViewById(R.id.sangBack);
         back.setVisibility(showBack ? View.VISIBLE : View.GONE);
         back.setOnClickListener(view -> getOnBackPressedDispatcher().onBackPressed());
-        TabNavigation.bind(this, activeTab(), this::navigateFromSection);
+        if (showBottomNav) TabNavigation.bind(this, activeTab(), this::navigateFromSection);
     }
 
     int activeTab() { return R.id.nav_exam; }

@@ -46,19 +46,23 @@ public class SangNotificationsActivity extends SangActivity {
     private static final String TIME_PICKER = "reminder_time_picker";
     private static final String REMINDER_PREF_ID = "reminder";
     private SharedPreferences prefs;
-    private int hour, minute;
+    private int hour = 19, minute;
     private TextView clock;
     private TextView status;
     private MaterialSwitch enabled;
     private MaterialButton permissionSettings;
+    private MaterialButton editTimeButton;
     private boolean bindingSwitch;
+    private boolean reminderSettingsSynced;
     private boolean profileSettings;
     private ListenerRegistration listener;
+    private LearningData reminderData;
     private String uid;
     private ActivitySangNotificationsBinding ui;
     private VocabularyStore store;
     private boolean showUnreadOnly;
     private final Runnable refreshInboxListener = this::renderInbox;
+    private final Runnable refreshReminderSettings = this::syncReminderFromCloud;
     private final ActivityResultLauncher<String> notificationPermission = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), granted -> {
                 if (enabled != null) changeReminder(granted && SangReminderReceiver.canDeliver(this));
@@ -76,11 +80,11 @@ public class SangNotificationsActivity extends SangActivity {
         uid = FirebaseManager.getInstance().getCurrentUid();
         if (uid == null) { finish(); return; }
         prefs = SangReminderReceiver.settings(this);
-        hour = prefs.getInt("hour", 19);
-        minute = prefs.getInt("minute", 0);
+        reminderData = LearningData.get(this);
         syncReminderFromCloud();
 
         if (profileSettings) {
+            if (reminderData != null) reminderData.observe(refreshReminderSettings);
             setupReminderSettings();
             return;
         }
@@ -271,11 +275,13 @@ public class SangNotificationsActivity extends SangActivity {
         enabled = new MaterialSwitch(this);
         enabled.setText(R.string.sang_reminder_daily);
         enabled.setMinHeight(dp(48));
-        enabled.setChecked(prefs.getBoolean("enabled", false));
+        enabled.setChecked(false);
+        enabled.setEnabled(false);
         reminders.addView(enabled, new LinearLayout.LayoutParams(-1, -2));
         clock = badge(reminders, "", R.drawable.bg_surface, R.color.warning);
         status = text(reminders, "");
-        button(reminders, getString(R.string.sang_reminder_edit_time), true, this::chooseTime);
+        editTimeButton = button(reminders, getString(R.string.sang_reminder_edit_time), true, this::chooseTime);
+        editTimeButton.setEnabled(false);
         permissionSettings = button(reminders, getString(R.string.sang_reminder_open_permissions),
                 false, this::openNotificationSettings);
         enabled.setOnCheckedChangeListener((view, on) -> {
@@ -301,6 +307,7 @@ public class SangNotificationsActivity extends SangActivity {
     @Override protected void onResume() {
         super.onResume();
         if (profileSettings) {
+            if (reminderData != null) reminderData.observe(refreshReminderSettings);
             syncReminderFromCloud();
             if (enabled != null) updateDisplay();
         } else {
@@ -310,39 +317,42 @@ public class SangNotificationsActivity extends SangActivity {
     }
 
     @Override protected void onPause() {
+        if (profileSettings && reminderData != null) {
+            reminderData.remove(refreshReminderSettings);
+        }
         if (store != null) store.data.remove(refreshInboxListener);
         super.onPause();
     }
 
     private void syncReminderFromCloud() {
-        LearningData data = LearningData.get(this);
-        if (data == null) return;
+        LearningData data = reminderData;
+        if (data == null || !data.isSynced(LearningData.PREFERENCES)) return;
         String prefKey = LearningData.key(LearningData.PREFERENCES, REMINDER_PREF_ID);
         java.util.Map<String, Object> row = data.get(prefKey);
+        boolean cloudEnabled = row != null && Boolean.TRUE.equals(row.get("enabled"));
         if (row != null) {
             Object hourVal = row.get("hour");
             Object minuteVal = row.get("minute");
-            boolean cloudEnabled = Boolean.TRUE.equals(row.get("enabled"));
             if (hourVal instanceof Number) hour = ((Number) hourVal).intValue();
             if (minuteVal instanceof Number) minute = ((Number) minuteVal).intValue();
-            prefs.edit()
-                    .putBoolean("enabled", cloudEnabled)
-                    .putInt("hour", hour)
-                    .putInt("minute", minute)
-                    .apply();
-            if (enabled != null) {
-                bindingSwitch = true;
-                enabled.setChecked(cloudEnabled);
-                bindingSwitch = false;
-            }
-            SangReminderReceiver.schedule(this);
-        } else if (prefs.contains("enabled") || prefs.contains("hour") || prefs.contains("minute")) {
-            data.put(prefKey, LearningData.fields(
-                    "enabled", prefs.getBoolean("enabled", false),
-                    "hour", (long) hour,
-                    "minute", (long) minute
-            ));
+        } else {
+            hour = 19;
+            minute = 0;
         }
+        prefs.edit()
+                .putBoolean("enabled", cloudEnabled)
+                .putInt("hour", hour)
+                .putInt("minute", minute)
+                .apply();
+        if (enabled != null) {
+            bindingSwitch = true;
+            enabled.setChecked(cloudEnabled);
+            enabled.setEnabled(true);
+            bindingSwitch = false;
+        }
+        if (editTimeButton != null) editTimeButton.setEnabled(true);
+        reminderSettingsSynced = true;
+        SangReminderReceiver.schedule(this);
     }
 
     private void chooseTime() {
@@ -376,11 +386,12 @@ public class SangNotificationsActivity extends SangActivity {
     }
 
     private void changeReminder(boolean on) {
+        if (!reminderSettingsSynced) return;
         bindingSwitch = true;
         enabled.setChecked(on);
         bindingSwitch = false;
         prefs.edit().putBoolean("enabled", on).putInt("hour", hour).putInt("minute", minute).apply();
-        LearningData data = LearningData.get(this);
+        LearningData data = reminderData;
         if (data != null) {
             data.put(LearningData.key(LearningData.PREFERENCES, REMINDER_PREF_ID),
                     LearningData.fields("enabled", on, "hour", (long) hour, "minute", (long) minute));

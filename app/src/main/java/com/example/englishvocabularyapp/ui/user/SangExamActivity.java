@@ -15,6 +15,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.catalog.CatalogRepository;
+import com.example.englishvocabularyapp.utils.Constants;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.example.englishvocabularyapp.utils.WordSpeaker;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -22,14 +23,12 @@ import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.ListenerRegistration;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import java.io.Serializable;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
 import java.util.*;
 
 public class SangExamActivity extends SangActivity {
@@ -112,13 +111,8 @@ public class SangExamActivity extends SangActivity {
                 navigateFromSection(SangExamActivity.this::finish);
             }
         });
-        if (state != null && restore(state.getString("checkpoint"))) {
-            index = state.getInt("index");
-            deadline = state.getLong("deadline");
-            submitted = state.getBoolean("submitted");
-            if (submitted) result(false);
-            else if (deadline > 0 && deadline <= SystemClock.elapsedRealtime()) result(true);
-            else { question(); startTimer(); }
+        if (state != null && state.getString("checkpoint") != null) {
+            restoreCheckpoint(state);
         } else {
             if (state != null) {
                 customWords = state.getBoolean("custom_words",
@@ -423,7 +417,7 @@ public class SangExamActivity extends SangActivity {
             questions = new ArrayList<>();
             for (int i = 0; i < size; i++) questions.add(create(types.get(i % types.size()), pool, i, draw));
             answers = new String[size];
-            deadline = minutes <= 0 ? 0L : SystemClock.elapsedRealtime() + minutes * 60000L;
+            deadline = minutes <= 0 ? 0L : System.currentTimeMillis() + minutes * 60000L;
             hideKeyboard();
             question();
             startTimer();
@@ -584,14 +578,14 @@ public class SangExamActivity extends SangActivity {
     private void move(int next) { if (!submitted) { speaker.stop(); index = next; question(); } }
     private void startTimer() {
         if (deadline == 0) return;
-        timer = new CountDownTimer(Math.max(1, deadline - SystemClock.elapsedRealtime()), 250) {
+        timer = new CountDownTimer(Math.max(1, deadline - System.currentTimeMillis()), 250) {
             public void onTick(long left) { updateTimer(); }
             public void onFinish() { result(true); }
         }.start();
     }
     private void updateTimer() {
         if (deadline == 0) { time.setText("Không giới hạn thời gian"); return; }
-        long seconds = Math.max(0, (deadline - SystemClock.elapsedRealtime() + 999) / 1000);
+        long seconds = Math.max(0, (deadline - System.currentTimeMillis() + 999) / 1000);
         time.setText(String.format(Locale.US, "Còn %02d:%02d", seconds / 60, seconds % 60));
     }
 
@@ -601,6 +595,7 @@ public class SangExamActivity extends SangActivity {
         submitted = true;
         if (timer != null) timer.cancel();
         speaker.stop();
+        deleteCheckpoint();
         int correct = 0, skipped = 0;
         JSONArray rows = new JSONArray();
         int[] modeTotal = new int[5], modeRight = new int[5];
@@ -669,7 +664,6 @@ public class SangExamActivity extends SangActivity {
         if (uid == null) return result;
         LearningData data = LearningData.get(context);
         if (data == null) return result;
-        migrateLegacyExams(context, uid, data);
         List<Map<String, Object>> rows = data.list(LearningData.EXAMS);
         rows.sort((a, b) -> Long.compare(longValue(a.get("time")), longValue(b.get("time"))));
         for (Map<String, Object> row : rows) {
@@ -683,49 +677,152 @@ public class SangExamActivity extends SangActivity {
         return result;
     }
 
-    private static void migrateLegacyExams(android.content.Context context, String uid, LearningData data) {
-        android.content.SharedPreferences legacy = context.getSharedPreferences("sang_exams", MODE_PRIVATE);
-        if (!legacy.contains(uid)) return;
-        try {
-            JSONArray old = new JSONArray(legacy.getString(uid, "[]"));
-            Map<String, Map<String, Object>> changes = new java.util.HashMap<>();
-            for (int i = 0; i < old.length(); i++) {
-                JSONObject record = old.optJSONObject(i);
-                if (record == null) continue;
-                long time = record.optLong("time", System.currentTimeMillis() + i);
-                String key = LearningData.key(LearningData.EXAMS, String.valueOf(time));
-                if (data.get(key) == null) {
-                    changes.put(key, LearningData.fields(
-                            "time", time,
-                            "score", record.optString("score"),
-                            "percent", (long) record.optInt("percent", 0),
-                            "mode", record.optString("mode"),
-                            "payload", record.toString()
-                    ));
-                }
-            }
-            if (!changes.isEmpty()) data.write(changes);
-        } catch (JSONException ignored) {}
-        legacy.edit().remove(uid).apply();
-    }
-
     private static long longValue(Object value) {
         if (value instanceof Number) return ((Number) value).longValue();
         return 0L;
     }
 
-    private boolean restore(String name) {
-        if (name == null) return false;
-        try (ObjectInputStream input = new ObjectInputStream(openFileInput(name))) {
-            if (!uid.equals(input.readUTF())) return false;
-            Question[] saved = (Question[]) input.readObject();
-            answers = (String[]) input.readObject();
-            questions = new ArrayList<>(Arrays.asList(saved));
-            checkpoint = name;
-            return true;
-        } catch (IOException | ClassNotFoundException | ClassCastException error) {
-            return false;
+    private DocumentReference checkpointReference() {
+        return FirebaseManager.getInstance().getUsersRef().document(uid)
+                .collection(Constants.COLLECTION_EXAM_CHECKPOINTS).document("active");
+    }
+
+    private void restoreCheckpoint(Bundle state) {
+        checkpoint = state.getString("checkpoint");
+        screen("Khôi phục bài thi");
+        text(section("Đang tải bài thi", R.color.primary_light),
+                "Đang lấy tiến độ bài thi từ Firebase…");
+        checkpointReference().get().addOnCompleteListener(this, task -> {
+            if (!uid.equals(FirebaseManager.getInstance().getCurrentUid())) {
+                finish();
+                return;
+            }
+            if (!task.isSuccessful() || task.getResult() == null || !task.getResult().exists()
+                    || !restoreCheckpoint(task.getResult())) {
+                screen("Không thể khôi phục bài thi");
+                LinearLayout error = section("Tiến độ chưa tải được", R.color.rose);
+                text(error, "Kiểm tra kết nối rồi thử lại để tiếp tục bài thi đã lưu trên Firebase.");
+                primary("Thử lại", () -> restoreCheckpoint(state));
+                button("Bỏ khôi phục", () -> {
+                    deleteCheckpoint();
+                    checkpoint = null;
+                    setup(null);
+                    catalog = CatalogRepository.watch(this, () -> {
+                        store.reload();
+                        documentSourceCount();
+                    });
+                });
+                return;
+            }
+            if (submitted) result(false);
+            else if (deadline > 0 && deadline <= System.currentTimeMillis()) result(true);
+            else {
+                question();
+                startTimer();
+            }
+        });
+    }
+
+    private boolean restoreCheckpoint(DocumentSnapshot document) {
+        Object rawQuestions = document.get("questions");
+        if (!(rawQuestions instanceof List) || ((List<?>) rawQuestions).isEmpty()) return false;
+
+        ArrayList<Question> restoredQuestions = new ArrayList<>();
+        for (Object value : (List<?>) rawQuestions) {
+            if (!(value instanceof Map)) return false;
+            Map<?, ?> fields = (Map<?, ?>) value;
+            Object type = fields.get("type");
+            if (!(type instanceof Number)) return false;
+            Question question = new Question();
+            question.type = ((Number) type).intValue();
+            question.prompt = stringValue(fields.get("prompt"));
+            question.correct = stringValue(fields.get("correct"));
+            question.audio = stringValue(fields.get("audio"));
+            question.matchWords = stringArray(fields.get("matchWords"));
+            question.options = stringList(fields.get("options"));
+            if (question.type < 0 || question.type >= MODES.length || question.correct == null
+                    || question.options == null
+                    || (question.type == 4 && (question.matchWords == null
+                    || question.matchWords.length != 2 || question.options.size() < 2))) return false;
+            restoredQuestions.add(question);
         }
+
+        questions = restoredQuestions;
+        answers = new String[questions.size()];
+        Object rawAnswers = document.get("answers");
+        if (rawAnswers instanceof List) {
+            List<?> savedAnswers = (List<?>) rawAnswers;
+            for (int i = 0; i < Math.min(savedAnswers.size(), answers.length); i++) {
+                String answer = stringValue(savedAnswers.get(i));
+                answers[i] = answer == null || answer.isEmpty() ? null : answer;
+            }
+        }
+        Object rawIndex = document.get("index");
+        Number savedIndex = rawIndex instanceof Number ? (Number) rawIndex : null;
+        index = savedIndex == null ? 0 : Math.max(0, Math.min(savedIndex.intValue(), questions.size() - 1));
+        Object rawDeadline = document.get("deadline");
+        Number savedDeadline = rawDeadline instanceof Number ? (Number) rawDeadline : null;
+        deadline = savedDeadline == null ? 0L : savedDeadline.longValue();
+        submitted = Boolean.TRUE.equals(document.getBoolean("submitted"));
+        return true;
+    }
+
+    private static String stringValue(Object value) {
+        return value instanceof String ? (String) value : null;
+    }
+
+    private static ArrayList<String> stringList(Object value) {
+        if (!(value instanceof List)) return null;
+        ArrayList<String> result = new ArrayList<>();
+        for (Object item : (List<?>) value) {
+            if (!(item instanceof String)) return null;
+            result.add((String) item);
+        }
+        return result;
+    }
+
+    private static String[] stringArray(Object value) {
+        if (value == null) return null;
+        ArrayList<String> values = stringList(value);
+        return values == null ? null : values.toArray(new String[0]);
+    }
+
+    private void saveCheckpoint() {
+        if (questions == null || submitted || !uid.equals(FirebaseManager.getInstance().getCurrentUid())) return;
+        List<Map<String, Object>> savedQuestions = new ArrayList<>();
+        for (Question question : questions) {
+            Map<String, Object> fields = new HashMap<>();
+            fields.put("type", (long) question.type);
+            fields.put("prompt", question.prompt);
+            fields.put("correct", question.correct);
+            fields.put("audio", question.audio);
+            fields.put("matchWords", question.matchWords == null
+                    ? Collections.emptyList() : Arrays.asList(question.matchWords));
+            fields.put("options", question.options);
+            savedQuestions.add(fields);
+        }
+        List<String> savedAnswers = new ArrayList<>();
+        for (String answer : answers) savedAnswers.add(answer == null ? "" : answer);
+        Map<String, Object> values = new HashMap<>();
+        values.put("uid", uid);
+        values.put("questions", savedQuestions);
+        values.put("answers", savedAnswers);
+        values.put("index", (long) index);
+        values.put("deadline", deadline);
+        values.put("submitted", submitted);
+        values.put("updatedAt", com.google.firebase.firestore.FieldValue.serverTimestamp());
+        checkpoint = "active";
+        checkpointReference().set(values)
+                .addOnFailureListener(error ->
+                        android.util.Log.e("SangExam", "Could not save the active exam to Firebase", error));
+    }
+
+    private void deleteCheckpoint() {
+        if (checkpoint == null || uid == null
+                || !uid.equals(FirebaseManager.getInstance().getCurrentUid())) return;
+        checkpointReference().delete().addOnFailureListener(error ->
+                android.util.Log.e("SangExam", "Could not delete the completed exam checkpoint", error));
+        checkpoint = null;
     }
 
     @Override protected void onSaveInstanceState(Bundle state) {
@@ -747,15 +844,8 @@ public class SangExamActivity extends SangActivity {
             }
             return;
         }
-        if (checkpoint == null) checkpoint = "sang-exam-" + UUID.randomUUID();
-        try (ObjectOutputStream output = new ObjectOutputStream(openFileOutput(checkpoint, MODE_PRIVATE))) {
-            output.writeUTF(uid);
-            output.writeObject(questions.toArray(new Question[0]));
-            output.writeObject(answers);
-            state.putString("checkpoint", checkpoint);
-        } catch (IOException error) {
-            android.util.Log.w("SangExam", "Could not save the active exam", error);
-        }
+        saveCheckpoint();
+        state.putString("checkpoint", checkpoint);
         state.putLong("deadline", deadline); state.putInt("index", index);
         state.putBoolean("submitted", submitted);
     }
@@ -780,6 +870,7 @@ public class SangExamActivity extends SangActivity {
 
     @Override protected void onPause() {
         flushStudyTime();
+        saveCheckpoint();
         if (speaker != null) speaker.stop();
         super.onPause();
     }
@@ -799,11 +890,11 @@ public class SangExamActivity extends SangActivity {
         if (timer != null) timer.cancel();
         if (speaker != null) speaker.close();
         if (catalog != null) catalog.remove();
-        if (isFinishing() && checkpoint != null) deleteFile(checkpoint);
+        if (isFinishing()) deleteCheckpoint();
         super.onDestroy();
     }
 
-    private static final class Question implements Serializable {
+    private static final class Question {
         int type;
         String prompt, correct, audio;
         String[] matchWords;

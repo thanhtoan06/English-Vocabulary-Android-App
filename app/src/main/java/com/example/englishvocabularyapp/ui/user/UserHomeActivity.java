@@ -77,7 +77,7 @@ public class UserHomeActivity extends AppCompatActivity {
 
         binding.btnNotifications.setOnClickListener(v ->
                 startActivity(new Intent(this, SangNotificationsActivity.class)));
-        binding.cardStreak.setOnClickListener(v -> startActivity(new Intent(this, SangProgressActivity.class)));
+        binding.cardStreak.setOnClickListener(v -> startActivity(new Intent(this, StreakActivity.class)));
 
         binding.cardDailyGoal.setOnClickListener(v ->
                 startActivity(new Intent(this, DailyGoalActivity.class)

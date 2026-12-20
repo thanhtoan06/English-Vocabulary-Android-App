@@ -1,14 +1,9 @@
 package com.example.englishvocabularyapp.ui.user;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 
 import com.example.englishvocabularyapp.catalog.CatalogRepository;
 import com.example.englishvocabularyapp.catalog.LearningCatalog;
-
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -27,8 +22,6 @@ final class NotificationInbox {
     static final String TYPE_WOTD = "wotd";
     static final String TYPE_TOPIC = "topic";
 
-    private static final String LEGACY_PREFS = "user_notification_inbox";
-    private static final String LEGACY_CATALOG_PREFS = "sang_catalog_inbox";
     private static final String CATALOG_KEY = "catalog_inbox";
     private static final int MAX_ITEMS = 60;
 
@@ -86,61 +79,7 @@ final class NotificationInbox {
 
     private static LearningData dataFor(Context context, String uid) {
         if (uid == null) return null;
-        LearningData data = LearningData.get(context);
-        if (data != null) migrateLegacy(context, uid, data);
-        return data;
-    }
-
-    private static void migrateLegacy(Context context, String uid, LearningData data) {
-        SharedPreferences legacy = context.getSharedPreferences(LEGACY_PREFS, Context.MODE_PRIVATE);
-        String itemsKey = uid + ":items";
-        String deletedKey = uid + ":deleted";
-        if (legacy.contains(itemsKey) || legacy.contains(deletedKey)) {
-            Map<String, Map<String, Object>> changes = new HashMap<>();
-            try {
-                JSONArray array = new JSONArray(legacy.getString(itemsKey, "[]"));
-                for (int i = 0; i < array.length(); i++) {
-                    JSONObject obj = array.optJSONObject(i);
-                    if (obj == null) continue;
-                    String id = obj.optString("id");
-                    if (id.isEmpty()) continue;
-                    String key = LearningData.key(LearningData.NOTIFICATIONS, id);
-                    if (data.get(key) == null) {
-                        changes.put(key, toRow(new Item(
-                                id,
-                                obj.optString("type", TYPE_WOTD),
-                                obj.optString("title"),
-                                obj.optString("message"),
-                                obj.optLong("timestamp", System.currentTimeMillis()),
-                                obj.optBoolean("read", false)
-                        ), false));
-                    }
-                }
-            } catch (JSONException ignored) {}
-            Set<String> deleted = legacy.getStringSet(deletedKey, Collections.emptySet());
-            for (String id : deleted) {
-                String key = LearningData.key(LearningData.NOTIFICATIONS, id);
-                if (data.get(key) == null) {
-                    changes.put(key, LearningData.fields("id", id, "deleted", true,
-                            "timestamp", System.currentTimeMillis()));
-                }
-            }
-            if (!changes.isEmpty()) data.write(changes);
-            legacy.edit().remove(itemsKey).remove(deletedKey).apply();
-        }
-
-        SharedPreferences oldCatalog = context.getSharedPreferences(LEGACY_CATALOG_PREFS, Context.MODE_PRIVATE);
-        String seenKey = uid + ":seen";
-        String newKey = uid + ":new";
-        if (oldCatalog.contains(seenKey) || oldCatalog.contains(newKey)) {
-            String prefKey = LearningData.key(LearningData.PREFERENCES, CATALOG_KEY);
-            if (data.get(prefKey) == null) {
-                List<String> seen = new ArrayList<>(oldCatalog.getStringSet(seenKey, Collections.emptySet()));
-                List<String> news = new ArrayList<>(oldCatalog.getStringSet(newKey, Collections.emptySet()));
-                data.put(prefKey, LearningData.fields("seen", seen, "new", news));
-            }
-            oldCatalog.edit().remove(seenKey).remove(newKey).apply();
-        }
+        return LearningData.get(context);
     }
 
     private static List<Item> activeItems(LearningData data) {

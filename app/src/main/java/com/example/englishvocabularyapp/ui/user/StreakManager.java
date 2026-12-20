@@ -2,7 +2,6 @@ package com.example.englishvocabularyapp.ui.user;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
@@ -24,7 +23,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
 
-import java.text.ParseException;
+import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -38,9 +37,7 @@ import java.util.Set;
 import java.util.TimeZone;
 
 final class StreakManager {
-    private static final long DAY_MS = 86400000L;
     private static final TimeZone ZONE = TimeZone.getTimeZone("Asia/Ho_Chi_Minh");
-    private static final String PREFS = "streak_celebration";
     private static final long SHOW_DURATION_MS = 3500L;
 
     static final class Result {
@@ -48,12 +45,15 @@ final class StreakManager {
         final int longestStreak;
         final boolean todayCompleted;
         final boolean todayFlagAlreadySaved;
+        final Set<String> completedDates;
 
-        Result(int currentStreak, int longestStreak, boolean todayCompleted, boolean todayFlagAlreadySaved) {
+        Result(int currentStreak, int longestStreak, boolean todayCompleted,
+                boolean todayFlagAlreadySaved, Set<String> completedDates) {
             this.currentStreak = currentStreak;
             this.longestStreak = longestStreak;
             this.todayCompleted = todayCompleted;
             this.todayFlagAlreadySaved = todayFlagAlreadySaved;
+            this.completedDates = Collections.unmodifiableSet(completedDates);
         }
     }
 
@@ -61,48 +61,67 @@ final class StreakManager {
 
     static Result calculate(Map<String, Double> dailyMinutes, Set<String> metDates, int goal, long now) {
         Set<String> completed = new HashSet<>();
-        if (metDates != null) completed.addAll(metDates);
-        for (Map.Entry<String, Double> entry : dailyMinutes.entrySet()) {
-            Double minutes = entry.getValue();
-            if (minutes != null && minutes >= goal) {
-                completed.add(entry.getKey());
+        if (metDates != null) {
+            for (String date : metDates) {
+                if (isValidDate(date)) completed.add(date);
+            }
+        }
+        String todayKey = StudyClock.date(now);
+        if (dailyMinutes != null) {
+            for (Map.Entry<String, Double> entry : dailyMinutes.entrySet()) {
+                Double minutes = entry.getValue();
+                if (todayKey.equals(entry.getKey()) && minutes != null && minutes >= goal) {
+                    completed.add(entry.getKey());
+                }
             }
         }
 
+        completed.removeIf(date -> date.compareTo(todayKey) > 0);
         List<String> sortedDays = new ArrayList<>(completed);
         Collections.sort(sortedDays);
 
-        SimpleDateFormat parser = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
-        parser.setTimeZone(ZONE);
-
-        long longest = 0;
-        long chain = 0;
+        int longest = 0;
+        int chain = 0;
         long previousMillis = Long.MIN_VALUE;
         for (String day : sortedDays) {
-            try {
-                long dayMillis = parser.parse(day).getTime();
-                if (previousMillis != Long.MIN_VALUE && Math.abs(dayMillis - previousMillis - DAY_MS) < 1000L) {
-                    chain++;
-                } else {
-                    chain = 1;
-                }
-                previousMillis = dayMillis;
-                if (chain > longest) longest = chain;
-            } catch (ParseException ignored) {
+            long dayNumber = StudyClock.dayOf(parseDate(day));
+            if (previousMillis != Long.MIN_VALUE && dayNumber == previousMillis + 1) {
+                chain++;
+            } else {
+                chain = 1;
             }
+            previousMillis = dayNumber;
+            if (chain > longest) longest = chain;
         }
 
-        String todayKey = StudyClock.date(now);
         boolean todayCompleted = completed.contains(todayKey);
         boolean todayFlagSaved = metDates != null && metDates.contains(todayKey);
 
-        long current = 0;
-        long cursor = todayCompleted ? now : now - DAY_MS;
-        while (completed.contains(StudyClock.date(cursor))) {
+        int current = 0;
+        Calendar cursor = Calendar.getInstance(ZONE);
+        cursor.setTimeInMillis(now);
+        if (!todayCompleted) cursor.add(Calendar.DAY_OF_MONTH, -1);
+        while (completed.contains(StudyClock.date(cursor.getTimeInMillis()))) {
             current++;
-            cursor -= DAY_MS;
+            cursor.add(Calendar.DAY_OF_MONTH, -1);
         }
-        return new Result((int) current, (int) longest, todayCompleted, todayFlagSaved);
+        return new Result(current, longest, todayCompleted, todayFlagSaved, completed);
+    }
+
+    private static boolean isValidDate(String date) {
+        return parseDate(date) != Long.MIN_VALUE;
+    }
+
+    private static long parseDate(String date) {
+        if (date == null || date.length() != 10) return Long.MIN_VALUE;
+        SimpleDateFormat parser = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
+        parser.setLenient(false);
+        parser.setTimeZone(ZONE);
+        ParsePosition position = new ParsePosition(0);
+        java.util.Date parsed = parser.parse(date, position);
+        if (parsed == null || position.getIndex() != date.length()
+                || !date.equals(parser.format(parsed))) return Long.MIN_VALUE;
+        return parsed.getTime();
     }
 
     static void syncAndCheckCelebration(Activity activity) {
@@ -165,8 +184,8 @@ final class StreakManager {
                                             .set(updates, SetOptions.merge());
                                 }
 
-                                if (result.todayCompleted && shouldCelebrateToday(activity, uid, todayKey)) {
-                                    markCelebratedToday(activity, uid, todayKey);
+                                if (result.todayCompleted && shouldCelebrateToday(activity, todayKey)) {
+                                    markCelebratedToday(activity, todayKey);
                                     NotificationInbox.addGoalCompleted(activity, uid, Math.max(1, result.currentStreak));
                                     if (onInboxChanged != null) onInboxChanged.run();
                                     showCelebrationBanner(activity, Math.max(1, result.currentStreak));
@@ -175,30 +194,20 @@ final class StreakManager {
                 });
     }
 
-    private static boolean shouldCelebrateToday(Context context, String uid, String todayKey) {
+    private static boolean shouldCelebrateToday(Context context, String todayKey) {
         LearningData data = LearningData.get(context);
-        if (data != null) {
-            if (!data.isSynced(LearningData.PREFERENCES)) return false;
-            String prefKey = LearningData.key(LearningData.PREFERENCES, PREFS);
-            Map<String, Object> row = data.get(prefKey);
-            if (row != null && todayKey.equals(row.get("lastDate"))) return false;
-        }
-        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        if (prefs.getBoolean(uid + "_" + todayKey, false)) {
-            markCelebratedToday(context, uid, todayKey);
-            return false;
-        }
-        return true;
+        if (data == null || !data.isSynced(LearningData.PREFERENCES)) return false;
+        String prefKey = LearningData.key(LearningData.PREFERENCES, "streak_celebration");
+        Map<String, Object> row = data.get(prefKey);
+        return row == null || !todayKey.equals(row.get("lastDate"));
     }
 
-    private static void markCelebratedToday(Context context, String uid, String todayKey) {
+    private static void markCelebratedToday(Context context, String todayKey) {
         LearningData data = LearningData.get(context);
         if (data != null) {
-            data.put(LearningData.key(LearningData.PREFERENCES, PREFS),
+            data.put(LearningData.key(LearningData.PREFERENCES, "streak_celebration"),
                     LearningData.fields("lastDate", todayKey));
         }
-        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        prefs.edit().remove(uid + "_" + todayKey).apply();
     }
 
     private static void showCelebrationBanner(Activity activity, int streakDays) {

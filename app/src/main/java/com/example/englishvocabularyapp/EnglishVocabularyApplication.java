@@ -25,7 +25,7 @@ public final class EnglishVocabularyApplication extends Application {
 
             @Override
             public void onActivityResumed(Activity activity) {
-                DailyActivityAnalytics.record(activity);
+                DailyActivityAnalytics.record();
             }
 
             @Override

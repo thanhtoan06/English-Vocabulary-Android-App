@@ -15,6 +15,12 @@ import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.databinding.ActivityDailyGoalBinding;
 import com.example.englishvocabularyapp.utils.Constants;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.SetOptions;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class DailyGoalActivity extends AppCompatActivity {
 
@@ -121,8 +127,30 @@ public class DailyGoalActivity extends AppCompatActivity {
 
         setLoading(true);
         int finalGoal = selectedGoal;
-        firebaseManager.getUsersRef().document(uid)
-                .update(Constants.FIELD_DAILY_GOAL_MINUTES, finalGoal)
+        DocumentReference profileRef = firebaseManager.getUsersRef().document(uid);
+        String today = StudyClock.date(System.currentTimeMillis());
+        DocumentReference dailyRef = firebaseManager.getFirestore()
+                .collection(Constants.COLLECTION_DAILY_STATS).document(uid + "_" + today);
+        firebaseManager.getFirestore().runTransaction(transaction -> {
+                    DocumentSnapshot profile = transaction.get(profileRef);
+                    DocumentSnapshot daily = transaction.get(dailyRef);
+                    Long storedGoal = profile.getLong(Constants.FIELD_DAILY_GOAL_MINUTES);
+                    int previousGoal = storedGoal != null && storedGoal > 0
+                            ? storedGoal.intValue() : currentGoal;
+                    Object minutesValue = daily.get("minutesLearned");
+                    boolean goalAlreadyMet = Boolean.TRUE.equals(daily.getBoolean("goalMet"));
+                    boolean metPreviousGoal = minutesValue instanceof Number
+                            && ((Number) minutesValue).doubleValue() >= previousGoal;
+                    if (goalAlreadyMet || metPreviousGoal) {
+                        Map<String, Object> dailyUpdate = new HashMap<>();
+                        dailyUpdate.put("uid", uid);
+                        dailyUpdate.put("date", today);
+                        dailyUpdate.put("goalMet", true);
+                        transaction.set(dailyRef, dailyUpdate, SetOptions.merge());
+                    }
+                    transaction.update(profileRef, Constants.FIELD_DAILY_GOAL_MINUTES, finalGoal);
+                    return null;
+                })
                 .addOnSuccessListener(unused -> {
                     setLoading(false);
                     Toast.makeText(this, "Đã cập nhật mục tiêu " + finalGoal + " phút/ngày!", Toast.LENGTH_SHORT).show();
