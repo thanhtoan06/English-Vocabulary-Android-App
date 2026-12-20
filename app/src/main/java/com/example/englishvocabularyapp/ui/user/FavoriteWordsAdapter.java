@@ -8,7 +8,7 @@ import android.widget.ArrayAdapter;
 
 import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.catalog.WordContent;
-import com.example.englishvocabularyapp.databinding.ItemSavedWordBinding;
+import com.example.englishvocabularyapp.databinding.ItemVocabularyWordBinding;
 import com.example.englishvocabularyapp.ui.user.VocabularyStore.Word;
 
 import java.util.List;
@@ -24,7 +24,7 @@ final class FavoriteWordsAdapter extends ArrayAdapter<Word> {
 
     FavoriteWordsAdapter(Context context, List<Word> words, VocabularyStore store,
             Consumer<Word> onSpeak, Consumer<Word> onRemove, Consumer<Word> onDetails) {
-        super(context, R.layout.item_saved_word, words);
+        super(context, R.layout.item_vocabulary_word, words);
         this.context = context;
         this.inflater = LayoutInflater.from(context);
         this.store = store;
@@ -35,23 +35,28 @@ final class FavoriteWordsAdapter extends ArrayAdapter<Word> {
 
     @Override
     public View getView(int position, View recycled, ViewGroup parent) {
-        ItemSavedWordBinding row = recycled == null
-                ? ItemSavedWordBinding.inflate(inflater, parent, false)
-                : ItemSavedWordBinding.bind(recycled);
+        ItemVocabularyWordBinding row = recycled == null
+                ? ItemVocabularyWordBinding.inflate(inflater, parent, false)
+                : ItemVocabularyWordBinding.bind(recycled);
         Word word = getItem(position);
         row.wordSummary.wordTitle.setText(WordContent.wordLabel(word.english, word.partOfSpeech));
         row.wordSummary.wordMeaning.setText(word.summary());
         boolean hasStatus = VocabularyWordAdapter.bindStatus(
                 context, row.wordSummary.wordStatus, store, word);
+        row.wordSummary.wordMeta.setVisibility(View.GONE);
+        row.wordSummary.wordSelection.setVisibility(View.GONE);
         row.wordSummary.wordBadges.setVisibility(hasStatus ? View.VISIBLE : View.GONE);
-        row.savedPlay.setContentDescription(
+        row.btnSpeakWord.setContentDescription(
                 context.getString(R.string.saved_play) + " " + word.english);
+        row.btnSpeakWord.setOnClickListener(view -> onSpeak.accept(word));
+        VocabularyWordAdapter.bindSaveButton(context, row.btnSaveWord, store, word, onRemove);
+        row.btnEditWord.setVisibility(View.GONE);
+        row.btnDeleteWord.setVisibility(View.GONE);
+        row.btnDetails.setVisibility(View.VISIBLE);
+        row.btnDetails.setOnClickListener(onDetails == null
+                ? null : view -> onDetails.accept(word));
         row.getRoot().setOnClickListener(onDetails == null
                 ? null : view -> onDetails.accept(word));
-        row.savedPlay.setOnClickListener(view -> onSpeak.accept(word));
-        row.savedRemove.setContentDescription(
-                context.getString(R.string.saved_remove) + " " + word.english);
-        row.savedRemove.setOnClickListener(view -> onRemove.accept(word));
         return row.getRoot();
     }
 }
