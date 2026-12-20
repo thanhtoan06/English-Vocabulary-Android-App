@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.example.englishvocabularyapp.catalog.CatalogRepository;
 import com.example.englishvocabularyapp.catalog.LearningCatalog;
+import com.example.englishvocabularyapp.utils.FirebaseManager;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -78,7 +79,7 @@ final class NotificationInbox {
     }
 
     private static LearningData dataFor(Context context, String uid) {
-        if (uid == null) return null;
+        if (uid == null || !uid.equals(FirebaseManager.getInstance().getCurrentUid())) return null;
         return LearningData.get(context);
     }
 
@@ -150,7 +151,7 @@ final class NotificationInbox {
         return out;
     }
 
-    static void trackCatalog(Context context, String uid) {
+    static synchronized void trackCatalog(Context context, String uid) {
         LearningCatalog catalog = CatalogRepository.current();
         LearningData data = dataFor(context, uid);
         if (catalog == null || data == null || !data.isSynced(LearningData.PREFERENCES)) return;
@@ -180,9 +181,9 @@ final class NotificationInbox {
         }
     }
 
-    static void addGoalCompleted(Context context, String uid, int streakDays) {
+    static synchronized boolean addGoalCompleted(Context context, String uid, int streakDays) {
         LearningData data = dataFor(context, uid);
-        if (data == null || !data.isSynced(LearningData.NOTIFICATIONS)) return;
+        if (data == null || !data.isSynced(LearningData.NOTIFICATIONS)) return false;
         String today = StudyClock.date(System.currentTimeMillis());
         String id = "goal:" + today;
         String msg = "Bạn đã duy trì chuỗi " + Math.max(1, streakDays)
@@ -191,9 +192,10 @@ final class NotificationInbox {
         Item created = putUpsert(data, changes, id, TYPE_GOAL, "Hoàn thành mục tiêu hôm nay!", msg, true);
         if (!changes.isEmpty()) data.write(changes);
         if (created != null) SystemNotifier.notifyItem(context, created);
+        return true;
     }
 
-    static void syncDaily(Context context, String uid, VocabularyStore store) {
+    static synchronized void syncDaily(Context context, String uid, VocabularyStore store) {
         LearningData data = dataFor(context, uid);
         if (data == null || store == null || !data.isSynced(LearningData.NOTIFICATIONS)) return;
         String today = StudyClock.date(System.currentTimeMillis());
@@ -270,7 +272,7 @@ final class NotificationInbox {
         }
     }
 
-    static void markRead(Context context, String uid, String id, boolean read) {
+    static synchronized void markRead(Context context, String uid, String id, boolean read) {
         LearningData data = dataFor(context, uid);
         if (data == null || id == null) return;
         String key = LearningData.key(LearningData.NOTIFICATIONS, id);
@@ -281,7 +283,7 @@ final class NotificationInbox {
         data.put(key, toRow(new Item(item.id, item.type, item.title, item.message, item.timestamp, read), false));
     }
 
-    static void markAllRead(Context context, String uid) {
+    static synchronized void markAllRead(Context context, String uid) {
         LearningData data = dataFor(context, uid);
         if (data == null) return;
         Map<String, Map<String, Object>> changes = new HashMap<>();
@@ -294,7 +296,7 @@ final class NotificationInbox {
         if (!changes.isEmpty()) data.write(changes);
     }
 
-    static void delete(Context context, String uid, String id) {
+    static synchronized void delete(Context context, String uid, String id) {
         LearningData data = dataFor(context, uid);
         if (data == null || id == null) return;
         String key = LearningData.key(LearningData.NOTIFICATIONS, id);
@@ -302,7 +304,7 @@ final class NotificationInbox {
                 "timestamp", System.currentTimeMillis()));
     }
 
-    static void deleteAll(Context context, String uid) {
+    static synchronized void deleteAll(Context context, String uid) {
         LearningData data = dataFor(context, uid);
         if (data == null) return;
         Map<String, Map<String, Object>> changes = new HashMap<>();

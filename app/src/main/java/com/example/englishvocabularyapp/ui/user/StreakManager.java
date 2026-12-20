@@ -185,10 +185,12 @@ final class StreakManager {
                                 }
 
                                 if (result.todayCompleted && shouldCelebrateToday(activity, todayKey)) {
-                                    markCelebratedToday(activity, todayKey);
-                                    NotificationInbox.addGoalCompleted(activity, uid, Math.max(1, result.currentStreak));
-                                    if (onInboxChanged != null) onInboxChanged.run();
-                                    showCelebrationBanner(activity, Math.max(1, result.currentStreak));
+                                    if (NotificationInbox.addGoalCompleted(activity, uid,
+                                            Math.max(1, result.currentStreak))) {
+                                        markCelebratedToday(activity, todayKey);
+                                        if (onInboxChanged != null) onInboxChanged.run();
+                                        showCelebrationBanner(activity, Math.max(1, result.currentStreak));
+                                    }
                                 }
                             });
                 });

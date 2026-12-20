@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
@@ -106,6 +107,7 @@ public final class LearningData {
         for (ListenerRegistration registration : subscriptions) registration.remove();
         MAIN.removeCallbacks(notifyViews);
         callbacks.clear();
+        notifyAll();
     }
 
     synchronized void observe(Runnable callback) {
@@ -134,6 +136,18 @@ public final class LearningData {
 
     synchronized boolean isSynced(String group) {
         return syncedGroups.contains(group);
+    }
+
+    synchronized boolean awaitSynced(List<String> groups, long timeoutMillis) throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis);
+        while (!stopped && !syncedGroups.containsAll(groups)) {
+            long remaining = deadline - System.nanoTime();
+            if (remaining <= 0L) return false;
+            long millis = TimeUnit.NANOSECONDS.toMillis(remaining);
+            int nanos = (int) (remaining - TimeUnit.MILLISECONDS.toNanos(millis));
+            wait(millis, nanos);
+        }
+        return !stopped && syncedGroups.containsAll(groups);
     }
 
     synchronized List<Map<String, Object>> list(String group) {
@@ -218,7 +232,7 @@ public final class LearningData {
         boolean firstSnapshot = !syncedGroups.contains(group);
         boolean fromServer = !snapshot.getMetadata().isFromCache()
                 && !snapshot.getMetadata().hasPendingWrites();
-        if (fromServer) syncedGroups.add(group);
+        if (fromServer && syncedGroups.add(group)) notifyAll();
 
         String prefix = group + "/";
         Set<String> removed = new HashSet<>();

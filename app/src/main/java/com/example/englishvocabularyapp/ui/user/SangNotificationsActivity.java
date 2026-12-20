@@ -51,6 +51,7 @@ public class SangNotificationsActivity extends SangActivity {
     private TextView status;
     private MaterialSwitch enabled;
     private MaterialButton permissionSettings;
+    private MaterialButton exactAlarmSettings;
     private MaterialButton editTimeButton;
     private boolean bindingSwitch;
     private boolean reminderSettingsSynced;
@@ -284,6 +285,8 @@ public class SangNotificationsActivity extends SangActivity {
         editTimeButton.setEnabled(false);
         permissionSettings = button(reminders, getString(R.string.sang_reminder_open_permissions),
                 false, this::openNotificationSettings);
+        exactAlarmSettings = button(reminders, "Cho phép nhắc đúng giờ",
+                false, this::openExactAlarmSettings);
         enabled.setOnCheckedChangeListener((view, on) -> {
             if (bindingSwitch) return;
             if (!on || SangReminderReceiver.canDeliver(this)) {
@@ -340,6 +343,7 @@ public class SangNotificationsActivity extends SangActivity {
             minute = 0;
         }
         prefs.edit()
+                .putString("uid", uid)
                 .putBoolean("enabled", cloudEnabled)
                 .putInt("hour", hour)
                 .putInt("minute", minute)
@@ -380,9 +384,18 @@ public class SangNotificationsActivity extends SangActivity {
         clock.setText(getString(R.string.sang_reminder_time_label,
                 android.text.format.DateFormat.getTimeFormat(this).format(time.getTime())));
         boolean allowed = SangReminderReceiver.canDeliver(this);
-        status.setText(!allowed ? R.string.sang_reminder_blocked
-                : enabled.isChecked() ? R.string.sang_reminder_on : R.string.sang_reminder_off);
+        boolean exactAllowed = SangReminderReceiver.canScheduleExactAlarms(this);
+        if (!allowed) {
+            status.setText(R.string.sang_reminder_blocked);
+        } else if (enabled.isChecked() && !exactAllowed) {
+            status.setText("Đã bật; Android có thể trì hoãn giờ nhắc.");
+        } else {
+            status.setText(enabled.isChecked()
+                    ? R.string.sang_reminder_on : R.string.sang_reminder_off);
+        }
         permissionSettings.setVisibility(allowed ? View.GONE : View.VISIBLE);
+        exactAlarmSettings.setVisibility(enabled.isChecked() && !exactAllowed
+                ? View.VISIBLE : View.GONE);
     }
 
     private void changeReminder(boolean on) {
@@ -390,7 +403,12 @@ public class SangNotificationsActivity extends SangActivity {
         bindingSwitch = true;
         enabled.setChecked(on);
         bindingSwitch = false;
-        prefs.edit().putBoolean("enabled", on).putInt("hour", hour).putInt("minute", minute).apply();
+        prefs.edit().putString("uid", uid)
+                .putBoolean("enabled", on)
+                .putInt("hour", hour)
+                .putInt("minute", minute)
+                .putInt("changeVersion", prefs.getInt("changeVersion", 0) + 1)
+                .apply();
         LearningData data = reminderData;
         if (data != null) {
             data.put(LearningData.key(LearningData.PREFERENCES, REMINDER_PREF_ID),
@@ -414,6 +432,20 @@ public class SangNotificationsActivity extends SangActivity {
         }
         try { startActivity(intent); }
         catch (android.content.ActivityNotFoundException error) {
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", getPackageName(), null)));
+        }
+    }
+
+    private void openExactAlarmSettings() {
+        Intent intent = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                ? new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                        Uri.parse("package:" + getPackageName()))
+                : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", getPackageName(), null));
+        try {
+            startActivity(intent);
+        } catch (android.content.ActivityNotFoundException error) {
             startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     Uri.fromParts("package", getPackageName(), null)));
         }
