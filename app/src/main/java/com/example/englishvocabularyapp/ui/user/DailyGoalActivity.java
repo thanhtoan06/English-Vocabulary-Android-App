@@ -65,22 +65,20 @@ public class DailyGoalActivity extends AppCompatActivity {
             }
             firebaseManager.getUsersRef().document(uid).get().addOnCompleteListener(task -> {
                 if (isFinishing() || isDestroyed()) return;
-                if (task.isSuccessful() && task.getResult().exists()) {
-                    Long value = task.getResult().getLong(Constants.FIELD_DAILY_GOAL_MINUTES);
-                    if (value != null && (value == 5 || value == 15 || value == 30)) {
-                        currentGoal = value.intValue();
+                if (task.isSuccessful()) {
+                    if (task.getResult().exists()) {
+                        Long value = task.getResult().getLong(Constants.FIELD_DAILY_GOAL_MINUTES);
+                        if (value != null && (value == 5 || value == 15 || value == 30)) {
+                            currentGoal = value.intValue();
+                        }
                     }
                     if (savedInstanceState == null) renderCurrentGoal();
-                    binding.btnSaveGoal.setEnabled(true);
-                    for (int i = 0; i < binding.rgDailyGoal.getChildCount(); i++) {
-                        binding.rgDailyGoal.getChildAt(i).setEnabled(true);
-                    }
                 } else {
                     Toast.makeText(this, "Không tải được mục tiêu hiện tại", Toast.LENGTH_LONG).show();
-                    binding.btnSaveGoal.setEnabled(true);
-                    for (int i = 0; i < binding.rgDailyGoal.getChildCount(); i++) {
-                        binding.rgDailyGoal.getChildAt(i).setEnabled(true);
-                    }
+                }
+                binding.btnSaveGoal.setEnabled(true);
+                for (int i = 0; i < binding.rgDailyGoal.getChildCount(); i++) {
+                    binding.rgDailyGoal.getChildAt(i).setEnabled(true);
                 }
             });
         }
@@ -141,5 +139,8 @@ public class DailyGoalActivity extends AppCompatActivity {
         binding.btnSaveGoal.setText(loading ? "" : getString(R.string.btn_save_changes));
         binding.btnSaveGoal.setEnabled(!loading);
         binding.btnBack.setEnabled(!loading);
+        for (int i = 0; i < binding.rgDailyGoal.getChildCount(); i++) {
+            binding.rgDailyGoal.getChildAt(i).setEnabled(!loading);
+        }
     }
 }

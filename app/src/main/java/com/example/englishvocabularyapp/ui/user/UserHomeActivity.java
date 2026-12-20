@@ -329,7 +329,11 @@ public class UserHomeActivity extends AppCompatActivity {
             } else {
                 remainingText = remainingMinutes + " phút " + remainingSeconds + " giây";
             }
-            binding.tvGoalStatus.setText("Còn " + remainingText + " để đạt mục tiêu");
+            String status = "Còn " + remainingText + " để đạt mục tiêu";
+            if (goalMetToday) {
+                status = "Còn " + remainingText + " · Đã giữ chuỗi hôm nay";
+            }
+            binding.tvGoalStatus.setText(status);
             resetGoalStatusStyle();
         } else {
             binding.tvGoalStatus.setText("Chưa bắt đầu");

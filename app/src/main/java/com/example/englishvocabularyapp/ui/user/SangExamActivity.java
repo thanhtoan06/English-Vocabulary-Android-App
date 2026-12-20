@@ -51,6 +51,7 @@ public class SangExamActivity extends SangActivity {
     private CountDownTimer timer;
     private TextView time;
     private boolean submitted;
+    private long studyStartedAt = -1;
     private String checkpoint;
     private TextView timePreview;
     private TextView availableText;
@@ -596,6 +597,7 @@ public class SangExamActivity extends SangActivity {
 
     private void result(boolean save) {
         if (save && submitted) return;
+        flushStudyTime();
         submitted = true;
         if (timer != null) timer.cancel();
         speaker.stop();
@@ -769,7 +771,30 @@ public class SangExamActivity extends SangActivity {
                 }).show();
     }
 
-    @Override protected void onPause() { if (speaker != null) speaker.stop(); super.onPause(); }
+    @Override protected void onResume() {
+        super.onResume();
+        if (studyStartedAt < 0 && !submitted) {
+            studyStartedAt = SystemClock.elapsedRealtime();
+        }
+    }
+
+    @Override protected void onPause() {
+        flushStudyTime();
+        if (speaker != null) speaker.stop();
+        super.onPause();
+    }
+
+    private void flushStudyTime() {
+        if (studyStartedAt < 0 || submitted) {
+            studyStartedAt = -1;
+            return;
+        }
+        long elapsed = SystemClock.elapsedRealtime() - studyStartedAt;
+        studyStartedAt = -1;
+        if (questions != null && !questions.isEmpty() && elapsed > 0) {
+            StudyClock.recordDuration(uid, elapsed);
+        }
+    }
     @Override protected void onDestroy() {
         if (timer != null) timer.cancel();
         if (speaker != null) speaker.close();
