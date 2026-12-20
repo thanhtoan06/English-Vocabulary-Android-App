@@ -66,6 +66,7 @@ public class PracticeSessionActivity extends AppCompatActivity {
     private VocabularyStore store;
     private LeechStore leech;
     private WordSpeaker speaker;
+    private StudyClock clock;
     private PracticeMode mode;
     private MaterialButton[] optionButtons;
     private final Random random = new Random();
@@ -123,6 +124,7 @@ public class PracticeSessionActivity extends AppCompatActivity {
         }
         leech = new LeechStore(store);
         speaker = new WordSpeaker(this);
+        clock = new StudyClock(store.data.uid);
 
         binding = ActivityPracticeSessionBinding.inflate(getLayoutInflater());
         WindowCompat.enableEdgeToEdge(getWindow());
@@ -174,11 +176,13 @@ public class PracticeSessionActivity extends AppCompatActivity {
             finish();
             return;
         }
+        if (clock != null) clock.resume();
         if (timerRunning) handler.post(ticker);
     }
 
     @Override
     protected void onPause() {
+        if (clock != null) clock.pause();
         handler.removeCallbacks(ticker);
         super.onPause();
     }
@@ -193,6 +197,7 @@ public class PracticeSessionActivity extends AppCompatActivity {
     // ------------------------------------------------------------------ phiên luyện tập
 
     private void startSession() {
+        if (clock != null) clock.leave(false, 0);
         List<Word> shuffled = new ArrayList<>(pool);
         Collections.shuffle(shuffled, random);
         sessionWords = new ArrayList<>(shuffled.subList(0, Math.min(SESSION_SIZE, shuffled.size())));
@@ -230,6 +235,7 @@ public class PracticeSessionActivity extends AppCompatActivity {
     }
 
     private void next() {
+        if (clock != null) clock.leave(false, 0);
         if (mode == PracticeMode.MATCH) {
             if (round + 1 < rounds.size()) {
                 round++;
@@ -262,6 +268,7 @@ public class PracticeSessionActivity extends AppCompatActivity {
 
     private void showQuestion() {
         PracticeQuestion q = questions.get(index);
+        if (clock != null) clock.show(q.word.id);
         answered = false;
         binding.btnNext.setVisibility(View.GONE);
         binding.tvCounter.setText(getString(R.string.practice_counter, index + 1, questions.size()));
@@ -419,6 +426,7 @@ public class PracticeSessionActivity extends AppCompatActivity {
 
     private void showRound() {
         List<Word> words = rounds.get(round);
+        if (clock != null && !words.isEmpty()) clock.show(words.get(0).id);
         binding.btnNext.setVisibility(View.GONE);
         binding.sectionQuiz.setVisibility(View.GONE);
         binding.sectionFill.setVisibility(View.GONE);
@@ -508,6 +516,7 @@ public class PracticeSessionActivity extends AppCompatActivity {
     // ------------------------------------------------------------------ kết quả
 
     private void showResult() {
+        if (clock != null) clock.leave(true, 0);
         binding.sectionQuiz.setVisibility(View.GONE);
         binding.sectionFill.setVisibility(View.GONE);
         binding.sectionMatch.setVisibility(View.GONE);

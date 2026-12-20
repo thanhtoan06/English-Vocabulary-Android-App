@@ -132,6 +132,6 @@ public class DailyVocabularyActivity extends AppCompatActivity {
     }
 
     private void openFlashcards() {
-        FlashcardSessionLauncher.launch(this, store, words);
+        FlashcardSessionLauncher.launch(this, store, words, VocabularyStore.SOURCE_DAILY, "");
     }
 }

@@ -49,6 +49,9 @@
             android:name=".ui.user.PracticeActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.user.PracticeModesActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.user.PracticeSessionActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

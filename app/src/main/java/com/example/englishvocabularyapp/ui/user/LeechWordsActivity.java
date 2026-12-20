@@ -86,6 +86,9 @@ public class LeechWordsActivity extends AppCompatActivity {
                     leech.remove(word);
                     render();
                 });
+                row.setOnClickListener(view ->
+                        startActivity(VocabularyWordDetailActivity.intent(
+                                LeechWordsActivity.this, word.id)));
                 return row;
             }
         };
@@ -141,6 +144,6 @@ public class LeechWordsActivity extends AppCompatActivity {
         for (LeechStore.Entry entry : entries) words.add(entry.word);
         if (words.isEmpty()) return;
         store.setPracticeWords(words);
-        startActivity(PracticeActivity.forReview(this));
+        startActivity(PracticeModesActivity.forSelectedVocabulary(this));
     }
 }

@@ -41,6 +41,7 @@ import java.util.Set;
  */
 public class VocabularySourcesActivity extends AppCompatActivity {
     private static final String EXTRA_PRACTICE = "practice";
+    private static final String EXTRA_PRACTICE_MODE = "practice_mode";
     private static final String STATE_SELECTED = "selected_sources";
 
     private ActivityVocabularySourcesBinding binding;
@@ -48,9 +49,9 @@ public class VocabularySourcesActivity extends AppCompatActivity {
     private ListenerRegistration catalogWatch;
     private SourceAdapter adapter;
     private List<Row> rows = new ArrayList<>();
-    // Khóa ổn định của các nguồn đang được tick (không phụ thuộc vị trí trong danh sách).
     private final Set<String> selectedKeys = new LinkedHashSet<>();
     private boolean practice;
+    private PracticeMode practiceMode;
     private final Runnable dataChanged = () -> {
         store.reload();
         render();
@@ -61,6 +62,12 @@ public class VocabularySourcesActivity extends AppCompatActivity {
                 .putExtra(EXTRA_PRACTICE, practice);
     }
 
+    static Intent intentForPractice(Context context, PracticeMode mode) {
+        return new Intent(context, VocabularySourcesActivity.class)
+                .putExtra(EXTRA_PRACTICE, true)
+                .putExtra(EXTRA_PRACTICE_MODE, mode.name());
+    }
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -69,6 +76,10 @@ public class VocabularySourcesActivity extends AppCompatActivity {
             return;
         }
         practice = getIntent().getBooleanExtra(EXTRA_PRACTICE, false);
+        String modeName = getIntent().getStringExtra(EXTRA_PRACTICE_MODE);
+        if (modeName != null) {
+            practiceMode = PracticeMode.from(modeName);
+        }
         store = new VocabularyStore(this);
         binding = ActivityVocabularySourcesBinding.inflate(getLayoutInflater());
         WindowCompat.enableEdgeToEdge(getWindow());
@@ -85,8 +96,8 @@ public class VocabularySourcesActivity extends AppCompatActivity {
             return insets;
         });
         binding.tvTitle.setText(practice
-                ? R.string.vocabulary_choose_practice_source
-                : R.string.vocabulary_study_by_flashcard);
+                ? (practiceMode != null ? getString(practiceMode.title) : getString(R.string.vocabulary_choose_practice_source))
+                : getString(R.string.vocabulary_study_by_flashcard));
         binding.btnBack.setOnClickListener(view -> finish());
         binding.btnStart.setOnClickListener(view -> startSelected());
         binding.btnClearSelection.setOnClickListener(view -> {
@@ -279,12 +290,44 @@ public class VocabularySourcesActivity extends AppCompatActivity {
 
     private void openSource(List<Word> words) {
         if (practice) {
+            if (practiceMode == PracticeMode.MATCH && words.size() < 2) {
+                Toast.makeText(this, R.string.practice_need_two_words, Toast.LENGTH_SHORT).show();
+                return;
+            }
             store.setPracticeWords(words);
-            startActivity(PracticeActivity.forSelectedVocabulary(this));
+            if (practiceMode != null) {
+                startActivity(PracticeSessionActivity.intent(this, practiceMode));
+            } else {
+                startActivity(PracticeModesActivity.forSelectedVocabulary(this));
+            }
             finish();
             return;
         }
-        FlashcardSessionLauncher.launch(this, store, words);
+        String sourceType = VocabularyStore.SOURCE_MIXED;
+        String sourceName = "";
+        if (selectedKeys.size() == 1) {
+            String key = selectedKeys.iterator().next();
+            if ("daily".equals(key)) {
+                sourceType = VocabularyStore.SOURCE_DAILY;
+            } else if ("library".equals(key)) {
+                sourceType = VocabularyStore.SOURCE_LIBRARY;
+            } else if ("favorites".equals(key)) {
+                sourceType = VocabularyStore.SOURCE_FAVORITES;
+            } else if (key.startsWith("deck:")) {
+                sourceType = VocabularyStore.SOURCE_DECK;
+                sourceName = key.substring("deck:".length());
+            } else if (key.startsWith("topic:")) {
+                sourceType = VocabularyStore.SOURCE_TOPIC;
+                sourceName = key.substring("topic:".length());
+            } else if (key.startsWith("difficult:deck:")) {
+                sourceType = VocabularyStore.SOURCE_DECK;
+                sourceName = key.substring("difficult:deck:".length());
+            } else if (key.startsWith("difficult:topic:")) {
+                sourceType = VocabularyStore.SOURCE_TOPIC;
+                sourceName = key.substring("difficult:topic:".length());
+            }
+        }
+        FlashcardSessionLauncher.launch(this, store, words, sourceType, sourceName);
     }
 
     /** Một dòng trong danh sách: tiêu đề nhóm (key == null) hoặc một nguồn từ vựng. */

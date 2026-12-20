@@ -94,8 +94,7 @@ public class UserHomeActivity extends AppCompatActivity {
         binding.cardStatAccuracy.setOnClickListener(v ->
                 TabNavigation.open(this, PracticeActivity.class));
 
-        binding.tvSeeAllStudy.setOnClickListener(v ->
-                TabNavigation.open(this, StudyActivity.class));
+        binding.tvSeeAllStudy.setOnClickListener(v -> openRecentDeck());
 
         binding.cardContinueLearning.setOnClickListener(v -> {
             if (vocabularyStore == null || vocabularyStore.lastWords().isEmpty()) {
@@ -177,9 +176,13 @@ public class UserHomeActivity extends AppCompatActivity {
         List<VocabularyStore.Word> recent = vocabularyStore.lastWords();
         if (!recent.isEmpty()) {
             int index = Math.min(vocabularyStore.lastIndex(), recent.size() - 1);
-            int percent = (index + 1) * 100 / recent.size();
+            int mastered = 0;
+            for (VocabularyStore.Word word : recent) {
+                if (vocabularyStore.mastered(word)) mastered++;
+            }
+            int percent = mastered * 100 / recent.size();
             VocabularyStore.Word currentWord = recent.get(index);
-            binding.tvRecentDeckTitle.setText(currentWord.topic);
+            binding.tvRecentDeckTitle.setText(resolveRecentTitle(recent));
             binding.tvRecentDeckPercent.setText(percent + "%");
             binding.tvRecentDeckProgress.setText(getString(
                     R.string.continue_learning_progress,
@@ -348,6 +351,88 @@ public class UserHomeActivity extends AppCompatActivity {
                     startActivity(VocabularyReviewActivity.intent(this, VocabularyReviewActivity.MODE_DUE)));
         }
         builder.show();
+    }
+
+    private String resolveRecentTitle(List<VocabularyStore.Word> recent) {
+        String sourceType = vocabularyStore.lastSourceType();
+        String sourceName = vocabularyStore.lastSourceName();
+        if (VocabularyStore.SOURCE_DECK.equals(sourceType) && !sourceName.isEmpty()) {
+            return sourceName;
+        }
+        if (VocabularyStore.SOURCE_TOPIC.equals(sourceType) && !sourceName.isEmpty()) {
+            return sourceName;
+        }
+        if (VocabularyStore.SOURCE_FAVORITES.equals(sourceType)) {
+            return getString(R.string.vocabulary_source_favorites);
+        }
+        if (VocabularyStore.SOURCE_DAILY.equals(sourceType)) {
+            return getString(R.string.vocabulary_source_daily);
+        }
+        if (VocabularyStore.SOURCE_LIBRARY.equals(sourceType)) {
+            return getString(R.string.vocabulary_source_library);
+        }
+        String sharedTopic = findSharedTopic(recent);
+        if (!sharedTopic.isEmpty()) {
+            return sharedTopic;
+        }
+        return getString(R.string.continue_learning);
+    }
+
+    private String findSharedTopic(List<VocabularyStore.Word> recent) {
+        String shared = "";
+        for (VocabularyStore.Word word : recent) {
+            if (word.topic == null || word.topic.isEmpty()) return "";
+            if (shared.isEmpty()) {
+                shared = word.topic;
+            } else if (!shared.equals(word.topic)) {
+                return "";
+            }
+        }
+        return shared;
+    }
+
+    private void openRecentDeck() {
+        if (vocabularyStore == null) {
+            TabNavigation.open(this, StudyActivity.class);
+            return;
+        }
+        List<VocabularyStore.Word> recent = vocabularyStore.lastWords();
+        if (recent.isEmpty()) {
+            TabNavigation.open(this, StudyActivity.class);
+            return;
+        }
+        String sourceType = vocabularyStore.lastSourceType();
+        String sourceName = vocabularyStore.lastSourceName();
+        if (VocabularyStore.SOURCE_DECK.equals(sourceType)
+                && !sourceName.isEmpty()
+                && vocabularyStore.decks().contains(sourceName)) {
+            startActivity(VocabularyDeckActivity.intent(this, sourceName));
+            return;
+        }
+        if (VocabularyStore.SOURCE_TOPIC.equals(sourceType) && !sourceName.isEmpty()) {
+            startActivity(TopicsActivity.intentForTopic(this, sourceName));
+            return;
+        }
+        if (VocabularyStore.SOURCE_FAVORITES.equals(sourceType)) {
+            startActivity(new Intent(this, FavoritesActivity.class));
+            return;
+        }
+        if (VocabularyStore.SOURCE_DAILY.equals(sourceType)) {
+            startActivity(DailyVocabularyActivity.intent(this));
+            return;
+        }
+        String sharedTopic = findSharedTopic(recent);
+        if (!sharedTopic.isEmpty()) {
+            startActivity(TopicsActivity.intentForTopic(this, sharedTopic));
+            return;
+        }
+        int index = Math.min(vocabularyStore.lastIndex(), recent.size() - 1);
+        VocabularyStore.Word currentWord = recent.get(index);
+        if (currentWord.topic != null && !currentWord.topic.isEmpty()) {
+            startActivity(TopicsActivity.intentForTopic(this, currentWord.topic));
+            return;
+        }
+        TabNavigation.open(this, StudyActivity.class);
     }
 
     private void openProfile() {
