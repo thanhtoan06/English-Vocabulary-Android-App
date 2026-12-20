@@ -12,6 +12,10 @@ final class TabNavigation {
     }
 
     static void bind(Activity source, int currentItem) {
+        bind(source, currentItem, Runnable::run);
+    }
+
+    static void bind(Activity source, int currentItem, java.util.function.Consumer<Runnable> navigate) {
         BottomNavigationView bar = source.findViewById(R.id.bottomNav);
         bar.setSelectedItemId(currentItem);
         bar.setOnItemSelectedListener(item -> {
@@ -19,20 +23,18 @@ final class TabNavigation {
             if (id == currentItem) {
                 return true;
             }
-            if (id == R.id.nav_home) {
-                open(source, UserHomeActivity.class);
-            } else if (id == R.id.nav_study) {
-                open(source, StudyActivity.class);
-            } else if (id == R.id.nav_practice) {
-                open(source, PracticeActivity.class);
-            } else if (id == R.id.nav_profile) {
-                open(source, ProfileActivity.class);
-            } else {
-                return false;
-            }
-            if (currentItem != R.id.nav_home && id != R.id.nav_profile) {
-                source.finish();
-            }
+            Class<? extends Activity> target;
+            if (id == R.id.nav_home) target = UserHomeActivity.class;
+            else if (id == R.id.nav_study) target = StudyActivity.class;
+            else if (id == R.id.nav_practice) target = PracticeActivity.class;
+            else if (id == R.id.nav_profile) target = ProfileActivity.class;
+            else if (id == R.id.nav_exam) target = SangHubActivity.class;
+            else return false;
+            navigate.accept(() -> {
+                open(source, target);
+                if (currentItem != R.id.nav_home && (currentItem == R.id.nav_exam
+                        || (id != R.id.nav_profile && id != R.id.nav_exam))) source.finish();
+            });
             return false;
         });
     }

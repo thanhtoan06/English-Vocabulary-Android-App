@@ -37,6 +37,7 @@ public class VocabularyReviewActivity extends AppCompatActivity {
     static final String MODE_DUE = "due";
     static final String MODE_MASTERED = "mastered";
     static final String MODE_REVIEWED_TODAY = "reviewed_today";
+    static final String MODE_HISTORY = "history";
     private static final String EXTRA_MODE = "review_mode";
 
     private ActivityVocabularyReviewBinding binding;
@@ -72,6 +73,7 @@ public class VocabularyReviewActivity extends AppCompatActivity {
         mode = getIntent().getStringExtra(EXTRA_MODE);
         if (!MODE_DUE.equals(mode)
                 && !MODE_MASTERED.equals(mode)
+                && !MODE_HISTORY.equals(mode)
                 && !MODE_REVIEWED_TODAY.equals(mode)) {
             Toast.makeText(this, R.string.vocabulary_review_mode_invalid, Toast.LENGTH_LONG).show();
             finish();
@@ -105,10 +107,11 @@ public class VocabularyReviewActivity extends AppCompatActivity {
         binding.btnJumpToday.setOnClickListener(view -> jumpToToday());
         wordFilter = new WordListFilter(this, binding.content.wordFilters, this::applyWordFilter);
         binding.content.btnPrimary.setOnClickListener(view -> {
-            if (isPastSelectedDate() && historyFailed) {
+            boolean historical = MODE_HISTORY.equals(mode) || isPastSelectedDate();
+            if (historical && historyFailed) {
                 requestedHistoryDate = null;
                 render();
-            } else if (isPastSelectedDate()
+            } else if (historical
                     && !historyLoading && words != null && !words.isEmpty()) {
                 openFlashcards();
             } else if (StudyClock.dayOf(selectedDate.getTimeInMillis()) == StudyClock.today()) {
@@ -147,6 +150,18 @@ public class VocabularyReviewActivity extends AppCompatActivity {
     }
 
     private void render() {
+        if (MODE_HISTORY.equals(mode)) {
+            binding.dateNavigation.setVisibility(View.VISIBLE);
+            long day = StudyClock.dayOf(selectedDate.getTimeInMillis());
+            long today = StudyClock.today();
+            binding.btnNextDate.setEnabled(day < today);
+            binding.tvTomorrowPreview.setVisibility(View.GONE);
+            binding.btnJumpToday.setVisibility(day < today ? View.VISIBLE : View.GONE);
+            binding.reviewMetaRow.setVisibility(day < today ? View.VISIBLE : View.GONE);
+            updateDateButton();
+            renderHistoryDate();
+            return;
+        }
         if (MODE_DUE.equals(mode)) {
             renderDueDate();
             return;
@@ -359,13 +374,15 @@ public class VocabularyReviewActivity extends AppCompatActivity {
     }
 
     private void chooseDate() {
-        new DatePickerDialog(this, (picker, year, month, dayOfMonth) -> {
+        DatePickerDialog dialog = new DatePickerDialog(this, (picker, year, month, dayOfMonth) -> {
             selectedDate.set(year, month, dayOfMonth, 12, 0, 0);
             selectedDate.set(Calendar.MILLISECOND, 0);
             resetHistoryRequest();
             render();
         }, selectedDate.get(Calendar.YEAR), selectedDate.get(Calendar.MONTH),
-                selectedDate.get(Calendar.DAY_OF_MONTH)).show();
+                selectedDate.get(Calendar.DAY_OF_MONTH));
+        if (MODE_HISTORY.equals(mode)) dialog.getDatePicker().setMaxDate(System.currentTimeMillis());
+        dialog.show();
     }
 
     private void resetHistoryRequest() {

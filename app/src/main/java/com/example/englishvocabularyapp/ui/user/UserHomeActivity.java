@@ -77,6 +77,7 @@ public class UserHomeActivity extends AppCompatActivity {
         binding.ivAvatar.setOnClickListener(v -> openProfile());
 
         binding.btnNotifications.setOnClickListener(v -> showNotificationsSummary());
+        binding.tvStreak.setOnClickListener(v -> startActivity(new Intent(this, SangProgressActivity.class)));
 
         binding.cardDailyGoal.setOnClickListener(v ->
                 startActivity(new Intent(this, DailyGoalActivity.class)
@@ -128,7 +129,11 @@ public class UserHomeActivity extends AppCompatActivity {
         loadUserAndDailyProgress();
         refreshDailyVocabulary();
         if (vocabularyStore != null) vocabularyStore.data.observe(refreshLearning);
-        catalogWatch = CatalogRepository.watch(this, this::refreshDailyVocabulary);
+        catalogWatch = CatalogRepository.watch(this, () -> {
+            refreshDailyVocabulary();
+            SangNotificationsActivity.trackCatalog(this, FirebaseManager.getInstance().getCurrentUid());
+        });
+        SangNotificationsActivity.trackCatalog(this, FirebaseManager.getInstance().getCurrentUid());
     }
 
     @Override
@@ -345,6 +350,8 @@ public class UserHomeActivity extends AppCompatActivity {
         MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.home_notifications_title)
                 .setMessage(message.toString())
+                .setNeutralButton("Thông báo", (dialog, which) ->
+                        startActivity(new Intent(this, SangNotificationsActivity.class)))
                 .setNegativeButton(android.R.string.ok, null);
         if (!dueToday.isEmpty()) {
             builder.setPositiveButton(R.string.review_now, (dialog, which) ->

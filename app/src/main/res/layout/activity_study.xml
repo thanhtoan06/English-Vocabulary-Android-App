@@ -25,11 +25,14 @@
 
         <TextView
             style="@style/AppHeaderTitle"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:gravity="center_vertical"
             android:minHeight="48dp"
             android:text="@string/study_title" />
+
+        <include layout="@layout/include_user_header_avatar" />
     </LinearLayout>
 
     <ScrollView
@@ -137,6 +140,28 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:accessibilityHeading="true"
+                android:text="@string/study_review_shortcuts"
+                android:textColor="@color/text_primary"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <include
+                android:id="@+id/studyResume"
+                layout="@layout/item_study_quick_action" />
+
+            <include
+                android:id="@+id/studyDue"
+                layout="@layout/item_study_quick_action" />
+
+            <include
+                android:id="@+id/studyDifficult"
+                layout="@layout/item_study_quick_action" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:text="@string/library_title"
                 android:textColor="@color/text_primary"
                 android:textSize="18sp"
@@ -177,7 +202,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/topics_title"
+                            android:text="@string/user_vocabulary_library"
                             android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold" />
@@ -185,7 +210,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/topics_description"
+                            android:text="@string/user_vocabulary_library_description"
                             android:textColor="@color/text_secondary"
                             android:textSize="13sp"
                             android:layout_marginTop="4dp" />
@@ -205,80 +230,6 @@
                             android:textStyle="bold"
                             android:visibility="gone"
                             tools:text="6 chủ đề · 60 từ vựng"
-                            tools:visibility="visible" />
-                    </LinearLayout>
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_chevron_right"
-                        android:importantForAccessibility="no"
-                        app:tint="@color/text_hint"
-                        android:layout_marginStart="6dp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                style="@style/AppCard"
-                android:id="@+id/cardDecks"
-                android:clickable="true"
-                android:focusable="true"
-                android:stateListAnimator="@animator/press_feedback"
-                android:layout_marginTop="12dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:padding="16dp">
-                    <ImageView
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
-                        android:src="@drawable/ic_folder"
-                        android:importantForAccessibility="no"
-                        android:background="@drawable/bg_mint"
-                        app:tint="@color/secondary"
-                        android:padding="10dp" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:layout_weight="1"
-                        android:layout_marginStart="14dp">
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/personal_decks"
-                            android:textColor="@color/text_primary"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/decks_description"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="13sp"
-                            android:layout_marginTop="4dp" />
-
-                        <TextView
-                            android:id="@+id/tvDecksCount"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:background="@drawable/bg_mint"
-                            android:paddingStart="10dp"
-                            android:paddingTop="2dp"
-                            android:paddingEnd="10dp"
-                            android:paddingBottom="2dp"
-                            android:textColor="@color/secondary"
-                            android:textSize="11sp"
-                            android:textStyle="bold"
-                            android:visibility="gone"
-                            tools:text="2 bộ từ cá nhân"
                             tools:visibility="visible" />
                     </LinearLayout>
 
@@ -365,6 +316,9 @@
                         android:layout_marginStart="6dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+            <include
+                android:id="@+id/studySearch"
+                layout="@layout/item_study_quick_action" />
         </LinearLayout>
     </ScrollView>
 

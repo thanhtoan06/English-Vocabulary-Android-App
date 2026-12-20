@@ -50,7 +50,7 @@ import java.util.UUID;
 public class PracticeSessionActivity extends AppCompatActivity {
     private static final String EXTRA_MODE = "practice_mode";
     /** Mỗi phiên tối đa bao nhiêu từ (lấy ngẫu nhiên từ nguồn đã chọn). */
-    private static final int SESSION_SIZE = 20;
+    static final int SESSION_SIZE = 20;
     private static final int PAIRS_PER_ROUND = 5;
 
     private static final int NORMAL = 0;

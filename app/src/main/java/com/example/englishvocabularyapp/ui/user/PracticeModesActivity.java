@@ -15,8 +15,12 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.databinding.ActivityPracticeModesBinding;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 public class PracticeModesActivity extends AppCompatActivity {
     private static final String EXTRA_VOCABULARY_SELECTED = "vocabulary_selected";
@@ -82,20 +86,31 @@ public class PracticeModesActivity extends AppCompatActivity {
     }
 
     private void openMode(PracticeMode mode) {
-        if (vocabularySelected) {
-            List<VocabularyStore.Word> words = store.practiceWords();
-            if (words.isEmpty()) {
-                Toast.makeText(this, R.string.practice_need_words, Toast.LENGTH_SHORT).show();
-                startActivity(VocabularySourcesActivity.intentForPractice(this, mode));
-                return;
-            }
-            if (mode == PracticeMode.MATCH && words.size() < 2) {
-                Toast.makeText(this, R.string.practice_need_two_words, Toast.LENGTH_SHORT).show();
-                return;
-            }
-            startActivity(PracticeSessionActivity.intent(this, mode));
-        } else {
-            startActivity(VocabularySourcesActivity.intentForPractice(this, mode));
+        store.reload();
+        List<VocabularyStore.Word> current = vocabularySelected ? store.practiceWords() : Collections.emptyList();
+        List<String> labels = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        if (!current.isEmpty()) {
+            labels.add(getString(R.string.practice_use_current_words, current.size()));
+            actions.add(() -> startSession(mode, current));
         }
+        labels.add(getString(R.string.practice_pick_words));
+        actions.add(() -> startActivity(VocabularySourcesActivity.intentForPractice(this, mode)));
+        labels.add(getString(R.string.practice_random_words, PracticeSessionActivity.SESSION_SIZE));
+        actions.add(() -> startSession(mode, WordSelectionSampler.pick(store.allWords(), word -> word.id,
+                Collections.emptySet(), PracticeSessionActivity.SESSION_SIZE, new Random())));
+        new MaterialAlertDialogBuilder(this).setTitle(mode.title)
+                .setItems(labels.toArray(new String[0]), (dialog, index) -> actions.get(index).run())
+                .setNegativeButton(R.string.catalog_cancel, null).show();
+    }
+
+    private void startSession(PracticeMode mode, List<VocabularyStore.Word> words) {
+        if (words.isEmpty() || (mode == PracticeMode.MATCH && words.size() < 2)) {
+            Toast.makeText(this, words.isEmpty() ? R.string.practice_need_words
+                    : R.string.practice_need_two_words, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        store.setPracticeWords(words);
+        startActivity(PracticeSessionActivity.intent(this, mode));
     }
 }

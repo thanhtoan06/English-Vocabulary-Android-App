@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <queries>
         <intent>
@@ -20,6 +22,23 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.EnglishVocabularyApp">
+        <activity android:name=".ui.user.SangHubActivity" android:exported="false" />
+        <activity android:name=".ui.user.SangExamActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.user.SangExamHistoryActivity" android:exported="false" />
+        <activity android:name=".ui.user.SangProgressActivity" android:exported="false" />
+        <activity android:name=".ui.user.SangNotificationsActivity" android:exported="false" />
+        <activity android:name=".ui.user.SangWidgetSettingsActivity" android:exported="false" />
+        <receiver android:name=".ui.user.SangReminderReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".ui.user.SangWordWidget" android:exported="false" android:label="@string/sang_widget_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/sang_widget_info" />
+        </receiver>
         <activity
             android:name=".ui.admin.AdminHomeActivity"
             android:exported="false" />

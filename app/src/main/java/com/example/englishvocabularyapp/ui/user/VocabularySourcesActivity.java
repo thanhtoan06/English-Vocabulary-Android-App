@@ -43,6 +43,9 @@ public class VocabularySourcesActivity extends AppCompatActivity {
     private static final String EXTRA_PRACTICE = "practice";
     private static final String EXTRA_PRACTICE_MODE = "practice_mode";
     private static final String STATE_SELECTED = "selected_sources";
+    private static final String STATE_WORDS = "chosen_word_ids";
+    private static final String EXTRA_WORD_LIMIT = "word_limit";
+    static final String RESULT_WORDS = "result_word_ids";
 
     private ActivityVocabularySourcesBinding binding;
     private VocabularyStore store;
@@ -50,7 +53,9 @@ public class VocabularySourcesActivity extends AppCompatActivity {
     private SourceAdapter adapter;
     private List<Row> rows = new ArrayList<>();
     private final Set<String> selectedKeys = new LinkedHashSet<>();
+    private final Set<String> chosenWords = new LinkedHashSet<>();
     private boolean practice;
+    private int examWordLimit;
     private PracticeMode practiceMode;
     private final Runnable dataChanged = () -> {
         store.reload();
@@ -68,6 +73,11 @@ public class VocabularySourcesActivity extends AppCompatActivity {
                 .putExtra(EXTRA_PRACTICE_MODE, mode.name());
     }
 
+    static Intent intentForPracticeExam(Context context, int limit, ArrayList<String> selected) {
+        return intent(context, false).putExtra(EXTRA_WORD_LIMIT, limit)
+                .putStringArrayListExtra(RESULT_WORDS, selected);
+    }
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -76,6 +86,10 @@ public class VocabularySourcesActivity extends AppCompatActivity {
             return;
         }
         practice = getIntent().getBooleanExtra(EXTRA_PRACTICE, false);
+        examWordLimit = getIntent().getIntExtra(EXTRA_WORD_LIMIT, 0);
+        ArrayList<String> savedWords = state == null ? getIntent().getStringArrayListExtra(RESULT_WORDS)
+                : state.getStringArrayList(STATE_WORDS);
+        if (savedWords != null) chosenWords.addAll(savedWords);
         String modeName = getIntent().getStringExtra(EXTRA_PRACTICE_MODE);
         if (modeName != null) {
             practiceMode = PracticeMode.from(modeName);
@@ -95,13 +109,15 @@ public class VocabularySourcesActivity extends AppCompatActivity {
                     binding.header.getPaddingRight(), binding.header.getPaddingBottom());
             return insets;
         });
-        binding.tvTitle.setText(practice
+        binding.tvTitle.setText(examWordLimit > 0 ? getString(R.string.sang_pick_exam_words) : practice
                 ? (practiceMode != null ? getString(practiceMode.title) : getString(R.string.vocabulary_choose_practice_source))
                 : getString(R.string.vocabulary_study_by_flashcard));
         binding.btnBack.setOnClickListener(view -> finish());
         binding.btnStart.setOnClickListener(view -> startSelected());
+        if (examWordLimit > 0) binding.btnStart.setText(R.string.sang_apply_exam_words);
         binding.btnClearSelection.setOnClickListener(view -> {
             selectedKeys.clear();
+            chosenWords.clear();
             adapter.notifyDataSetChanged();
             updateSelection();
         });
@@ -122,6 +138,7 @@ public class VocabularySourcesActivity extends AppCompatActivity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putStringArrayList(STATE_SELECTED, new ArrayList<>(selectedKeys));
+        outState.putStringArrayList(STATE_WORDS, new ArrayList<>(chosenWords));
     }
 
     @Override
@@ -158,7 +175,7 @@ public class VocabularySourcesActivity extends AppCompatActivity {
         boolean empty = available.isEmpty();
         binding.tvDescription.setText(empty
                 ? R.string.vocabulary_sources_empty
-                : R.string.vocabulary_sources_description);
+                : practice ? R.string.practice_pick_words_description : R.string.flashcard_pick_words_description);
         binding.emptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
         if (empty) {
             binding.tvEmptyMessage.setText(R.string.vocabulary_sources_empty);
@@ -248,39 +265,45 @@ public class VocabularySourcesActivity extends AppCompatActivity {
 
     private void toggle(Row row) {
         if (row == null || !row.isSource()) return;
-        if (!selectedKeys.remove(row.key)) selectedKeys.add(row.key);
-        adapter.notifyDataSetChanged();
-        updateSelection();
+        int limit = examWordLimit > 0 ? examWordLimit : practice ? PracticeSessionActivity.SESSION_SIZE : 0;
+        VocabularyWordSelection.showWords(this, row.title, row.words, chosenWords, limit, selection -> {
+            chosenWords.clear();
+            chosenWords.addAll(selection);
+            if (!practice && examWordLimit == 0) {
+                int inRow = VocabularyWordSelection.count(row.words, chosenWords);
+                if (inRow == chosenWords.size()) selectedKeys.clear();
+                if (inRow > 0) selectedKeys.add(row.key);
+                else selectedKeys.remove(row.key);
+            }
+            adapter.notifyDataSetChanged();
+            updateSelection();
+        });
     }
 
-    // Gộp từ của các nguồn đã tick, bỏ trùng theo id và giữ thứ tự hiển thị.
     private List<Word> mergedWords() {
         Map<String, Word> merged = new LinkedHashMap<>();
         for (Row row : rows) {
-            if (!row.isSource() || !selectedKeys.contains(row.key)) continue;
-            for (Word word : row.words) merged.putIfAbsent(word.id, word);
+            if (!row.isSource()) continue;
+            for (Word word : row.words) {
+                if (chosenWords.contains(word.id)) merged.putIfAbsent(word.id, word);
+            }
         }
         return new ArrayList<>(merged.values());
     }
 
     private void updateSelection() {
-        boolean any = !selectedKeys.isEmpty();
-        binding.btnStart.setEnabled(any);
-        binding.btnClearSelection.setVisibility(any ? View.VISIBLE : View.GONE);
-        binding.tvSelectionCount.setVisibility(any ? View.VISIBLE : View.GONE);
-        if (any) {
-            binding.tvSelectionTitle.setText(
-                    getString(R.string.vocabulary_selected_sources, selectedKeys.size()));
-            binding.tvSelectionCount.setText(
-                    getString(R.string.total_words, mergedWords().size()));
-        } else {
-            binding.tvSelectionTitle.setText(R.string.vocabulary_selected_none);
-        }
+        int count = mergedWords().size();
+        binding.btnStart.setEnabled(examWordLimit > 0 ? count <= examWordLimit : count > 0);
+        binding.btnClearSelection.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
+        binding.tvSelectionTitle.setText(examWordLimit > 0
+                ? getString(R.string.sang_target_progress, count, examWordLimit) : count == 0
+                ? getString(R.string.sang_source_no_words) : getString(R.string.sang_source_count, count));
+        binding.tvSelectionCount.setVisibility(View.GONE);
     }
 
     private void startSelected() {
         List<Word> merged = mergedWords();
-        if (merged.isEmpty()) {
+        if (merged.isEmpty() && examWordLimit == 0) {
             Toast.makeText(this, R.string.vocabulary_choose_at_least_one_source,
                     Toast.LENGTH_SHORT).show();
             return;
@@ -289,6 +312,13 @@ public class VocabularySourcesActivity extends AppCompatActivity {
     }
 
     private void openSource(List<Word> words) {
+        if (examWordLimit > 0) {
+            ArrayList<String> ids = new ArrayList<>(words.size());
+            for (Word word : words) ids.add(word.id);
+            setResult(RESULT_OK, new Intent().putStringArrayListExtra(RESULT_WORDS, ids));
+            finish();
+            return;
+        }
         if (practice) {
             if (practiceMode == PracticeMode.MATCH && words.size() < 2) {
                 Toast.makeText(this, R.string.practice_need_two_words, Toast.LENGTH_SHORT).show();
@@ -422,9 +452,10 @@ public class VocabularySourcesActivity extends AppCompatActivity {
             } else {
                 item = (ItemSourceChoiceBinding) convertView.getTag();
             }
-            boolean checked = selectedKeys.contains(row.key);
+            int chosen = VocabularyWordSelection.count(row.words, chosenWords);
+            boolean checked = chosen > 0;
             item.tvSourceTitle.setText(row.title);
-            item.tvSourceMeta.setText(row.meta);
+            item.tvSourceMeta.setText(getString(R.string.sang_source_row_count, chosen, row.words.size()));
             item.sourceIcon.setImageResource(row.icon);
             item.sourceIcon.setBackgroundResource(row.iconBackground);
             item.sourceIcon.setColorFilter(getColor(row.iconTint));

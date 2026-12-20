@@ -13,6 +13,10 @@
         android:icon="@drawable/ic_nav_practice"
         android:title="@string/user_nav_practice" />
     <item
+        android:id="@+id/nav_exam"
+        android:icon="@drawable/ic_assignment"
+        android:title="Kiểm tra" />
+    <item
         android:id="@+id/nav_profile"
         android:icon="@drawable/ic_nav_profile"
         android:title="@string/user_nav_profile" />

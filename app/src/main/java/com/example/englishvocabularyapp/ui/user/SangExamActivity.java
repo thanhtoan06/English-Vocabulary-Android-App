@@ -1,0 +1,567 @@
+package com.example.englishvocabularyapp.ui.user;
+
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.os.CountDownTimer;
+import android.os.SystemClock;
+import android.text.InputType;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.View;
+import android.widget.*;
+import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import com.example.englishvocabularyapp.R;
+import com.example.englishvocabularyapp.catalog.CatalogRepository;
+import com.example.englishvocabularyapp.utils.FirebaseManager;
+import com.example.englishvocabularyapp.utils.WordSpeaker;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.checkbox.MaterialCheckBox;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
+import com.google.firebase.firestore.ListenerRegistration;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+import java.io.Serializable;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.util.*;
+
+public class SangExamActivity extends SangActivity {
+    private static final String EXTRA_PRACTICE_EXAM = "practice_exam";
+    private static final String[] MODES = {"Anh → Việt", "Việt → Anh", "Điền từ", "Nghe chọn từ", "Nối từ và nghĩa"};
+    private String uid;
+    private VocabularyStore store;
+    private WordSpeaker speaker;
+    private ListenerRegistration catalog;
+    private ArrayList<Question> questions;
+    private String[] answers;
+    private int index;
+    private long deadline;
+    private CountDownTimer timer;
+    private TextView time;
+    private boolean submitted;
+    private String checkpoint;
+    private TextView timePreview;
+    private TextView availableText;
+    private EditText count;
+    private CheckBox[] modes;
+    private boolean practiceExam;
+    private boolean customWords = true;
+    private LinearLayout wordPicker;
+    private final Set<String> selectedIds = new LinkedHashSet<>();
+    private final ActivityResultLauncher<Intent> sourcePicker = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() != RESULT_OK || result.getData() == null) return;
+                ArrayList<String> ids = result.getData().getStringArrayListExtra(VocabularySourcesActivity.RESULT_WORDS);
+                if (ids == null) return;
+                store.reload();
+                selectedIds.clear();
+                selectedIds.addAll(ids);
+                textAvailable();
+            });
+
+    static Intent practiceIntent(Context context) {
+        return new Intent(context, SangExamActivity.class).putExtra(EXTRA_PRACTICE_EXAM, true);
+    }
+
+    @Override int activeTab() { return practiceExam ? R.id.nav_practice : R.id.nav_exam; }
+
+    private String examTitle() {
+        return getString(practiceExam ? R.string.sang_training_exam_title : R.string.mock_test);
+    }
+
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        practiceExam = getIntent().getBooleanExtra(EXTRA_PRACTICE_EXAM, false);
+        uid = FirebaseManager.getInstance().getCurrentUid();
+        if (uid == null) { finish(); return; }
+        store = new VocabularyStore(this);
+        speaker = new WordSpeaker(this);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                navigateFromSection(SangExamActivity.this::finish);
+            }
+        });
+        if (state != null && restore(state.getString("checkpoint"))) {
+            index = state.getInt("index");
+            deadline = state.getLong("deadline");
+            submitted = state.getBoolean("submitted");
+            if (submitted) result(false);
+            else if (deadline > 0 && deadline <= SystemClock.elapsedRealtime()) result(true);
+            else { question(); startTimer(); }
+        } else {
+            if (practiceExam && state != null) {
+                customWords = state.getBoolean("custom_words", true);
+                ArrayList<String> saved = state.getStringArrayList("selected_exam_ids");
+                if (saved != null) selectedIds.addAll(saved);
+            }
+            setup(state);
+            catalog = CatalogRepository.watch(this, () -> {
+                store.reload();
+                documentSourceCount();
+            });
+        }
+    }
+
+    private void documentSourceCount() {
+        if (questions != null) return;
+        textAvailable();
+    }
+
+    private void textAvailable() {
+        if (availableText == null) return;
+        if (practiceExam && customWords) {
+            int size = pickedWords().size();
+            int target = questionCount();
+            availableText.setText(target > 0 ? getString(R.string.sang_exam_picked_count, size, target)
+                    : getString(R.string.sang_source_count, size));
+            return;
+        }
+        int size = store.allWords().size();
+        availableText.setText(size == 0 ? getString(R.string.sang_exam_no_words)
+                : getString(R.string.sang_exam_pool_size, size));
+    }
+
+    private List<VocabularyStore.Word> pickedWords() {
+        Map<String, VocabularyStore.Word> result = new LinkedHashMap<>();
+        for (VocabularyStore.Word word : store.allWords()) {
+            if (selectedIds.contains(word.id)) result.putIfAbsent(word.id, word);
+        }
+        return new ArrayList<>(result.values());
+    }
+
+    private int questionCount() {
+        if (count == null) return 0;
+        try { return Integer.parseInt(count.getText().toString().trim()); }
+        catch (NumberFormatException ignored) { return 0; }
+    }
+
+    private void updateTimePreview() {
+        if (timePreview == null || count == null) return;
+        int minutes = SangExamPolicy.minutesFor(questionCount());
+        timePreview.setText(minutes == 0 ? "Nhập số câu để tính thời gian"
+                : "Thời gian tự động · " + minutes + " phút");
+    }
+
+    private void setup(Bundle state) {
+        screen(examTitle());
+        LinearLayout source = section(getString(practiceExam ? R.string.sang_exam_pick_mode
+                : R.string.sang_exam_random_title), R.color.primary_light, R.drawable.art_book);
+        if (practiceExam) {
+            ChipGroup choices = new ChipGroup(this);
+            choices.setSingleSelection(true);
+            choices.setSelectionRequired(true);
+            Chip manual = choiceChip(getString(R.string.practice_pick_words));
+            Chip random = choiceChip(getString(R.string.sang_exam_random_title));
+            choices.addView(manual);
+            choices.addView(random);
+            choices.check(customWords ? manual.getId() : random.getId());
+            source.addView(choices);
+            choices.setOnCheckedStateChangeListener((group, checked) -> {
+                customWords = checked.contains(manual.getId());
+                wordPicker.setVisibility(customWords ? View.VISIBLE : View.GONE);
+                textAvailable();
+            });
+        } else {
+            text(source, getString(R.string.sang_random_check_description));
+        }
+        availableText = badge(source, "", R.drawable.bg_pill_primary, R.color.primary_dark);
+        if (practiceExam) {
+            wordPicker = new LinearLayout(this);
+            wordPicker.setOrientation(LinearLayout.VERTICAL);
+            source.addView(wordPicker);
+            wordPicker.setVisibility(customWords ? View.VISIBLE : View.GONE);
+            button(wordPicker, getString(R.string.sang_pick_exam_words), true, this::pickWords);
+        }
+
+        LinearLayout configuration = section("Cấu hình bài thi", R.color.secondary_light, R.drawable.art_target);
+        ChipGroup sizes = new ChipGroup(this);
+        sizes.setSingleSelection(true);
+        Map<Integer, Chip> presets = new LinkedHashMap<>();
+        for (int size : new int[]{10, 20, 30, 40}) {
+            Chip preset = choiceChip(size + " câu");
+            presets.put(size, preset);
+            sizes.addView(preset);
+            preset.setOnClickListener(view -> {
+                count.setText(String.valueOf(size));
+                count.clearFocus();
+                hideKeyboard();
+            });
+        }
+        configuration.addView(sizes);
+        count = field(configuration, "Số câu hỏi");
+        count.setInputType(InputType.TYPE_CLASS_NUMBER);
+        count.setText(state == null ? "10" : state.getString("question_count", "10"));
+        Chip currentPreset = presets.get(questionCount());
+        if (currentPreset != null) sizes.check(currentPreset.getId());
+        timePreview = badge(configuration, "", R.drawable.bg_mint, R.color.secondary);
+        LinearLayout.LayoutParams timeSpacing = (LinearLayout.LayoutParams) timePreview.getLayoutParams();
+        timeSpacing.topMargin = dp(12);
+        text(configuration, "Ví dụ: 10 câu / 5 phút · 40 câu / 30 phút");
+        count.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int length, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int length) {
+                Chip current = presets.get(questionCount());
+                if (current != null) sizes.check(current.getId()); else sizes.clearCheck();
+                updateTimePreview();
+                if (practiceExam && customWords) textAvailable();
+            }
+            @Override public void afterTextChanged(Editable text) {}
+        });
+
+        updateTimePreview();
+        textAvailable();
+        LinearLayout questionTypes = section("Dạng câu hỏi", R.color.peach);
+        if (practiceExam) {
+            modes = new CheckBox[MODES.length];
+            boolean[] checks = state == null ? null : state.getBooleanArray("question_types");
+            for (int i = 0; i < modes.length; i++) {
+                modes[i] = new MaterialCheckBox(this);
+                modes[i].setText(MODES[i]);
+                modes[i].setMinHeight(dp(44));
+                modes[i].setChecked(checks == null || i >= checks.length || checks[i]);
+                questionTypes.addView(modes[i]);
+            }
+        } else {
+            text(questionTypes, getString(R.string.sang_exam_check_types));
+        }
+        primary("Bắt đầu thi", () -> {
+            int size = questionCount();
+            if (size < 1 || size > VocabularyCsv.MAX_ROWS) {
+                count.setError("Nhập từ 1 đến " + VocabularyCsv.MAX_ROWS + " câu");
+                return;
+            }
+            Random draw = new Random();
+            boolean useSelection = practiceExam && customWords;
+            List<VocabularyStore.Word> pool = useSelection ? pickedWords() : WordSelectionSampler.pick(
+                    store.allWords(), word -> word.id, Collections.emptySet(), size, draw);
+            if (pool.size() != size) {
+                if (useSelection) {
+                    message(getString(pool.size() < size ? R.string.sang_exam_pick_more : R.string.sang_exam_pick_fewer,
+                            Math.abs(size - pool.size())));
+                } else {
+                    count.setError(pool.isEmpty() ? getString(R.string.sang_exam_no_words)
+                            : getString(R.string.sang_exam_pool_size, pool.size()));
+                }
+                return;
+            }
+            List<Integer> types = new ArrayList<>();
+            if (practiceExam) {
+                for (int i = 0; i < modes.length; i++) if (modes[i].isChecked()) types.add(i);
+                if (types.isEmpty()) { message("Chọn ít nhất một dạng câu hỏi."); return; }
+                if (pool.size() < 2 && types.remove(Integer.valueOf(4)) && types.isEmpty()) {
+                    message("Dạng nối từ cần ít nhất hai từ."); return;
+                }
+                Collections.shuffle(types, draw);
+            } else {
+                types = SangExamPolicy.randomCheckTypes(size, draw);
+            }
+            Collections.shuffle(pool, draw);
+            questions = new ArrayList<>();
+            for (int i = 0; i < size; i++) questions.add(create(types.get(i % types.size()), pool, i, draw));
+            answers = new String[size];
+            deadline = SystemClock.elapsedRealtime() + SangExamPolicy.minutesFor(size) * 60000L;
+            hideKeyboard();
+            question();
+            startTimer();
+        });
+    }
+
+    private void pickWords() {
+        int target = questionCount();
+        if (target < 1 || target > VocabularyCsv.MAX_ROWS) {
+            count.setError("Nhập số câu trước khi chọn từ");
+            return;
+        }
+        ArrayList<String> ids = new ArrayList<>();
+        for (VocabularyStore.Word word : pickedWords()) ids.add(word.id);
+        hideKeyboard();
+        sourcePicker.launch(VocabularySourcesActivity.intentForPracticeExam(this, target, ids));
+    }
+
+    private Chip choiceChip(String label) {
+        Chip chip = new Chip(this);
+        chip.setId(View.generateViewId());
+        chip.setText(label);
+        chip.setCheckable(true);
+        chip.setEnsureMinTouchTargetSize(true);
+        return chip;
+    }
+
+    private void hideKeyboard() {
+        new androidx.core.view.WindowInsetsControllerCompat(getWindow(), count)
+                .hide(androidx.core.view.WindowInsetsCompat.Type.ime());
+    }
+
+    private Spinner spinner(LinearLayout parent, String[] labels) {
+        Spinner spinner = new Spinner(this);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, labels);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinner.setAdapter(adapter);
+        spinner.setMinimumHeight(dp(48));
+        parent.addView(spinner, new LinearLayout.LayoutParams(-1, -2));
+        return spinner;
+    }
+
+    private Question create(int type, List<VocabularyStore.Word> pool, int position, Random random) {
+        VocabularyStore.Word word = pool.get(position);
+        Question item = new Question();
+        item.type = type;
+        if (type == 4) {
+            for (int step = 1; step < pool.size(); step++) {
+                VocabularyStore.Word other = pool.get((position + step) % pool.size());
+                if (word.summary().equalsIgnoreCase(other.summary())
+                        || word.english.equalsIgnoreCase(other.english)) continue;
+                item.prompt = word.english + "   /   " + other.english;
+                item.matchWords = new String[]{word.english, other.english};
+                item.options = new ArrayList<>(Arrays.asList(word.summary(), other.summary()));
+                Collections.shuffle(item.options, random);
+                item.correct = word.summary() + "\n" + other.summary();
+                return item;
+            }
+            type = 2; item.type = 2;
+        }
+        PracticeQuestion q = PracticeQuestion.create(PracticeQuestion.Type.values()[type], word, pool, store, random);
+        if (type == 2 || q.options.size() < 2) {
+            item.type = 2;
+            item.prompt = word.summary() + (q.blankExample == null ? "" : "\n" + q.blankExample);
+            item.correct = word.english;
+        } else {
+            item.prompt = type == 0 ? word.english : type == 1 ? word.summary() : "Nghe từ và chọn đáp án";
+            item.options = new ArrayList<>(q.options);
+            item.correct = q.options.get(q.correctIndex);
+            if (type == 3) item.audio = word.english;
+        }
+        return item;
+    }
+
+    private void question() {
+        screen("Câu " + (index + 1) + " / " + questions.size());
+        LinearLayout progress = section("Tiến độ bài thi", R.color.secondary_light);
+        time = badge(progress, "", R.drawable.bg_mint, R.color.secondary);
+        updateTimer();
+        LinearProgressIndicator indicator = new LinearProgressIndicator(this);
+        indicator.setIndicatorColor(getColor(R.color.primary));
+        indicator.setTrackColor(getColor(R.color.primary_light));
+        indicator.setTrackCornerRadius(dp(3));
+        indicator.setMax(questions.size());
+        indicator.setProgress(index + 1);
+        progress.addView(indicator, new LinearLayout.LayoutParams(-1, dp(8)));
+        Question q = questions.get(index);
+        final int current = index;
+        LinearLayout questionCard = section("Đề bài", R.color.primary_light);
+        badge(questionCard, MODES[q.type], R.drawable.bg_tint, R.color.primary_dark);
+        text(questionCard, instruction(q));
+        if (q.type != 3 && q.type != 4) title(questionCard, q.prompt);
+        if (q.audio != null) button(questionCard, "Nghe từ", false, () -> speaker.speak(q.audio, false));
+        LinearLayout answerCard = section(q.type == 4 ? "Ghép cặp" : "Trả lời", R.color.peach);
+        if (q.type == 2) {
+            EditText input = field(answerCard, "Nhập từ tiếng Anh");
+            input.setText(answers[current]);
+            input.addTextChangedListener(new android.text.TextWatcher() {
+                public void beforeTextChanged(CharSequence s, int a, int c, int f) {}
+                public void onTextChanged(CharSequence s, int a, int b, int c) { answers[current] = s.toString(); }
+                public void afterTextChanged(android.text.Editable s) {}
+            });
+        } else if (q.type == 4) {
+            String[] parts = q.matchWords;
+            String[] options = {"Chọn nghĩa", q.options.get(0), q.options.get(1)};
+            Spinner[] matches = new Spinner[2];
+            String[] saved = answers[current] == null ? new String[0] : answers[current].split("\n", -1);
+            for (int i = 0; i < 2; i++) {
+                title(answerCard, parts[i]);
+                matches[i] = spinner(answerCard, options);
+                if (saved.length == 2) matches[i].setSelection(Math.max(0, Arrays.asList(options).indexOf(saved[i])));
+            }
+            for (Spinner match : matches) match.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+                public void onNothingSelected(android.widget.AdapterView<?> parent) {}
+                public void onItemSelected(android.widget.AdapterView<?> parent, android.view.View view, int position, long id) {
+                    int a = matches[0].getSelectedItemPosition(), b = matches[1].getSelectedItemPosition();
+                    answers[current] = a > 0 && b > 0 && a != b ? options[a] + "\n" + options[b] : null;
+                }
+            });
+        } else {
+            RadioGroup options = new RadioGroup(this);
+            for (String label : q.options) {
+                RadioButton option = new RadioButton(this);
+                option.setId(android.view.View.generateViewId()); option.setText(label);
+                option.setMinHeight(dp(48));
+                option.setTextColor(getColor(R.color.text_primary));
+                option.setChecked(label.equals(answers[current]));
+                options.addView(option);
+            }
+            options.setOnCheckedChangeListener((group, id) -> {
+                RadioButton selected = group.findViewById(id);
+                if (selected != null) answers[current] = selected.getText().toString();
+            });
+            answerCard.addView(options);
+        }
+        if (index > 0) button("Câu trước", () -> move(index - 1));
+        if (index + 1 < questions.size()) button("Câu tiếp", () -> move(index + 1));
+        button("Danh sách câu hỏi", () -> {
+            String[] rows = new String[answers.length];
+            for (int i = 0; i < rows.length; i++) rows[i] = "Câu " + (i + 1) + (answered(i) ? " · Đã làm" : " · Chưa làm");
+            new MaterialAlertDialogBuilder(this).setTitle("Chuyển nhanh").setItems(rows, (d, i) -> move(i)).show();
+        });
+        primary("Nộp bài", () -> new MaterialAlertDialogBuilder(this).setMessage("Nộp bài và xem kết quả?")
+                .setNegativeButton("Tiếp tục thi", null).setPositiveButton("Nộp bài", (d, i) -> result(true)).show());
+    }
+
+    private static String instruction(Question question) {
+        switch (question.type) {
+            case 0: return "Chọn nghĩa tiếng Việt đúng của từ sau.";
+            case 1: return "Chọn từ tiếng Anh phù hợp với nghĩa sau.";
+            case 2: return "Nhập từ tiếng Anh phù hợp với nghĩa hoặc câu có chỗ trống.";
+            case 3: return "Bấm Nghe từ, rồi chọn đáp án khớp với từ bạn nghe.";
+            default: return "Chọn một nghĩa tiếng Việt cho mỗi từ. Mỗi nghĩa chỉ được dùng một lần.";
+        }
+    }
+
+    private boolean answered(int i) { return answers[i] != null && !answers[i].trim().isEmpty(); }
+    private void move(int next) { if (!submitted) { speaker.stop(); index = next; question(); } }
+    private void startTimer() {
+        if (deadline == 0) return;
+        timer = new CountDownTimer(Math.max(1, deadline - SystemClock.elapsedRealtime()), 250) {
+            public void onTick(long left) { updateTimer(); }
+            public void onFinish() { result(true); }
+        }.start();
+    }
+    private void updateTimer() {
+        if (deadline == 0) { time.setText("Không giới hạn thời gian"); return; }
+        long seconds = Math.max(0, (deadline - SystemClock.elapsedRealtime() + 999) / 1000);
+        time.setText(String.format(Locale.US, "Còn %02d:%02d", seconds / 60, seconds % 60));
+    }
+
+    private void result(boolean save) {
+        if (save && submitted) return;
+        submitted = true;
+        if (timer != null) timer.cancel();
+        speaker.stop();
+        int correct = 0, skipped = 0;
+        JSONArray rows = new JSONArray();
+        int[] modeTotal = new int[5], modeRight = new int[5];
+        for (int i = 0; i < answers.length; i++) {
+            Question q = questions.get(i);
+            boolean hasAnswer = answered(i);
+            boolean right = hasAnswer && (q.type == 2 ? PracticeQuestion.normalize(answers[i])
+                    .equals(PracticeQuestion.normalize(q.correct)) : q.correct.equals(answers[i]));
+            modeTotal[q.type]++;
+            if (right) { correct++; modeRight[q.type]++; }
+            if (!hasAnswer) skipped++;
+            String prompt = q.audio == null ? q.prompt
+                    : getString(R.string.sang_review_audio, q.audio);
+            String answer = hasAnswer ? formatReviewAnswer(q, answers[i]) : "";
+            rows.put(new SangExamReview(prompt, instruction(q), answer,
+                    formatReviewAnswer(q, q.correct), right).toJson());
+        }
+        int percent = correct * 100 / answers.length;
+        boolean celebrate = SangExamPolicy.celebrates(correct, answers.length);
+        String score = correct + "/" + answers.length + " câu đúng · " + percent + "%";
+        if (save && uid.equals(FirebaseManager.getInstance().getCurrentUid())) {
+            try {
+                JSONArray history = history(this, uid);
+                JSONArray totals = new JSONArray(), right = new JSONArray();
+                for (int i = 0; i < 5; i++) { totals.put(modeTotal[i]); right.put(modeRight[i]); }
+                history.put(new JSONObject().put("time", System.currentTimeMillis()).put("score", score)
+                        .put("mode", examTitle())
+                        .put("rows", rows).put("totals", totals).put("right", right));
+                getSharedPreferences("sang_exams", MODE_PRIVATE).edit().putString(uid, history.toString()).apply();
+            } catch (JSONException error) { message("Không lưu được lịch sử thi."); }
+        }
+        screen("Kết quả thi thử");
+        LinearLayout summary = section(celebrate ? "Chúc mừng, bạn làm rất tốt!" : "Đã hoàn thành bài thi",
+                celebrate ? R.color.secondary_light : R.color.primary_light);
+        title(summary, score);
+        text(summary, getString(R.string.sang_review_breakdown, correct, answers.length - correct - skipped, skipped));
+        SangExamReview.render(this, rows);
+        if (celebrate && save) SangCelebration.play(findViewById(android.R.id.content));
+    }
+
+    private static String formatReviewAnswer(Question question, String answer) {
+        if (question.type != 4 || question.matchWords == null) return answer;
+        String[] meanings = answer.split("\n", 2);
+        if (meanings.length != 2) return answer;
+        return question.matchWords[0] + " → " + meanings[0] + "\n"
+                + question.matchWords[1] + " → " + meanings[1];
+    }
+
+    static JSONArray history(android.content.Context context, String uid) {
+        try { return new JSONArray(context.getSharedPreferences("sang_exams", MODE_PRIVATE).getString(uid, "[]")); }
+        catch (JSONException error) { return new JSONArray(); }
+    }
+
+    private boolean restore(String name) {
+        if (name == null) return false;
+        try (ObjectInputStream input = new ObjectInputStream(openFileInput(name))) {
+            if (!uid.equals(input.readUTF())) return false;
+            Question[] saved = (Question[]) input.readObject();
+            answers = (String[]) input.readObject();
+            questions = new ArrayList<>(Arrays.asList(saved));
+            checkpoint = name;
+            return true;
+        } catch (IOException | ClassNotFoundException | ClassCastException error) {
+            return false;
+        }
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        if (questions == null) {
+            if (count != null) {
+                state.putString("question_count", count.getText().toString());
+                if (practiceExam) {
+                    state.putBoolean("custom_words", customWords);
+                    state.putStringArrayList("selected_exam_ids", new ArrayList<>(selectedIds));
+                    boolean[] checks = new boolean[modes.length];
+                    for (int i = 0; i < modes.length; i++) checks[i] = modes[i].isChecked();
+                    state.putBooleanArray("question_types", checks);
+                }
+            }
+            return;
+        }
+        if (checkpoint == null) checkpoint = "sang-exam-" + UUID.randomUUID();
+        try (ObjectOutputStream output = new ObjectOutputStream(openFileOutput(checkpoint, MODE_PRIVATE))) {
+            output.writeUTF(uid);
+            output.writeObject(questions.toArray(new Question[0]));
+            output.writeObject(answers);
+            state.putString("checkpoint", checkpoint);
+        } catch (IOException error) {
+            android.util.Log.w("SangExam", "Could not save the active exam", error);
+        }
+        state.putLong("deadline", deadline); state.putInt("index", index);
+        state.putBoolean("submitted", submitted);
+    }
+
+    @Override void navigateFromSection(Runnable navigate) {
+        if (questions == null || submitted) { navigate.run(); return; }
+        new MaterialAlertDialogBuilder(this).setTitle("Rời bài thi?")
+                .setMessage("Bài thi này chưa được nộp.")
+                .setNegativeButton("Tiếp tục thi", null)
+                .setPositiveButton("Rời bài", (dialog, which) -> {
+                    navigate.run();
+                    if (!isFinishing()) finish();
+                }).show();
+    }
+
+    @Override protected void onPause() { if (speaker != null) speaker.stop(); super.onPause(); }
+    @Override protected void onDestroy() {
+        if (timer != null) timer.cancel();
+        if (speaker != null) speaker.close();
+        if (catalog != null) catalog.remove();
+        if (isFinishing() && checkpoint != null) deleteFile(checkpoint);
+        super.onDestroy();
+    }
+
+    private static final class Question implements Serializable {
+        int type;
+        String prompt, correct, audio;
+        String[] matchWords;
+        ArrayList<String> options;
+    }
+}

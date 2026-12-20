@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="study_review_shortcuts">Ôn tập nhanh</string>
+    <string name="study_resume_title">Tiếp tục Flashcard</string>
+    <string name="study_resume_new">Chọn từ để bắt đầu phiên học</string>
+    <string name="study_resume_position">Thẻ %1$d/%2$d · %3$s</string>
+    <string name="study_due_title">Ôn đến hạn</string>
+    <string name="study_due_ready">%1$d từ cần ôn hôm nay</string>
+    <string name="study_due_empty">Chưa có từ đến hạn hôm nay · Xem lịch ôn</string>
+    <string name="study_difficult_title">Ôn từ khó nhớ</string>
+    <string name="study_difficult_ready">%1$d từ được đánh giá Quên hoặc Khó</string>
+    <string name="study_difficult_empty">Chưa có từ được đánh giá Quên hoặc Khó</string>
+    <string name="study_search_title">Tìm từ trong kho</string>
+    <string name="study_search_subtitle">Tra từ tiếng Anh hoặc nghĩa tiếng Việt</string>
+    <string name="study_search_empty">Không tìm thấy từ phù hợp</string>
+</resources>

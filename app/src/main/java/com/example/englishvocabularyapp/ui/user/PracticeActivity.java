@@ -2,7 +2,9 @@ package com.example.englishvocabularyapp.ui.user;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Toast;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
@@ -29,6 +31,7 @@ public class PracticeActivity extends AppCompatActivity {
         new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(false);
         binding = ActivityPracticeBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UserHeaderAvatar.bind(this);
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.headerBar, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -86,10 +89,17 @@ public class PracticeActivity extends AppCompatActivity {
                 startActivity(new Intent(this, LeechWordsActivity.class)));
 
         binding.cardTest.setOnClickListener(v ->
-                Toast.makeText(this, R.string.feature_unavailable, Toast.LENGTH_SHORT).show());
+                startActivity(SangExamActivity.practiceIntent(this)));
 
         binding.cardStats.setOnClickListener(v ->
-                Toast.makeText(this, R.string.feature_unavailable, Toast.LENGTH_SHORT).show());
+                startActivity(new Intent(this, SangProgressActivity.class)));
+
+        View history = findViewById(R.id.cardReviewHistory);
+        ((ImageView) history.findViewById(R.id.sangActionIcon)).setImageResource(R.drawable.ic_calendar);
+        ((TextView) history.findViewById(R.id.sangActionTitle)).setText(R.string.review_history_title);
+        ((TextView) history.findViewById(R.id.sangActionDetail)).setText(R.string.practice_review_history_description);
+        history.setOnClickListener(v ->
+                startActivity(VocabularyReviewActivity.intent(this, VocabularyReviewActivity.MODE_HISTORY)));
     }
 
 }

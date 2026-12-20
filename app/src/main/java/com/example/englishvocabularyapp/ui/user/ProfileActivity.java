@@ -67,9 +67,9 @@ public class ProfileActivity extends AppCompatActivity {
             startActivity(intent);
         });
         binding.menuNotificationSettings.setOnClickListener(v ->
-                Toast.makeText(this, R.string.feature_unavailable, Toast.LENGTH_SHORT).show());
+                startActivity(SangNotificationsActivity.settingsIntent(this)));
         binding.menuWidgetSettings.setOnClickListener(v ->
-                Toast.makeText(this, R.string.feature_unavailable, Toast.LENGTH_SHORT).show());
+                startActivity(new Intent(this, SangWidgetSettingsActivity.class)));
         binding.menuAppInfo.setOnClickListener(v -> showAppInfoDialog());
     }
 
