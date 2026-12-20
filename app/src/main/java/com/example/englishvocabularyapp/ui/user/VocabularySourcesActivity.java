@@ -161,6 +161,32 @@ public class VocabularySourcesActivity extends AppCompatActivity {
     private List<Row> buildRows() {
         List<Row> result = new ArrayList<>();
 
+        if (!practice) {
+            result.add(Row.header(getString(R.string.vocabulary_difficult_section)));
+            List<Word> difficult = store.difficultWords(store.allWords());
+            if (difficult.isEmpty()) {
+                result.add(Row.header(getString(R.string.vocabulary_difficult_empty)));
+            } else {
+                addSource(result, "difficult:all", getString(R.string.vocabulary_difficult_all),
+                        difficult, R.drawable.ic_flashcard, R.drawable.bg_peach, R.color.warning);
+                for (String deck : store.decks()) {
+                    addSource(result, "difficult:deck:" + deck,
+                            getString(R.string.vocabulary_source_deck, deck),
+                            store.difficultWords(store.savedWords(VocabularyStore.deckKey(deck))),
+                            R.drawable.ic_folder, R.drawable.bg_peach, R.color.warning);
+                }
+                Map<String, List<Word>> difficultTopics = new LinkedHashMap<>();
+                for (Word word : store.difficultWords(store.words)) {
+                    difficultTopics.computeIfAbsent(word.topic, ignored -> new ArrayList<>()).add(word);
+                }
+                for (Map.Entry<String, List<Word>> topic : difficultTopics.entrySet()) {
+                    addSource(result, "difficult:topic:" + topic.getKey(),
+                            getString(R.string.vocabulary_source_topic, topic.getKey()), topic.getValue(),
+                            R.drawable.ic_book, R.drawable.bg_peach, R.color.warning);
+                }
+            }
+        }
+
         List<Row> suggested = new ArrayList<>();
         addSource(suggested, "daily", getString(R.string.vocabulary_source_daily),
                 store.dailyWords(store.dayIndex()),

@@ -164,4 +164,7 @@
     <string name="flashcard_session_preview">Xem trước danh sách</string>
     <string name="flashcard_session_preview_count">Sẽ học %1$d thẻ đầu tiên</string>
     <string name="flashcard_session_change_size">Đổi số thẻ</string>
+    <string name="vocabulary_difficult_section">Ôn từ khó nhớ · Quên / Khó</string>
+    <string name="vocabulary_difficult_all">Tất cả từ khó nhớ</string>
+    <string name="vocabulary_difficult_empty">Chưa có từ Quên/Khó. Hãy đánh giá thẻ sau khi lật.</string>
 </resources>

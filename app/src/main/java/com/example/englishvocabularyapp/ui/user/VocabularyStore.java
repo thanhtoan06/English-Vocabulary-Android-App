@@ -159,6 +159,11 @@ final class VocabularyStore {
         return result;
     }
 
+    List<Word> difficultWords(List<Word> source) {
+        return DifficultWordSelection.select(source, word ->
+                number(data.get(key(PROGRESS, word.id)), "rating", 0));
+    }
+
     boolean hasStudied(Word word) {
         return studyStatus(word) != StudyStatus.NOT_STUDIED;
     }
