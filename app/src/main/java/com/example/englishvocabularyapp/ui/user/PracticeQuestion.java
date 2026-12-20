@@ -90,7 +90,8 @@ final class PracticeQuestion {
 
     /** Tìm 1 câu ví dụ tiếng Anh chứa từ mục tiêu và thay bằng "_____". */
     private static String blank(Word word) {
-        Pattern pattern = Pattern.compile("(?i)" + Pattern.quote(word.english.trim()));
+        Pattern pattern = Pattern.compile("(?i)(?<![\\p{L}\\p{N}_])"
+                + Pattern.quote(word.english.trim()) + "(?![\\p{L}\\p{N}_])");
         for (String sentence : WordContent.items(word.exampleEn)) {
             Matcher matcher = pattern.matcher(sentence);
             if (matcher.find()) return matcher.replaceFirst("_____");

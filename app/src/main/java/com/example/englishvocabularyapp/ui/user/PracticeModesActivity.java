@@ -2,9 +2,16 @@ package com.example.englishvocabularyapp.ui.user;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -88,20 +95,59 @@ public class PracticeModesActivity extends AppCompatActivity {
     private void openMode(PracticeMode mode) {
         store.reload();
         List<VocabularyStore.Word> current = vocabularySelected ? store.practiceWords() : Collections.emptyList();
-        List<String> labels = new ArrayList<>();
-        List<Runnable> actions = new ArrayList<>();
+        View content = getLayoutInflater().inflate(R.layout.dialog_practice_source, null);
+        ImageView icon = content.findViewById(R.id.practiceSourceIcon);
+        TextView title = content.findViewById(R.id.practiceSourceTitle);
+        View currentRow = content.findViewById(R.id.practiceSourceCurrent);
+        TextView currentTitle = content.findViewById(R.id.practiceSourceCurrentTitle);
+        View pickRow = content.findViewById(R.id.practiceSourcePick);
+        View randomRow = content.findViewById(R.id.practiceSourceRandom);
+        TextView randomTitle = content.findViewById(R.id.practiceSourceRandomTitle);
+
+        icon.setImageResource(modeIcon(mode));
+        title.setText(mode.title);
+        randomTitle.setText(getString(R.string.practice_random_words, PracticeSessionActivity.SESSION_SIZE));
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setView(content)
+                .create();
+
         if (!current.isEmpty()) {
-            labels.add(getString(R.string.practice_use_current_words, current.size()));
-            actions.add(() -> startSession(mode, current));
+            currentRow.setVisibility(View.VISIBLE);
+            currentTitle.setText(getString(R.string.practice_use_current_words, current.size()));
+            currentRow.setOnClickListener(view -> {
+                dialog.dismiss();
+                startSession(mode, current);
+            });
         }
-        labels.add(getString(R.string.practice_pick_words));
-        actions.add(() -> startActivity(VocabularySourcesActivity.intentForPractice(this, mode)));
-        labels.add(getString(R.string.practice_random_words, PracticeSessionActivity.SESSION_SIZE));
-        actions.add(() -> startSession(mode, WordSelectionSampler.pick(store.allWords(), word -> word.id,
-                Collections.emptySet(), PracticeSessionActivity.SESSION_SIZE, new Random())));
-        new MaterialAlertDialogBuilder(this).setTitle(mode.title)
-                .setItems(labels.toArray(new String[0]), (dialog, index) -> actions.get(index).run())
-                .setNegativeButton(R.string.catalog_cancel, null).show();
+        pickRow.setOnClickListener(view -> {
+            dialog.dismiss();
+            startActivity(VocabularySourcesActivity.intentForPractice(this, mode));
+        });
+        randomRow.setOnClickListener(view -> {
+            dialog.dismiss();
+            startSession(mode, WordSelectionSampler.pick(store.allWords(), word -> word.id,
+                    Collections.emptySet(), PracticeSessionActivity.SESSION_SIZE, new Random()));
+        });
+        content.findViewById(R.id.practiceSourceCancel).setOnClickListener(view -> dialog.dismiss());
+
+        dialog.setOnShowListener(shown -> {
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                int horizontalMargin = Math.round(20 * getResources().getDisplayMetrics().density);
+                int width = getResources().getDisplayMetrics().widthPixels - horizontalMargin * 2;
+                dialog.getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+            }
+        });
+        dialog.show();
+    }
+
+    private int modeIcon(PracticeMode mode) {
+        if (mode == PracticeMode.VI_EN) return R.drawable.ic_practice_vi_en;
+        if (mode == PracticeMode.FILL) return R.drawable.ic_practice_fill;
+        if (mode == PracticeMode.MATCH) return R.drawable.ic_practice_match;
+        if (mode == PracticeMode.LISTEN) return R.drawable.ic_practice_listen;
+        return R.drawable.ic_practice_en_vi;
     }
 
     private void startSession(PracticeMode mode, List<VocabularyStore.Word> words) {

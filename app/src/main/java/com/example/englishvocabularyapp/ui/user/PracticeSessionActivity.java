@@ -49,7 +49,6 @@ import java.util.UUID;
  */
 public class PracticeSessionActivity extends AppCompatActivity {
     private static final String EXTRA_MODE = "practice_mode";
-    /** Mỗi phiên tối đa bao nhiêu từ (lấy ngẫu nhiên từ nguồn đã chọn). */
     static final int SESSION_SIZE = 20;
     private static final int PAIRS_PER_ROUND = 5;
 
@@ -79,7 +78,9 @@ public class PracticeSessionActivity extends AppCompatActivity {
     private int correct;
     private boolean answered;
     private boolean resultSaved;
-    private long startedAt;
+    private boolean activityResumed;
+    private long sessionElapsedMs;
+    private long sessionStartedAt;
     private int hintCount;
 
     // Dạng 4 - nối cặp
@@ -91,13 +92,16 @@ public class PracticeSessionActivity extends AppCompatActivity {
     private MaterialButton selectedButton;
     private Word selectedWord;
     private long roundStart;
+    private long roundElapsedMs;
     private long matchTotalMs;
     private boolean timerRunning;
     private final Runnable ticker = new Runnable() {
         @Override
         public void run() {
             if (!timerRunning) return;
-            binding.tvMatchTimer.setText(clock(SystemClock.elapsedRealtime() - roundStart));
+            long elapsed = roundElapsedMs + (roundStart == 0L
+                    ? 0L : SystemClock.elapsedRealtime() - roundStart);
+            binding.tvMatchTimer.setText(clock(elapsed));
             handler.postDelayed(this, 500);
         }
     };
@@ -176,12 +180,30 @@ public class PracticeSessionActivity extends AppCompatActivity {
             finish();
             return;
         }
+        activityResumed = true;
+        if (!resultSaved && sessionStartedAt == 0L) {
+            sessionStartedAt = SystemClock.elapsedRealtime();
+        }
         if (clock != null) clock.resume();
-        if (timerRunning) handler.post(ticker);
+        if (timerRunning) {
+            roundStart = SystemClock.elapsedRealtime();
+            handler.removeCallbacks(ticker);
+            handler.post(ticker);
+        }
     }
 
     @Override
     protected void onPause() {
+        long now = SystemClock.elapsedRealtime();
+        if (sessionStartedAt != 0L) {
+            sessionElapsedMs += now - sessionStartedAt;
+            sessionStartedAt = 0L;
+        }
+        if (timerRunning && roundStart != 0L) {
+            roundElapsedMs += now - roundStart;
+            roundStart = 0L;
+        }
+        activityResumed = false;
         if (clock != null) clock.pause();
         handler.removeCallbacks(ticker);
         super.onPause();
@@ -200,13 +222,14 @@ public class PracticeSessionActivity extends AppCompatActivity {
         if (clock != null) clock.leave(false, 0);
         List<Word> shuffled = new ArrayList<>(pool);
         Collections.shuffle(shuffled, random);
-        sessionWords = new ArrayList<>(shuffled.subList(0, Math.min(SESSION_SIZE, shuffled.size())));
+        sessionWords = shuffled;
         index = 0;
         round = 0;
         correct = 0;
         matchTotalMs = 0;
         resultSaved = false;
-        startedAt = SystemClock.elapsedRealtime();
+        sessionElapsedMs = 0L;
+        sessionStartedAt = activityResumed ? SystemClock.elapsedRealtime() : 0L;
         binding.sectionResult.setVisibility(View.GONE);
 
         if (mode == PracticeMode.MATCH) {
@@ -418,10 +441,15 @@ public class PracticeSessionActivity extends AppCompatActivity {
             List<Word> currentRound = new ArrayList<>();
             List<Word> deferred = new ArrayList<>();
             Set<String> meanings = new HashSet<>();
+            Set<String> englishWords = new HashSet<>();
             for (Word word : pending) {
                 String meaning = PracticeQuestion.normalize(word.summary());
-                if (currentRound.size() < PAIRS_PER_ROUND && meanings.add(meaning)) {
+                String english = PracticeQuestion.normalize(word.english);
+                if (currentRound.size() < PAIRS_PER_ROUND
+                        && !meanings.contains(meaning) && !englishWords.contains(english)) {
                     currentRound.add(word);
+                    meanings.add(meaning);
+                    englishWords.add(english);
                 } else {
                     deferred.add(word);
                 }
@@ -433,8 +461,11 @@ public class PracticeSessionActivity extends AppCompatActivity {
             List<Word> lastRound = rounds.get(rounds.size() - 1);
             List<Word> previousRound = rounds.get(rounds.size() - 2);
             String lastMeaning = PracticeQuestion.normalize(lastRound.get(0).summary());
+            String lastEnglish = PracticeQuestion.normalize(lastRound.get(0).english);
             for (int i = previousRound.size() - 1; i >= 0; i--) {
-                if (!lastMeaning.equals(PracticeQuestion.normalize(previousRound.get(i).summary()))) {
+                Word candidate = previousRound.get(i);
+                if (!lastMeaning.equals(PracticeQuestion.normalize(candidate.summary()))
+                        && !lastEnglish.equals(PracticeQuestion.normalize(candidate.english))) {
                     lastRound.add(previousRound.remove(i));
                     break;
                 }
@@ -457,6 +488,7 @@ public class PracticeSessionActivity extends AppCompatActivity {
         matchedPairs = 0;
         selectedButton = null;
         selectedWord = null;
+        roundElapsedMs = 0L;
         binding.colEnglish.removeAllViews();
         binding.colMeaning.removeAllViews();
 
@@ -523,9 +555,14 @@ public class PracticeSessionActivity extends AppCompatActivity {
     }
 
     private void completeRound() {
+        if (roundStart != 0L) {
+            roundElapsedMs += SystemClock.elapsedRealtime() - roundStart;
+            roundStart = 0L;
+        }
         timerRunning = false;
         handler.removeCallbacks(ticker);
-        matchTotalMs += SystemClock.elapsedRealtime() - roundStart;
+        matchTotalMs += roundElapsedMs;
+        roundElapsedMs = 0L;
         boolean last = round + 1 >= rounds.size();
         binding.btnNext.setText(last ? R.string.practice_finish : R.string.practice_next_round);
         binding.btnNext.setVisibility(View.VISIBLE);
@@ -534,6 +571,9 @@ public class PracticeSessionActivity extends AppCompatActivity {
     // ------------------------------------------------------------------ kết quả
 
     private void showResult() {
+        sessionElapsedMs += sessionStartedAt == 0L ? 0L
+                : SystemClock.elapsedRealtime() - sessionStartedAt;
+        sessionStartedAt = 0L;
         if (clock != null) clock.leave(true, 0);
         binding.sectionQuiz.setVisibility(View.GONE);
         binding.sectionFill.setVisibility(View.GONE);
@@ -562,7 +602,7 @@ public class PracticeSessionActivity extends AppCompatActivity {
                     "mode", mode.name(),
                     "total", (long) total,
                     "correct", (long) correct,
-                    "durationMs", SystemClock.elapsedRealtime() - startedAt,
+                    "durationMs", sessionElapsedMs,
                     "finishedAt", now,
                     "date", StudyClock.date(now)));
         }
