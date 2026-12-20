@@ -35,6 +35,12 @@ final class VocabularyStore {
     static final String RECENT = SESSIONS + "/flashcard";
     static final String SELECTED = SESSIONS + "/selection";
     static final String ORIGIN = SESSIONS + "/origin";
+    static final String SOURCE_DECK = "deck";
+    static final String SOURCE_TOPIC = "topic";
+    static final String SOURCE_FAVORITES = "favorites";
+    static final String SOURCE_DAILY = "daily";
+    static final String SOURCE_LIBRARY = "library";
+    static final String SOURCE_MIXED = "mixed";
     final LearningData data;
     final DeckFolders folders;
     volatile List<Word> words;
@@ -216,12 +222,38 @@ final class VocabularyStore {
         data.put(path, fields("wordIds", selection, "index", (long) index));
     }
 
+    private void saveRecentSelection(List<Word> items, int index, String sourceType, String sourceName) {
+        List<String> selection = new ArrayList<>();
+        for (Word item : items) selection.add(item.id);
+        data.put(RECENT, fields(
+                "wordIds", selection,
+                "index", (long) index,
+                "sourceType", sourceType == null ? "" : sourceType,
+                "sourceName", sourceName == null ? "" : sourceName));
+    }
+
     void startSession(List<Word> selection, int index) {
-        saveSelection(RECENT, selection, index);
+        saveRecentSelection(selection, index, lastSourceType(), lastSourceName());
+    }
+
+    void startSession(List<Word> selection, int index, String sourceType, String sourceName) {
+        saveRecentSelection(selection, index, sourceType, sourceName);
     }
 
     void updateSessionPosition(List<Word> selection, int index) {
-        saveSelection(RECENT, selection, index);
+        saveRecentSelection(selection, index, lastSourceType(), lastSourceName());
+    }
+
+    void clearSession() {
+        saveRecentSelection(Collections.emptyList(), 0, "", "");
+    }
+
+    String lastSourceType() {
+        return text(data.get(RECENT), "sourceType");
+    }
+
+    String lastSourceName() {
+        return text(data.get(RECENT), "sourceName");
     }
 
     int lastIndex() {

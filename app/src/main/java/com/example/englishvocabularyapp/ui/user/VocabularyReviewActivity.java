@@ -403,7 +403,7 @@ public class VocabularyReviewActivity extends AppCompatActivity {
             startActivity(VocabularySourcesActivity.intent(this, false));
             return;
         }
-        store.startSession(words, 0);
+        store.startSession(words, 0, VocabularyStore.SOURCE_MIXED, "");
         startActivity(new Intent(this, FlashcardActivity.class));
     }
 }

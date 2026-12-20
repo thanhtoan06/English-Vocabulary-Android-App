@@ -29,6 +29,11 @@ import java.util.Map;
 public class TopicsActivity extends AppCompatActivity {
 
     private static final String STATE_TOPIC = "selected_topic";
+    private static final String EXTRA_TOPIC = "selected_topic";
+
+    static Intent intentForTopic(android.content.Context context, String topic) {
+        return new Intent(context, TopicsActivity.class).putExtra(EXTRA_TOPIC, topic);
+    }
 
     private ActivityTopicsBinding binding;
     private String selectedTopic;
@@ -75,7 +80,9 @@ public class TopicsActivity extends AppCompatActivity {
             }
         });
 
-        selectedTopic = savedInstanceState == null ? null : savedInstanceState.getString(STATE_TOPIC);
+        selectedTopic = savedInstanceState == null
+                ? getIntent().getStringExtra(EXTRA_TOPIC)
+                : savedInstanceState.getString(STATE_TOPIC);
     }
 
     @Override
@@ -178,7 +185,7 @@ public class TopicsActivity extends AppCompatActivity {
         binding.btnTopicPractice.setVisibility(store == null || words.isEmpty() ? View.GONE : View.VISIBLE);
         binding.btnTopicPractice.setOnClickListener(view -> {
             store.setPracticeWords(words);
-            startActivity(PracticeActivity.forSelectedVocabulary(this));
+            startActivity(PracticeModesActivity.forSelectedVocabulary(this));
         });
         binding.btnTopicFlashcards.setOnClickListener(view -> openTopicFlashcards(words));
         binding.listTopics.setOnItemClickListener((parent, view, position, id) ->
@@ -186,7 +193,7 @@ public class TopicsActivity extends AppCompatActivity {
     }
 
     private void openTopicFlashcards(List<Word> words) {
-        FlashcardSessionLauncher.launch(this, store, words);
+        FlashcardSessionLauncher.launch(this, store, words, VocabularyStore.SOURCE_TOPIC, selectedTopic);
     }
 
     private void openWordDetails(Word word) {

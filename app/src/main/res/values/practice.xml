@@ -2,7 +2,9 @@
 <!-- Phần III (Trinh): Luyện tập phản xạ + Sổ tay từ hay sai -->
 <resources>
     <string name="practice_choose_mode">Chọn dạng bài luyện tập</string>
-    <string name="practice_selected_hint">Đã chọn %1$d từ · Chạm để chọn dạng bài</string>
+    <string name="practice_modes_subtitle">Chọn 1 dạng bài, sau đó chọn bộ từ bạn muốn luyện tập</string>
+    <string name="practice_modes_selected_subtitle">Đã chọn %1$d từ · Chọn dạng bài để bắt đầu ngay</string>
+    <string name="practice_selected_hint">Chọn 1 trong 5 dạng bài rồi chọn bộ từ để luyện tập</string>
     <string name="practice_need_words">Hãy chọn bộ từ trước khi luyện tập.</string>
     <string name="practice_need_two_words">Dạng nối cặp cần ít nhất 2 từ.</string>
 
@@ -11,6 +13,22 @@
     <string name="practice_mode_fill">Dạng 3 – Điền từ theo nghĩa</string>
     <string name="practice_mode_match">Dạng 4 – Nối cặp Từ – Nghĩa</string>
     <string name="practice_mode_listen">Dạng 5 – Nghe phát âm chọn từ</string>
+
+    <string name="practice_mode_en_vi_tag">DẠNG 1</string>
+    <string name="practice_mode_en_vi_name">Trắc nghiệm Anh – Việt</string>
+    <string name="practice_mode_en_vi_desc">Xem từ tiếng Anh và chọn nghĩa tiếng Việt đúng</string>
+    <string name="practice_mode_vi_en_tag">DẠNG 2</string>
+    <string name="practice_mode_vi_en_name">Trắc nghiệm Việt – Anh</string>
+    <string name="practice_mode_vi_en_desc">Đọc nghĩa tiếng Việt và chọn từ tiếng Anh đúng</string>
+    <string name="practice_mode_fill_tag">DẠNG 3</string>
+    <string name="practice_mode_fill_name">Điền từ theo nghĩa</string>
+    <string name="practice_mode_fill_desc">Tự gõ lại chính xác từ tiếng Anh theo nghĩa gợi ý</string>
+    <string name="practice_mode_match_tag">DẠNG 4</string>
+    <string name="practice_mode_match_name">Nối cặp Từ – Nghĩa</string>
+    <string name="practice_mode_match_desc">Ghép nhanh cặp từ tiếng Anh với nghĩa tương ứng</string>
+    <string name="practice_mode_listen_tag">DẠNG 5</string>
+    <string name="practice_mode_listen_name">Nghe phát âm chọn từ</string>
+    <string name="practice_mode_listen_desc">Nghe audio phát âm và chọn đáp án chính xác</string>
 
     <string name="practice_ask_en_vi">Chọn nghĩa tiếng Việt đúng</string>
     <string name="practice_ask_vi_en">Chọn từ tiếng Anh đúng</string>

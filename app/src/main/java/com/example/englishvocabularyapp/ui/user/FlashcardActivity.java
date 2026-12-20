@@ -37,6 +37,8 @@ public class FlashcardActivity extends AppCompatActivity {
     // Mức đánh giá của từng thẻ trong phiên hiện tại: wordId -> số ngày hẹn ôn (1 / 3 / 7).
     private final Map<String, Integer> ratings = new LinkedHashMap<>();
     private boolean summaryVisible;
+    private String sessionSourceType = "";
+    private String sessionSourceName = "";
 
     @Override
     protected void onCreate(Bundle state) {
@@ -52,6 +54,8 @@ public class FlashcardActivity extends AppCompatActivity {
             return;
         }
         index = Math.min(store.lastIndex(), words.size() - 1);
+        sessionSourceType = store.lastSourceType();
+        sessionSourceName = store.lastSourceName();
         clock = new StudyClock(store.data.uid);
         binding = ActivityFlashcardBinding.inflate(getLayoutInflater());
         WindowCompat.enableEdgeToEdge(getWindow());
@@ -246,6 +250,7 @@ public class FlashcardActivity extends AppCompatActivity {
         if (speaker != null) speaker.stop();
         summaryVisible = true;
         clock.leave(true, 0);
+        store.clearSession();
         int forgot = 0;
         int hard = 0;
         int remembered = 0;
@@ -290,7 +295,7 @@ public class FlashcardActivity extends AppCompatActivity {
         words = missed;
         ratings.clear();
         index = 0;
-        store.startSession(words, 0);
+        store.startSession(words, 0, sessionSourceType, sessionSourceName);
         showCard();
     }
 
@@ -303,7 +308,7 @@ public class FlashcardActivity extends AppCompatActivity {
         Collections.shuffle(shuffled);
         words = shuffled;
         index = 0;
-        store.startSession(words, 0);
+        store.startSession(words, 0, sessionSourceType, sessionSourceName);
         showCard();
         Toast.makeText(this, R.string.flashcard_shuffled, Toast.LENGTH_SHORT).show();
     }

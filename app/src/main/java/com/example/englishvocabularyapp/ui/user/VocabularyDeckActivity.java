@@ -254,14 +254,14 @@ public class VocabularyDeckActivity extends AppCompatActivity {
 
     private void openFlashcards() {
         List<Word> words = visibleWords();
-        FlashcardSessionLauncher.launch(this, store, words);
+        FlashcardSessionLauncher.launch(this, store, words, VocabularyStore.SOURCE_DECK, deckName);
     }
 
     private void openPractice() {
         List<Word> words = visibleWords();
         if (words.isEmpty()) return;
         store.setPracticeWords(words);
-        startActivity(PracticeActivity.forSelectedVocabulary(this));
+        startActivity(PracticeModesActivity.forSelectedVocabulary(this));
     }
 
     private void showManageOptions() {

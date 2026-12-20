@@ -156,14 +156,14 @@ public class FavoritesActivity extends AppCompatActivity {
 
     private void openFlashcards() {
         List<Word> matches = visibleFavorites();
-        FlashcardSessionLauncher.launch(this, store, matches);
+        FlashcardSessionLauncher.launch(this, store, matches, VocabularyStore.SOURCE_FAVORITES, "");
     }
 
     private void openPractice() {
         List<Word> matches = visibleFavorites();
         if (matches.isEmpty()) return;
         store.setPracticeWords(matches);
-        startActivity(PracticeActivity.forSelectedVocabulary(this));
+        startActivity(PracticeModesActivity.forSelectedVocabulary(this));
     }
 
     private List<Word> visibleFavorites() {
