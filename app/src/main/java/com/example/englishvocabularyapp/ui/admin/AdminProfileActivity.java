@@ -146,15 +146,13 @@ public class AdminProfileActivity extends AppCompatActivity {
     }
 
     private void confirmLogout() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.admin_profile_logout_title)
-                .setMessage(R.string.admin_profile_logout_message)
-                .setNegativeButton(R.string.catalog_cancel, null)
-                .setPositiveButton(R.string.btn_logout, (dialog, which) -> {
+        com.example.englishvocabularyapp.ui.user.AppConfirmDialog.show(this,
+                getString(R.string.admin_profile_logout_title),
+                getString(R.string.admin_profile_logout_message),
+                getString(R.string.btn_logout), () -> {
                     FirebaseManager.getInstance().getAuth().signOut();
                     navigateToLogin();
-                })
-                .show();
+                });
     }
 
     private void navigateToLogin() {

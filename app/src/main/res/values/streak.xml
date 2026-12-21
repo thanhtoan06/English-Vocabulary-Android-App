@@ -1,0 +1,18 @@
+<resources>
+    <color name="streak_day">#FFAB52</color>
+    <color name="streak_day_text">#562300</color>
+    <color name="streak_future">#8992AB</color>
+
+    <string name="streak_current">Chuỗi hiện tại</string>
+    <string name="streak_duration">%1$d ngày</string>
+    <string name="streak_record">Kỷ lục · %1$d ngày</string>
+    <string name="streak_complete">Đã đạt mục tiêu hôm nay</string>
+    <string name="streak_continue">Học thêm %1$d phút để giữ chuỗi hôm nay</string>
+    <string name="streak_start">Học thêm %1$d phút để bắt đầu chuỗi</string>
+    <string name="streak_month">Tháng %1$d, %2$d</string>
+    <string name="streak_month_count">%1$d ngày đạt mục tiêu</string>
+    <string name="streak_previous">Tháng trước</string>
+    <string name="streak_next">Tháng sau</string>
+    <string name="streak_met">Đạt mục tiêu</string>
+    <string name="streak_today">Hôm nay</string>
+</resources>

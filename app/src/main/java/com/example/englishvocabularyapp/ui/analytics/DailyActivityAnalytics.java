@@ -42,10 +42,18 @@ public final class DailyActivityAnalytics {
         event.put("uid", uid);
         event.put("date", today);
         event.put("createdAt", FieldValue.serverTimestamp());
-        DocumentReference dailyEvent = FirebaseManager.getInstance().getFirestore()
+        FirebaseManager firebase = FirebaseManager.getInstance();
+        DocumentReference profile = firebase.getUsersRef().document(uid);
+        DocumentReference dailyEvent = firebase.getFirestore()
                 .collection(Constants.COLLECTION_DAILY_ACTIVE_EVENTS).document(uid + "_" + today);
-        FirebaseManager.getInstance().getFirestore().runTransaction(transaction -> {
-                    if (!transaction.get(dailyEvent).exists()) transaction.set(dailyEvent, event);
+        firebase.getFirestore().runTransaction(transaction -> {
+                    com.google.firebase.firestore.DocumentSnapshot account =
+                            transaction.get(profile);
+                    boolean learner = Constants.ROLE_USER.equals(account.getString(Constants.FIELD_ROLE));
+                    boolean unlocked = !Boolean.TRUE.equals(account.get(Constants.FIELD_LOCKED));
+                    if (learner && unlocked && !transaction.get(dailyEvent).exists()) {
+                        transaction.set(dailyEvent, event);
+                    }
                     return null;
                 })
                 .addOnFailureListener(error ->

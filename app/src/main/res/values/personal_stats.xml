@@ -1,0 +1,55 @@
+<resources>
+    <string name="personal_total_time">Tổng thời gian học</string>
+    <string name="personal_goal_today">Mục tiêu hôm nay</string>
+    <string name="personal_streak">Chuỗi hiện tại</string>
+    <string name="personal_record">Kỷ lục</string>
+    <string name="personal_mastered">Từ đã thuộc</string>
+    <string name="personal_practices">Lượt luyện</string>
+    <string name="personal_exams">Bài kiểm tra</string>
+    <string name="personal_week">Tuần</string>
+    <string name="personal_month">Tháng</string>
+    <string name="personal_accuracy">Độ chính xác</string>
+
+    <style name="ReportTab" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:button">@null</item>
+        <item name="buttonCompat">@null</item>
+        <item name="android:background">@drawable/bg_stats_tab</item>
+        <item name="android:gravity">center</item>
+        <item name="android:padding">2dp</item>
+        <item name="android:textColor">@color/stats_tab_text</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="ReportMetric" parent="AppCard">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="cardCornerRadius">17dp</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+    <style name="ReportCaption" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="ReportValue" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">sans-serif-black</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">21sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">13sp</item>
+        <item name="autoSizeMaxTextSize">21sp</item>
+        <item name="autoSizeStepGranularity">1sp</item>
+    </style>
+</resources>

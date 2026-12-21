@@ -1,6 +1,7 @@
 package com.example.englishvocabularyapp.ui.user;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -195,31 +196,41 @@ public class UserHomeActivity extends AppCompatActivity {
             binding.tvRecentDeckProgress.setText(getString(
                     R.string.continue_learning_progress,
                     currentWord.english, index + 1, recent.size()));
-            binding.progressRecentDeck.setVisibility(View.VISIBLE);
-            binding.progressRecentDeck.setProgressCompat(percent, true);
+            binding.recentProgressRow.setVisibility(View.VISIBLE);
+            binding.progressRecentDeck.setProgress(percent, true);
         } else {
-            binding.tvRecentDeckTitle.setText("Chưa có bộ từ đang học");
+            binding.tvRecentDeckTitle.setText(R.string.no_recent_deck);
             binding.tvRecentDeckPercent.setText("");
-            binding.tvRecentDeckProgress.setText("Chọn một bộ từ để bắt đầu học");
+            binding.tvRecentDeckProgress.setText(R.string.choose_first_deck);
             binding.progressRecentDeck.setProgress(0);
-            binding.progressRecentDeck.setVisibility(View.GONE);
+            binding.recentProgressRow.setVisibility(View.GONE);
         }
         int day = vocabularyStore.dayIndex();
         List<VocabularyStore.Word> words = vocabularyStore.dailyWords(day);
         featuredWord = words.isEmpty() ? null : words.get(0);
-        binding.btnWotdSpeak.setVisibility(featuredWord == null ? View.GONE : View.VISIBLE);
-        if (featuredWord != null && !featuredWord.topic.isEmpty()) {
-            binding.tvWotdTopic.setVisibility(View.VISIBLE);
+        int contentVisibility = featuredWord == null ? View.GONE : View.VISIBLE;
+        binding.btnWotdSpeak.setVisibility(contentVisibility);
+        binding.ivWotdSoundArt.setVisibility(contentVisibility);
+        binding.wotdActions.setVisibility(contentVisibility);
+        binding.tvWotdDay.setVisibility(contentVisibility);
+        binding.tvWotdExample.setVisibility(contentVisibility);
+        binding.tvWotdMeaning.setVisibility(contentVisibility);
+        if (featuredWord != null) {
+            binding.tvWotdDay.setText(getString(R.string.home_daily_index, day + 1));
             binding.tvWotdTopic.setText(featuredWord.topic);
+            binding.tvWotdWord.setText(featuredWord.english);
+            String ipa = featuredWord.ipa.trim();
+            binding.tvWotdPhonetic.setVisibility(ipa.isEmpty() ? View.GONE : View.VISIBLE);
+            binding.tvWotdPhonetic.setText(ipa.isEmpty() || ipa.startsWith("/") || ipa.startsWith("[")
+                    ? ipa : "/" + ipa + "/");
+            binding.tvWotdMeaning.setText(featuredWord.summary());
+            binding.tvWotdExample.setText(getString(R.string.home_wotd_view_all, words.size()));
         } else {
-            binding.tvWotdTopic.setVisibility(View.GONE);
+            binding.tvWotdWord.setText(R.string.home_word_empty);
+            binding.tvWotdPhonetic.setVisibility(View.GONE);
         }
-        binding.tvWotdWord.setText(featuredWord == null ? "Từ vựng hằng ngày" : featuredWord.english);
-        binding.tvWotdPhonetic.setText(featuredWord == null || featuredWord.ipa.isEmpty()
-                ? "" : "/" + featuredWord.ipa + "/");
-        binding.tvWotdMeaning.setText(featuredWord == null ? "Chưa có từ vựng." : featuredWord.summary());
-        binding.tvWotdExample.setText(words.isEmpty() ? ""
-                : "Ngày " + (day + 1) + " · " + getString(R.string.home_wotd_view_all, words.size()) + " →");
+        binding.tvWotdTopic.setVisibility(featuredWord == null || featuredWord.topic.isEmpty()
+                ? View.INVISIBLE : View.VISIBLE);
         updateFavoriteButton();
         syncNotifications();
     }
@@ -230,6 +241,11 @@ public class UserHomeActivity extends AppCompatActivity {
                 && vocabularyStore.isSaved(VocabularyStore.FAVORITES, featuredWord);
         binding.btnWotdFavorite.setIconResource(saved ? R.drawable.ic_star : R.drawable.ic_star_outline);
         binding.btnWotdFavorite.setText(saved ? R.string.word_detail_saved_short : R.string.word_detail_save_short);
+        int foreground = saved ? 0xFF674100 : getColor(R.color.white);
+        binding.btnWotdFavorite.setTextColor(foreground);
+        binding.btnWotdFavorite.setIconTint(ColorStateList.valueOf(foreground));
+        binding.btnWotdFavorite.setBackgroundTintList(ColorStateList.valueOf(
+                saved ? 0xFFFFE19A : 0x24FFFFFF));
     }
 
     private void loadUserAndDailyProgress() {
@@ -318,35 +334,29 @@ public class UserHomeActivity extends AppCompatActivity {
     }
 
     private void renderGoalProgress() {
+        long goal = currentGoalMinutes * 60000L;
+        boolean completed = todayProgressLoaded && !todayProgressError && studiedMillis >= goal;
+        binding.tvGoalLimit.setText(getString(R.string.home_goal_limit, currentGoalMinutes));
+        binding.ivGoalComplete.setVisibility(completed ? View.VISIBLE : View.GONE);
+        binding.tvGoalStatus.setTypeface(null, completed ? Typeface.BOLD : Typeface.NORMAL);
+        binding.tvGoalStatus.setTextColor(completed ? getColor(R.color.secondary) : 0xFF36695F);
         if (!todayProgressLoaded || todayProgressError) {
             binding.progressGoal.setProgressCompat(0, false);
             binding.tvGoalPercent.setText(R.string.placeholder_percent);
-            binding.tvGoalMinutes.setText("— / " + currentGoalMinutes + " phút");
+            binding.tvGoalMinutes.setText("—");
             binding.tvGoalStatus.setText(todayProgressError
-                    ? "Không tải được tiến độ hôm nay. Kiểm tra kết nối."
-                    : "Đang tải tiến độ hôm nay…");
-            resetGoalStatusStyle();
+                    ? R.string.home_goal_unavailable : R.string.home_goal_loading);
             renderStreakChip();
             return;
         }
-        long goal = currentGoalMinutes * 60000L;
         int percent = (int) Math.min(100L, studiedMillis * 100 / goal);
         binding.progressGoal.setProgressCompat(percent, true);
         binding.tvGoalPercent.setText(percent + "%");
         long goalProgressMillis = Math.min(studiedMillis, goal);
-        binding.tvGoalMinutes.setText(String.format(Locale.getDefault(), "%d:%02d / %d phút",
-                goalProgressMillis / 60000, goalProgressMillis / 1000 % 60, currentGoalMinutes));
-        if (studiedMillis >= goal) {
-            binding.tvGoalStatus.setText(R.string.daily_goal_completed);
-            binding.tvGoalStatus.setTextColor(getColor(R.color.secondary));
-            binding.tvGoalStatus.setTypeface(null, Typeface.BOLD);
-            binding.tvGoalStatus.setBackgroundResource(R.drawable.bg_mint);
-            int horizontalPadding = getResources().getDimensionPixelSize(
-                    R.dimen.goal_status_padding_horizontal);
-            int verticalPadding = getResources().getDimensionPixelSize(
-                    R.dimen.goal_status_padding_vertical);
-            binding.tvGoalStatus.setPaddingRelative(
-                    horizontalPadding, verticalPadding, horizontalPadding, verticalPadding);
+        binding.tvGoalMinutes.setText(String.format(Locale.getDefault(), "%d:%02d",
+                goalProgressMillis / 60000, goalProgressMillis / 1000 % 60));
+        if (completed) {
+            binding.tvGoalStatus.setText(R.string.home_goal_achieved);
         } else if (studiedMillis > 0) {
             long seconds = (goal - studiedMillis + 999) / 1000;
             long remainingMinutes = seconds / 60;
@@ -359,15 +369,13 @@ public class UserHomeActivity extends AppCompatActivity {
             } else {
                 remainingText = remainingMinutes + " phút " + remainingSeconds + " giây";
             }
-            String status = "Còn " + remainingText + " để đạt mục tiêu";
+            String status = "Còn " + remainingText;
             if (goalMetToday) {
                 status = "Còn " + remainingText + " · Đã giữ chuỗi hôm nay";
             }
             binding.tvGoalStatus.setText(status);
-            resetGoalStatusStyle();
         } else {
-            binding.tvGoalStatus.setText("Chưa bắt đầu");
-            resetGoalStatusStyle();
+            binding.tvGoalStatus.setText(R.string.not_started);
         }
         renderStreakChip();
     }
@@ -415,13 +423,6 @@ public class UserHomeActivity extends AppCompatActivity {
         } else {
             binding.tvNotificationBadge.setVisibility(View.GONE);
         }
-    }
-
-    private void resetGoalStatusStyle() {
-        binding.tvGoalStatus.setTextColor(getColor(R.color.text_secondary));
-        binding.tvGoalStatus.setTypeface(null, Typeface.NORMAL);
-        binding.tvGoalStatus.setBackgroundResource(android.R.color.transparent);
-        binding.tvGoalStatus.setPadding(0, 0, 0, 0);
     }
 
     private String resolveRecentTitle(List<VocabularyStore.Word> recent) {

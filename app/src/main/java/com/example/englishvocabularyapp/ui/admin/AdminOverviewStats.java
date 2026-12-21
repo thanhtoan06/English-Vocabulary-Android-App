@@ -14,9 +14,11 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.TimeZone;
@@ -37,10 +39,9 @@ final class AdminOverviewStats {
 
     static Task<AdminOverviewStats> load(String startDate, String endDate) {
         FirebaseManager firebase = FirebaseManager.getInstance();
-        Task<AggregateQuerySnapshot> accounts = firebase.getUsersRef()
-                .whereIn(Constants.FIELD_ROLE, java.util.Arrays.asList(
-                        Constants.ROLE_USER, Constants.ROLE_ADMIN))
-                .count().get(AggregateSource.SERVER);
+        Task<QuerySnapshot> accounts = firebase.getUsersRef()
+                .whereEqualTo(Constants.FIELD_ROLE, Constants.ROLE_USER)
+                .get();
         Task<AggregateQuerySnapshot> topics = firebase.getTopicsRef().count().get(AggregateSource.SERVER);
         Task<AggregateQuerySnapshot> words = firebase.getWordsRef().count().get(AggregateSource.SERVER);
         Task<QuerySnapshot> activity = firebase.getFirestore()
@@ -55,14 +56,22 @@ final class AdminOverviewStats {
                         throw task.getException();
                     }
                     List<Object> results = task.getResult();
-                    long accountCount = ((AggregateQuerySnapshot) results.get(0)).getCount();
+                    QuerySnapshot accountSnapshot = (QuerySnapshot) results.get(0);
+                    Set<String> activeLearners = new HashSet<>();
+                    for (DocumentSnapshot account : accountSnapshot.getDocuments()) {
+                        if (!Boolean.TRUE.equals(account.get(Constants.FIELD_LOCKED))) {
+                            activeLearners.add(account.getId());
+                        }
+                    }
+                    long accountCount = activeLearners.size();
                     long topicCount = ((AggregateQuerySnapshot) results.get(1)).getCount();
                     long wordCount = ((AggregateQuerySnapshot) results.get(2)).getCount();
                     QuerySnapshot events = (QuerySnapshot) results.get(3);
                     Map<String, Long> activityByDate = new HashMap<>();
                     for (DocumentSnapshot event : events.getDocuments()) {
                         String date = event.getString("date");
-                        if (date != null) {
+                        String uid = event.getString("uid");
+                        if (date != null && uid != null && activeLearners.contains(uid)) {
                             Long current = activityByDate.get(date);
                             activityByDate.put(date, current == null ? 1 : current + 1);
                         }

@@ -5,8 +5,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
-import android.widget.DatePicker;
-import android.app.DatePickerDialog;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -17,6 +15,8 @@ import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.databinding.ActivityAdminStatsBinding;
+import com.google.android.material.datepicker.CalendarConstraints;
+import com.google.android.material.datepicker.MaterialDatePicker;
 
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
@@ -177,10 +177,18 @@ public class AdminStatsActivity extends AppCompatActivity {
 
     private void chooseDate(boolean startDate) {
         Calendar selected = startDate ? customStartDate : customEndDate;
-        DatePickerDialog dialog = new DatePickerDialog(this, (DatePicker picker,
-                int year, int month, int dayOfMonth) -> {
+        CalendarConstraints.Builder constraints =
+                new CalendarConstraints.Builder()
+                        .setEnd(today().getTimeInMillis());
+        MaterialDatePicker<Long> picker =
+                MaterialDatePicker.Builder.datePicker()
+                        .setTitleText(startDate ? "Chọn ngày bắt đầu" : "Chọn ngày kết thúc")
+                        .setSelection(selected.getTimeInMillis())
+                        .setCalendarConstraints(constraints.build())
+                        .build();
+        picker.addOnPositiveButtonClickListener(selection -> {
             Calendar result = today();
-            result.set(year, month, dayOfMonth);
+            result.setTimeInMillis(selection);
             if (startDate) {
                 customStartDate = result;
                 if (customEndDate.before(customStartDate)) {
@@ -194,10 +202,8 @@ public class AdminStatsActivity extends AppCompatActivity {
             }
             updateDateButtons();
             loadStats();
-        }, selected.get(Calendar.YEAR), selected.get(Calendar.MONTH),
-                selected.get(Calendar.DAY_OF_MONTH));
-        dialog.getDatePicker().setMaxDate(today().getTimeInMillis());
-        dialog.show();
+        });
+        picker.show(getSupportFragmentManager(), "admin_stats_date");
     }
 
     private void updateDateButtons() {

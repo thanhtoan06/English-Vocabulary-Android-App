@@ -273,528 +273,543 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                style="@style/AppCard"
                 android:id="@+id/cardDailyGoal"
-                android:clickable="true"
-                android:focusable="true"
-                android:stateListAnimator="@animator/press_feedback"
-                android:layout_marginTop="14dp">
+                style="@style/HomePanel"
+                android:layout_marginTop="14dp"
+                app:cardBackgroundColor="#EDFBF7"
+                app:strokeColor="#C2ECDD"
+                app:strokeWidth="1dp">
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
+                    android:background="@drawable/bg_home_goal"
                     android:gravity="center_vertical"
-                    android:padding="16dp">
+                    android:orientation="horizontal"
+                    android:padding="18dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:accessibilityHeading="true"
+                            android:drawableEnd="@drawable/ic_chevron_right"
+                            android:drawableTint="#126653"
+                            android:gravity="center_vertical"
+                            android:text="@string/daily_goal_title"
+                            android:textColor="#126653"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:baselineAligned="true">
+
+                            <TextView
+                                android:id="@+id/tvGoalMinutes"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-black"
+                                android:includeFontPadding="false"
+                                android:textColor="#103B37"
+                                android:textSize="28sp"
+                                tools:text="5:00" />
+
+                            <TextView
+                                android:id="@+id/tvGoalLimit"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:fontFamily="sans-serif-medium"
+                                android:textColor="#36695F"
+                                android:textSize="15sp"
+                                tools:text="/ 5 phút" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvGoalStatus"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:text="@string/home_goal_loading"
+                            android:textColor="#36695F"
+                            android:textSize="13sp"
+                            tools:text="@string/home_goal_achieved" />
+                    </LinearLayout>
+
                     <FrameLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content">
+                        android:layout_width="80dp"
+                        android:layout_height="80dp">
+
                         <com.google.android.material.progressindicator.CircularProgressIndicator
                             android:id="@+id/progressGoal"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"
+                            android:importantForAccessibility="no"
                             android:max="100"
-                            android:progress="0"
                             app:indicatorColor="@color/secondary"
-                            app:indicatorSize="70dp"
-                            app:trackColor="@color/mint"
-                            app:trackCornerRadius="6dp"
-                            app:trackThickness="7dp" />
+                            app:indicatorInset="0dp"
+                            app:indicatorSize="74dp"
+                            app:trackColor="#FFFFFFFF"
+                            app:trackCornerRadius="4dp"
+                            app:trackThickness="8dp"
+                            tools:progress="100" />
 
                         <TextView
                             android:id="@+id/tvGoalPercent"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
+                            android:layout_width="54dp"
+                            android:layout_height="34dp"
                             android:layout_gravity="center"
+                            android:fontFamily="sans-serif-black"
+                            android:gravity="center"
+                            android:maxLines="1"
                             android:text="@string/placeholder_percent"
-                            android:textColor="@color/secondary"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
+                            android:textColor="#075F4D"
+                            android:textSize="17sp"
+                            app:autoSizeMaxTextSize="17sp"
+                            app:autoSizeMinTextSize="10sp"
+                            app:autoSizeTextType="uniform"
+                            tools:text="100%" />
+
+                        <ImageView
+                            android:id="@+id/ivGoalComplete"
+                            android:layout_width="25dp"
+                            android:layout_height="25dp"
+                            android:layout_gravity="bottom|end"
+                            android:background="@drawable/bg_home_speaker"
+                            android:importantForAccessibility="no"
+                            android:padding="1dp"
+                            android:src="@drawable/ic_streak_complete"
+                            android:visibility="gone"
+                            tools:visibility="visible" />
                     </FrameLayout>
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:layout_weight="1"
-                        android:layout_marginStart="16dp">
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/daily_goal_title"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="14sp" />
-
-                        <TextView
-                            android:id="@+id/tvGoalMinutes"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="@string/goal_minutes_placeholder"
-                            android:textColor="@color/primary"
-                            android:textSize="21sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/tvGoalStatus"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="@string/not_started"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="13sp"
-                            tools:text="Còn 4 phút để đạt mục tiêu" />
-                    </LinearLayout>
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_chevron_right"
-                        android:importantForAccessibility="no"
-                        app:tint="@color/text_hint"
-                        android:layout_marginStart="6dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="16dp">
+            <LinearLayout style="@style/HomeSectionRow">
                 <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:text="@string/continue_learning"
-                    android:textColor="@color/text_primary"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="0dp"
-                    android:accessibilityHeading="true"
-                    android:layout_weight="1" />
+                    style="@style/HomeSectionTitle"
+                    android:text="@string/continue_learning" />
 
                 <TextView
                     android:id="@+id/tvSeeAllStudy"
-                    android:stateListAnimator="@animator/press_feedback"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingTop="4dp"
-                    android:paddingBottom="4dp"
-                    android:text="@string/see_all"
-                    android:textColor="@color/primary"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:minHeight="48dp"
-                    android:gravity="center_vertical" />
+                    style="@style/HomeSectionLink"
+                    android:text="@string/see_all" />
             </LinearLayout>
 
             <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                style="@style/AppCard"
                 android:id="@+id/cardContinueLearning"
-                android:clickable="true"
-                android:focusable="true"
-                android:stateListAnimator="@animator/press_feedback"
-                android:layout_marginTop="4dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:padding="16dp">
-                    <ImageView
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
-                        android:src="@drawable/ic_nav_study"
-                        android:importantForAccessibility="no"
-                        android:background="@drawable/bg_tint"
-                        app:tint="@color/primary"
-                        android:padding="10dp" />
+                style="@style/HomePanel"
+                app:strokeWidth="1dp">
 
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:layout_weight="1"
-                        android:layout_marginStart="12dp">
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/tvRecentDeckTitle"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:ellipsize="end"
-                                android:maxLines="1"
-                                android:text="@string/no_recent_deck"
-                                android:textColor="@color/text_primary"
-                                android:textSize="15sp"
-                                android:textStyle="bold"
-                                tools:text="Du lịch" />
-
-                            <TextView
-                                android:id="@+id/tvRecentDeckPercent"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:textColor="@color/primary"
-                                android:textSize="12sp"
-                                android:textStyle="bold"
-                                tools:text="100%" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/tvRecentDeckProgress"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="@string/choose_first_deck"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="13sp"
-                            tools:text="Từ: wallet · Thẻ 10 / 10" />
-
-                        <com.google.android.material.progressindicator.LinearProgressIndicator
-                            android:id="@+id/progressRecentDeck"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:max="100"
-                            android:progress="0"
-                            app:indicatorColor="@color/primary"
-                            app:trackColor="@color/primary_light"
-                            app:trackCornerRadius="4dp"
-                            app:trackThickness="6dp" />
-                    </LinearLayout>
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_chevron_right"
-                        android:importantForAccessibility="no"
-                        app:tint="@color/text_hint"
-                        android:layout_marginStart="6dp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/word_of_day"
-                android:textColor="@color/text_primary"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:layout_marginTop="22dp"
-                android:accessibilityHeading="true" />
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                style="@style/AppCard"
-                android:id="@+id/cardWordOfTheDay"
-                android:clickable="true"
-                android:focusable="true"
-                android:stateListAnimator="@animator/press_feedback"
-                android:layout_marginTop="12dp">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="18dp">
+                    android:padding="16dp">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
                         android:gravity="center_vertical">
+
+                        <ImageView
+                            android:layout_width="52dp"
+                            android:layout_height="52dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/art_home_deck" />
+
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:layout_weight="1">
+                            android:layout_marginStart="12dp"
+                            android:layout_marginEnd="10dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
                             <TextView
-                                android:id="@+id/tvWotdTopic"
-                                android:layout_width="wrap_content"
+                                android:id="@+id/tvRecentDeckTitle"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:background="@drawable/bg_pill_primary"
-                                android:paddingStart="10dp"
-                                android:paddingTop="3dp"
-                                android:paddingEnd="10dp"
-                                android:paddingBottom="3dp"
-                                android:textColor="@color/primary"
-                                android:textSize="11sp"
+                                android:ellipsize="end"
+                                android:maxLines="2"
+                                android:text="@string/no_recent_deck"
+                                android:textColor="@color/text_primary"
+                                android:textSize="17sp"
                                 android:textStyle="bold"
-                                android:visibility="gone"
-                                tools:text="Du lịch"
-                                tools:visibility="visible" />
+                                tools:text="Listening" />
 
                             <TextView
-                                android:id="@+id/tvWotdWord"
-                                android:layout_width="wrap_content"
+                                android:id="@+id/tvRecentDeckProgress"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
-                                android:text="@string/placeholder_value"
-                                android:textColor="@color/primary_dark"
-                                android:textSize="26sp"
-                                android:textStyle="bold"
-                                tools:text="Vocab" />
-
-                            <TextView
-                                android:id="@+id/tvWotdPhonetic"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="@string/placeholder_ipa"
+                                android:layout_marginTop="3dp"
+                                android:ellipsize="end"
+                                android:maxLines="2"
+                                android:text="@string/choose_first_deck"
                                 android:textColor="@color/text_secondary"
-                                android:textSize="14sp"
-                                tools:text="/IPA/" />
+                                android:textSize="13sp"
+                                tools:text="Thẻ 1 / 2 · apple" />
                         </LinearLayout>
 
-                        <ImageButton
-                            android:id="@+id/btnWotdSpeak"
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:layout_marginEnd="8dp"
-                            android:background="@drawable/bg_tint"
-                            android:contentDescription="@string/speak_word"
-                            android:padding="10dp"
-                            android:src="@drawable/ic_volume_up"
-                            android:stateListAnimator="@animator/press_feedback"
-                            app:tint="@color/primary" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnWotdFavorite"
-                            android:stateListAnimator="@animator/press_feedback"
-                            style="@style/Widget.Material3.Button.TonalButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:minHeight="44dp"
-                            app:backgroundTint="@color/peach"
-                            app:cornerRadius="14dp"
-                            app:iconTint="@color/warning"
-                            android:textColor="@color/warning"
-                            android:text="@string/save_word" />
+                        <ImageView
+                            android:layout_width="42dp"
+                            android:layout_height="42dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_home_resume" />
                     </LinearLayout>
 
-                    <View
+                    <LinearLayout
+                        android:id="@+id/recentProgressRow"
                         android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginTop="14dp"
-                        android:background="@color/divider" />
-
-                    <TextView
-                        android:id="@+id/tvWotdMeaning"
-                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="@string/missing_word"
-                        android:textColor="@color/text_primary"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        tools:text="Meaning" />
+                        android:layout_marginTop="10dp"
+                        android:gravity="center_vertical"
+                        android:visibility="gone"
+                        tools:visibility="visible">
 
-                    <TextView
-                        android:id="@+id/tvWotdExample"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text=""
-                        android:textColor="@color/primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        tools:text="Ngày 1 · Xem tất cả 5 từ hôm nay →" />
+                        <ProgressBar
+                            android:id="@+id/progressRecentDeck"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="0dp"
+                            android:layout_height="7dp"
+                            android:layout_weight="1"
+                            android:importantForAccessibility="no"
+                            android:indeterminate="false"
+                            android:max="100"
+                            android:progressDrawable="@drawable/bg_home_deck_progress"
+                            tools:progress="50" />
+
+                        <TextView
+                            android:id="@+id/tvRecentDeckPercent"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:textColor="@color/header_background"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            tools:text="50%" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="16dp">
+            <LinearLayout style="@style/HomeSectionRow">
                 <TextView
-                    android:layout_width="0dp"
+                    style="@style/HomeSectionTitle"
+                    android:text="@string/word_of_day" />
+
+                <TextView
+                    android:id="@+id/tvWotdDay"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/learning_overview"
-                    android:textColor="@color/text_primary"
-                    android:textSize="18sp"
+                    android:background="@drawable/bg_pill_primary"
+                    android:paddingStart="10dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="4dp"
+                    android:textColor="@color/primary"
+                    android:textSize="12sp"
                     android:textStyle="bold"
-                    android:accessibilityHeading="true" />
+                    android:visibility="gone"
+                    tools:text="Ngày 9"
+                    tools:visibility="visible" />
+            </LinearLayout>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardWordOfTheDay"
+                style="@style/HomePanel"
+                android:clipToOutline="true"
+                app:cardBackgroundColor="#3041BC">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_home_word"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/wotdActions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:paddingStart="20dp"
+                        android:paddingTop="8dp"
+                        android:paddingEnd="14dp">
+
+                        <TextView
+                            android:id="@+id/tvWotdTopic"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="10dp"
+                            android:layout_weight="1"
+                            android:drawableStart="@drawable/bg_sang_widget_dot"
+                            android:drawablePadding="8dp"
+                            android:ellipsize="end"
+                            android:gravity="center_vertical"
+                            android:maxLines="2"
+                            android:textColor="#C3FFED"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            tools:text="Thời tiết" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnWotdFavorite"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:insetTop="7dp"
+                            android:insetBottom="7dp"
+                            android:minWidth="0dp"
+                            android:minHeight="48dp"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
+                            android:stateListAnimator="@animator/press_feedback"
+                            android:text="@string/word_detail_save_short"
+                            android:textColor="@color/white"
+                            android:textSize="13sp"
+                            app:backgroundTint="#24FFFFFF"
+                            app:cornerRadius="18dp"
+                            app:icon="@drawable/ic_star_outline"
+                            app:iconPadding="5dp"
+                            app:iconSize="18dp"
+                            app:iconTint="@color/white" />
+                    </LinearLayout>
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingBottom="12dp">
+
+                        <ImageView
+                            android:id="@+id/ivWotdSoundArt"
+                            android:layout_width="108dp"
+                            android:layout_height="108dp"
+                            android:layout_gravity="end|center_vertical"
+                            android:importantForAccessibility="no"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/art_home_sound"
+                            android:translationX="10dp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_vertical"
+                            android:gravity="center_vertical"
+                            android:minHeight="100dp"
+                            android:paddingStart="20dp"
+                            android:paddingEnd="18dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/tvWotdWord"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="sans-serif-black"
+                                    android:includeFontPadding="false"
+                                    android:letterSpacing="-0.02"
+                                    android:maxLines="2"
+                                    android:ellipsize="end"
+                                    android:textColor="@color/white"
+                                    android:textSize="34sp"
+                                    app:autoSizeMaxTextSize="34sp"
+                                    app:autoSizeMinTextSize="18sp"
+                                    app:autoSizeStepGranularity="1sp"
+                                    app:autoSizeTextType="uniform"
+                                    tools:text="snow" />
+
+                                <TextView
+                                    android:id="@+id/tvWotdPhonetic"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:textColor="#E0E7FF"
+                                    android:textSize="15sp"
+                                    tools:text="/snoʊ/" />
+
+                                <TextView
+                                    android:id="@+id/tvWotdMeaning"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="8dp"
+                                    android:ellipsize="end"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:maxLines="3"
+                                    android:textColor="@color/white"
+                                    android:textSize="17sp"
+                                    tools:text="tuyết" />
+                            </LinearLayout>
+
+                            <ImageButton
+                                android:id="@+id/btnWotdSpeak"
+                                android:layout_width="52dp"
+                                android:layout_height="52dp"
+                                android:layout_marginStart="22dp"
+                                android:background="@drawable/bg_home_speaker"
+                                android:contentDescription="@string/speak_word"
+                                android:padding="12dp"
+                                android:scaleType="fitCenter"
+                                android:src="@drawable/ic_volume_up"
+                                android:stateListAnimator="@animator/press_feedback"
+                                app:tint="@color/header_background" />
+                        </LinearLayout>
+                    </FrameLayout>
+
+                    <TextView
+                        android:id="@+id/tvWotdExample"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="#240F1559"
+                        android:drawableEnd="@drawable/ic_card_next"
+                        android:drawablePadding="10dp"
+                        android:drawableTint="@color/white"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:paddingStart="20dp"
+                        android:paddingTop="8dp"
+                        android:paddingEnd="18dp"
+                        android:paddingBottom="8dp"
+                        android:textColor="@color/white"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        tools:text="Xem tất cả 10 từ hôm nay" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <LinearLayout style="@style/HomeSectionRow">
+                <TextView
+                    style="@style/HomeSectionTitle"
+                    android:text="@string/learning_overview" />
 
                 <TextView
                     android:id="@+id/tvSeeLearningStats"
-                    android:stateListAnimator="@animator/press_feedback"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingTop="4dp"
-                    android:paddingBottom="4dp"
-                    android:text="@string/see_details"
-                    android:textColor="@color/primary"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:minHeight="48dp"
-                    android:gravity="center_vertical" />
+                    style="@style/HomeSectionLink"
+                    android:text="@string/see_details" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="4dp">
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
                 <com.google.android.material.card.MaterialCardView
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    style="@style/AppCard"
                     android:id="@+id/cardStatMastered"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:stateListAnimator="@animator/press_feedback"
-                    android:layout_weight="1"
-                    android:layout_marginStart="0dp">
+                    style="@style/HomeStatPanel"
+                    app:cardBackgroundColor="#FFF2D9">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
                         android:gravity="center_horizontal"
-                        android:paddingTop="14dp"
-                        android:paddingBottom="14dp"
+                        android:orientation="vertical"
                         android:paddingStart="4dp"
-                        android:paddingEnd="4dp">
+                        android:paddingTop="12dp"
+                        android:paddingEnd="4dp"
+                        android:paddingBottom="14dp">
+
                         <ImageView
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:src="@drawable/ic_trophy"
+                            android:layout_width="48dp"
+                            android:layout_height="44dp"
+                            android:layout_marginBottom="4dp"
                             android:importantForAccessibility="no"
-                            android:background="@drawable/bg_peach"
-                            app:tint="@color/warning"
-                            android:padding="8dp" />
+                            android:src="@drawable/art_home_trophy" />
 
                         <TextView
                             android:id="@+id/tvStatMastered"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
+                            style="@style/HomeStatValue"
                             android:text="@string/placeholder_value"
-                            android:textColor="@color/text_primary"
-                            android:textSize="21sp"
-                            android:textStyle="bold" />
+                            android:textColor="#854006"
+                            tools:text="44" />
 
                         <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/words_mastered"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="12sp"
-                            android:gravity="center"
-                            android:layout_marginTop="2dp" />
+                            style="@style/HomeStatLabel"
+                            android:text="@string/words_mastered" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    style="@style/AppCard"
                     android:id="@+id/cardStatToday"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:stateListAnimator="@animator/press_feedback"
-                    android:layout_weight="1"
-                    android:layout_marginStart="8dp">
+                    style="@style/HomeStatPanel"
+                    android:layout_marginStart="8dp"
+                    app:cardBackgroundColor="#E9EBFF">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
                         android:gravity="center_horizontal"
-                        android:paddingTop="14dp"
-                        android:paddingBottom="14dp"
+                        android:orientation="vertical"
                         android:paddingStart="4dp"
-                        android:paddingEnd="4dp">
+                        android:paddingTop="12dp"
+                        android:paddingEnd="4dp"
+                        android:paddingBottom="14dp">
+
                         <ImageView
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:src="@drawable/ic_nav_study"
+                            android:layout_width="48dp"
+                            android:layout_height="44dp"
+                            android:layout_marginBottom="4dp"
                             android:importantForAccessibility="no"
-                            android:background="@drawable/bg_tint"
-                            app:tint="@color/primary"
-                            android:padding="8dp" />
+                            android:src="@drawable/art_book" />
 
                         <TextView
                             android:id="@+id/tvStatTodayWords"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
+                            style="@style/HomeStatValue"
                             android:text="@string/placeholder_value"
-                            android:textColor="@color/text_primary"
-                            android:textSize="21sp"
-                            android:textStyle="bold" />
+                            android:textColor="#3534A4"
+                            tools:text="14" />
 
                         <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/words_today"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="12sp"
-                            android:gravity="center"
-                            android:layout_marginTop="2dp" />
+                            style="@style/HomeStatLabel"
+                            android:text="@string/words_today" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    style="@style/AppCard"
                     android:id="@+id/cardStatAccuracy"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:stateListAnimator="@animator/press_feedback"
-                    android:layout_weight="1"
-                    android:layout_marginStart="8dp">
+                    style="@style/HomeStatPanel"
+                    android:layout_marginStart="8dp"
+                    app:cardBackgroundColor="#DDF7EF">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
                         android:gravity="center_horizontal"
-                        android:paddingTop="14dp"
-                        android:paddingBottom="14dp"
+                        android:orientation="vertical"
                         android:paddingStart="4dp"
-                        android:paddingEnd="4dp">
+                        android:paddingTop="12dp"
+                        android:paddingEnd="4dp"
+                        android:paddingBottom="14dp">
+
                         <ImageView
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:src="@drawable/ic_nav_practice"
+                            android:layout_width="48dp"
+                            android:layout_height="44dp"
+                            android:layout_marginBottom="4dp"
                             android:importantForAccessibility="no"
-                            android:background="@drawable/bg_mint"
-                            app:tint="@color/secondary"
-                            android:padding="8dp" />
+                            android:src="@drawable/art_target" />
 
                         <TextView
                             android:id="@+id/tvStatAccuracy"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
+                            style="@style/HomeStatValue"
                             android:text="@string/placeholder_percent"
-                            android:textColor="@color/text_primary"
-                            android:textSize="21sp"
-                            android:textStyle="bold" />
+                            android:textColor="#04644C"
+                            tools:text="82%" />
 
                         <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/accuracy"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="12sp"
-                            android:gravity="center"
-                            android:layout_marginTop="2dp" />
+                            style="@style/HomeStatLabel"
+                            android:text="@string/accuracy" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>

@@ -3,106 +3,132 @@ package com.example.englishvocabularyapp.ui.user;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.RectF;
+import android.graphics.Typeface;
+import android.util.AttributeSet;
+import android.util.TypedValue;
 import android.view.View;
 
 import com.example.englishvocabularyapp.R;
 
-import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
 import java.util.Set;
-import java.util.TimeZone;
 
-final class StreakCalendarView extends View {
+public final class StreakCalendarView extends View {
     private static final String[] WEEKDAYS = {"T2", "T3", "T4", "T5", "T6", "T7", "CN"};
-    private static final TimeZone ZONE = TimeZone.getTimeZone("Asia/Ho_Chi_Minh");
-    private final Set<String> completedDates;
-    private final List<String> dates = new ArrayList<>();
-    private final String today;
-    private final int rowCount;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final boolean[] completed = new boolean[32]; // Indexed by day of month.
+    private final String[] labels = new String[32];
+    private int firstColumn;
+    private int monthLength;
+    private int today;
+    private float rowHeight;
 
-    StreakCalendarView(Context context, Set<String> completedDates, int year, int month, long now) {
-        super(context);
-        this.completedDates = new HashSet<>(completedDates);
-        today = StudyClock.date(now);
+    public StreakCalendarView(Context context, AttributeSet attrs) {
+        super(context, attrs);
+        paint.setTextAlign(Paint.Align.CENTER);
+        for (int day = 1; day < labels.length; day++) {
+            labels[day] = Integer.toString(day);
+        }
+    }
 
-        Calendar first = Calendar.getInstance(ZONE);
-        first.clear();
-        first.set(year, month, 1, 12, 0, 0);
-        int weekdayOffset = (first.get(Calendar.DAY_OF_WEEK) + 5) % 7;
-        int monthLength = first.getActualMaximum(Calendar.DAY_OF_MONTH);
-        rowCount = (weekdayOffset + monthLength + 6) / 7;
-        for (int cell = 0; cell < rowCount * 7; cell++) {
-            int date = cell - weekdayOffset + 1;
-            if (date < 1 || date > monthLength) {
-                dates.add(null);
-            } else {
-                first.set(Calendar.DAY_OF_MONTH, date);
-                dates.add(StudyClock.date(first.getTimeInMillis()));
+    int setMonth(Calendar month, Set<String> completedDates, long now) {
+        Calendar date = (Calendar) month.clone();
+        date.set(Calendar.DAY_OF_MONTH, 1);
+        firstColumn = (date.get(Calendar.DAY_OF_WEEK) + 5) % 7;
+        monthLength = date.getActualMaximum(Calendar.DAY_OF_MONTH);
+        String todayKey = StudyClock.date(now);
+        today = 0;
+        int count = 0;
+        StringBuilder description = new StringBuilder(getContext().getString(
+                R.string.streak_month, date.get(Calendar.MONTH) + 1, date.get(Calendar.YEAR)));
+        for (int day = 1; day <= monthLength; day++) {
+            date.set(Calendar.DAY_OF_MONTH, day);
+            String key = StudyClock.date(date.getTimeInMillis());
+            if (key.equals(todayKey)) today = day;
+            completed[day] = completedDates.contains(key);
+            if (completed[day]) {
+                if (count == 0) description.append(". Đạt mục tiêu vào ngày ");
+                else description.append(", ");
+                description.append(day);
+                count++;
             }
         }
-
-        int completedCount = 0;
-        for (String date : dates) {
-            if (date != null && this.completedDates.contains(date)) completedCount++;
-        }
-        setContentDescription(String.format(Locale.getDefault(),
-                "Lịch tháng %02d năm %d. Đạt mục tiêu trong %d ngày.",
-                month + 1, year, completedCount));
-        setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
+        if (today > 0) description.append(". Hôm nay là ngày ").append(today);
+        setContentDescription(description);
+        requestLayout();
+        invalidate();
+        return count;
     }
 
     private float dp(float value) {
         return value * getResources().getDisplayMetrics().density;
     }
 
+    private float sp(float value) {
+        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value,
+                getResources().getDisplayMetrics());
+    }
+
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        int width = resolveSize(Math.round(dp(308)), widthMeasureSpec);
+        int rows = (firstColumn + monthLength + 6) / 7;
+        rowHeight = Math.max(dp(38), Math.min(dp(48), width / 7f));
+        int height = Math.round(dp(32) + rows * rowHeight);
+        setMeasuredDimension(width, resolveSize(height, heightMeasureSpec));
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        float sidePadding = dp(8);
-        float columnWidth = (getWidth() - sidePadding * 2) / 7f;
-        float cellSize = Math.min(dp(24), columnWidth - dp(6));
-        paint.setTextAlign(Paint.Align.CENTER);
-        paint.setTextSize(dp(11));
+        float columnWidth = getWidth() / 7f;
+        float radius = Math.min(dp(17), Math.min(columnWidth, rowHeight) / 2 - dp(5));
+        if (radius <= 0) return;
+
+        paint.setStyle(Paint.Style.FILL);
+        paint.setTypeface(Typeface.DEFAULT_BOLD);
+        paint.setTextSize(Math.min(sp(12), radius * 0.95f));
         paint.setColor(getContext().getColor(R.color.text_secondary));
+        float headerBaseline = dp(15) - (paint.ascent() + paint.descent()) / 2;
         for (int column = 0; column < WEEKDAYS.length; column++) {
-            float centerX = sidePadding + columnWidth * (column + 0.5f);
-            canvas.drawText(WEEKDAYS[column], centerX, dp(16), paint);
+            canvas.drawText(WEEKDAYS[column], (column + 0.5f) * columnWidth, headerBaseline, paint);
         }
 
-        paint.setTextSize(dp(11));
-        for (int i = 0; i < dates.size(); i++) {
-            String date = dates.get(i);
-            if (date == null) continue;
-            int row = i / 7;
-            int column = i % 7;
-            float centerX = sidePadding + columnWidth * (column + 0.5f);
-            float centerY = dp(40) + row * dp(30) + cellSize / 2;
-            RectF cell = new RectF(centerX - cellSize / 2, centerY - cellSize / 2,
-                    centerX + cellSize / 2, centerY + cellSize / 2);
-            boolean completed = completedDates.contains(date);
-            boolean future = date.compareTo(today) > 0;
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(getContext().getColor(completed
-                    ? R.color.secondary : future ? R.color.surface : R.color.surface_variant));
-            canvas.drawRoundRect(cell, dp(6), dp(6), paint);
+        paint.setTextSize(Math.min(sp(15), radius * 1.12f));
+        for (int day = 1; day <= monthLength; day++) {
+            int cell = firstColumn + day - 1;
+            int column = cell % 7;
+            float x = (column + 0.5f) * columnWidth;
+            float y = dp(32) + (cell / 7 + 0.5f) * rowHeight;
+            boolean isToday = day == today;
+            boolean future = today > 0 && day > today;
 
-            if (today.equals(date)) {
+            if (completed[day]) {
+                // Join consecutive days within the same week, leaving each number visible.
+                paint.setColor(getContext().getColor(R.color.peach));
+                if (column > 0 && day > 1 && completed[day - 1]) {
+                    canvas.drawRect(x - columnWidth / 2, y - radius, x, y + radius, paint);
+                }
+                if (column < 6 && day < monthLength && completed[day + 1]) {
+                    canvas.drawRect(x, y - radius, x + columnWidth / 2, y + radius, paint);
+                }
+                paint.setColor(getContext().getColor(R.color.streak_day));
+                canvas.drawCircle(x, y, radius, paint);
+            }
+            if (isToday) {
+                paint.setColor(getContext().getColor(R.color.header_background));
                 paint.setStyle(Paint.Style.STROKE);
-                paint.setStrokeWidth(dp(1.5f));
-                paint.setColor(getContext().getColor(R.color.warning));
-                canvas.drawRoundRect(cell, dp(6), dp(6), paint);
+                paint.setStrokeWidth(dp(2));
+                canvas.drawCircle(x, y, radius + dp(3), paint);
+                paint.setStyle(Paint.Style.FILL);
             }
 
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(getContext().getColor(completed
-                    ? R.color.white : future ? R.color.text_hint : R.color.text_secondary));
-            canvas.drawText(date.substring(8), centerX,
-                    centerY - (paint.ascent() + paint.descent()) / 2, paint);
+            int color = completed[day] ? R.color.streak_day_text
+                    : isToday ? R.color.header_background
+                    : future ? R.color.streak_future : R.color.text_primary;
+            paint.setColor(getContext().getColor(color));
+            paint.setTypeface(completed[day] || isToday ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            canvas.drawText(labels[day], x, y - (paint.ascent() + paint.descent()) / 2, paint);
         }
     }
 }

@@ -1,17 +1,18 @@
 package com.example.englishvocabularyapp.ui.user;
 
-import android.app.AlertDialog;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.NumberPicker;
-import android.widget.TextView;
 
 import com.example.englishvocabularyapp.R;
+import com.example.englishvocabularyapp.databinding.ContentStreakBinding;
 import com.example.englishvocabularyapp.utils.Constants;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.Calendar;
 import java.util.HashMap;
@@ -26,8 +27,7 @@ public class StreakActivity extends SangActivity {
     private StreakManager.Result streak;
     private long dataNow;
     private Calendar selectedMonth;
-    private TextView monthLabel;
-    private LinearLayout calendarContent;
+    private ContentStreakBinding binding;
 
     @Override
     int activeTab() {
@@ -48,7 +48,7 @@ public class StreakActivity extends SangActivity {
 
     private void loadData() {
         body.removeAllViews();
-        text(section("Chuỗi học tập", R.color.peach), "Đang tải dữ liệu chuỗi…");
+        text("Đang tải lịch sử học tập…").setGravity(Gravity.CENTER);
 
         FirebaseManager firebase = FirebaseManager.getInstance();
         firebase.getFirestore().collection(Constants.COLLECTION_USERS).document(uid).get()
@@ -104,119 +104,61 @@ public class StreakActivity extends SangActivity {
                 .getTimeInMillis();
         streak = StreakManager.calculate(dailyMinutes, metDates, goal, dataNow);
 
-        LinearLayout overview = section("Tiến độ chuỗi", R.color.peach, R.drawable.ic_fire);
-        metricRow(overview, "Chuỗi hiện tại", streak.currentStreak + " ngày",
-                "Kỷ lục cá nhân", streak.longestStreak + " ngày");
-        String status;
+        binding = ContentStreakBinding.inflate(getLayoutInflater(), body, true);
+        binding.currentStreak.setText(getString(R.string.streak_duration, streak.currentStreak));
+        binding.record.setText(getString(R.string.streak_record, streak.longestStreak));
         if (streak.todayCompleted) {
-            status = "Bạn đã đạt mục tiêu hôm nay. Chuỗi đang được duy trì!";
-        } else if (streak.currentStreak > 0) {
-            status = "Học đủ " + goal + " phút hôm nay để nối tiếp chuỗi hiện tại.";
+            binding.todayStatus.setText(R.string.streak_complete);
+            binding.todayStatus.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    R.drawable.ic_streak_complete, 0, 0, 0);
         } else {
-            status = "Học đủ " + goal + " phút hôm nay để bắt đầu một chuỗi mới.";
+            Double minutes = dailyMinutes.get(StudyClock.date(dataNow));
+            int learned = minutes == null ? 0 : Math.max(0, minutes.intValue());
+            int message = streak.currentStreak > 0 ? R.string.streak_continue : R.string.streak_start;
+            binding.todayStatus.setText(getString(message, Math.max(1, goal - learned)));
+            binding.todayStatus.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    R.drawable.ic_target, 0, 0, 0);
+            binding.todayStatus.setCompoundDrawableTintList(
+                    ColorStateList.valueOf(getColor(R.color.accent_amber)));
         }
-        TextView todayStatus = text(overview, status);
-        todayStatus.setTextColor(getColor(R.color.text_primary));
 
-        LinearLayout calendar = section("Lịch theo tháng", R.color.surface);
         selectedMonth = Calendar.getInstance(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
         selectedMonth.setTimeInMillis(dataNow);
         selectedMonth.set(Calendar.DAY_OF_MONTH, 1);
-        selectedMonth.set(Calendar.HOUR_OF_DAY, 12);
-        selectedMonth.set(Calendar.MINUTE, 0);
-        selectedMonth.set(Calendar.SECOND, 0);
-        selectedMonth.set(Calendar.MILLISECOND, 0);
-
-        LinearLayout monthControls = new LinearLayout(this);
-        monthControls.setGravity(Gravity.CENTER_VERTICAL);
-        MaterialButton previousMonth = monthButton("‹", "Tháng trước");
-        previousMonth.setOnClickListener(view -> moveMonth(-1));
-        monthControls.addView(previousMonth, new LinearLayout.LayoutParams(dp(48), dp(44)));
-
-        monthLabel = new TextView(this);
-        monthLabel.setGravity(Gravity.CENTER);
-        monthLabel.setTextColor(getColor(R.color.text_primary));
-        monthLabel.setTextSize(16);
-        monthLabel.setTypeface(null, android.graphics.Typeface.BOLD);
-        monthLabel.setClickable(true);
-        monthLabel.setFocusable(true);
-        monthLabel.setOnClickListener(view -> showMonthPicker());
-        monthControls.addView(monthLabel, new LinearLayout.LayoutParams(0, -2, 1f));
-
-        MaterialButton nextMonth = monthButton("›", "Tháng sau");
-        nextMonth.setOnClickListener(view -> moveMonth(1));
-        monthControls.addView(nextMonth, new LinearLayout.LayoutParams(dp(48), dp(44)));
-        calendar.addView(monthControls);
-
-        calendarContent = new LinearLayout(this);
-        calendarContent.setOrientation(LinearLayout.VERTICAL);
-        calendar.addView(calendarContent, new LinearLayout.LayoutParams(-1, -2));
-        updateMonthView(previousMonth, nextMonth);
-    }
-
-    private MaterialButton monthButton(String label, String description) {
-        MaterialButton button = new MaterialButton(this);
-        button.setText(label);
-        button.setContentDescription(description);
-        button.setInsetTop(0);
-        button.setInsetBottom(0);
-        button.setMinWidth(0);
-        button.setMinimumWidth(0);
-        button.setPadding(0, 0, 0, 0);
-        return button;
+        binding.previousMonth.setOnClickListener(view -> moveMonth(-1));
+        binding.nextMonth.setOnClickListener(view -> moveMonth(1));
+        binding.monthLabel.setOnClickListener(view -> showMonthPicker());
+        updateMonthView();
     }
 
     private void moveMonth(int offset) {
-        if (offset < 0 && selectedMonth.get(Calendar.YEAR) == MIN_CALENDAR_YEAR
-                && selectedMonth.get(Calendar.MONTH) == Calendar.JANUARY) return;
         selectedMonth.add(Calendar.MONTH, offset);
-        Calendar current = Calendar.getInstance(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
-        if (selectedMonth.after(current)) {
-            selectedMonth.setTimeInMillis(current.getTimeInMillis());
-            selectedMonth.set(Calendar.DAY_OF_MONTH, 1);
-        }
-        LinearLayout controls = (LinearLayout) monthLabel.getParent();
-        updateMonthView((MaterialButton) controls.getChildAt(0),
-                (MaterialButton) controls.getChildAt(2));
+        updateMonthView();
     }
 
-    private void updateMonthView(MaterialButton previousMonth, MaterialButton nextMonth) {
+    private void updateMonthView() {
         int year = selectedMonth.get(Calendar.YEAR);
         int month = selectedMonth.get(Calendar.MONTH);
-        monthLabel.setText(String.format(java.util.Locale.getDefault(),
-                "Tháng %02d năm %d", month + 1, year));
+        binding.monthLabel.setText(getString(R.string.streak_month, month + 1, year));
+        Calendar current = Calendar.getInstance(selectedMonth.getTimeZone());
+        current.setTimeInMillis(dataNow);
+        setMonthButtonEnabled(binding.previousMonth,
+                year > MIN_CALENDAR_YEAR || month > Calendar.JANUARY);
+        setMonthButtonEnabled(binding.nextMonth,
+                year < current.get(Calendar.YEAR) || month < current.get(Calendar.MONTH));
 
-        Calendar current = Calendar.getInstance(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
-        nextMonth.setEnabled(year < current.get(Calendar.YEAR)
-                || month < current.get(Calendar.MONTH));
-        calendarContent.removeAllViews();
+        int completed = binding.calendar.setMonth(selectedMonth, streak.completedDates, dataNow);
+        binding.monthCount.setText(getString(R.string.streak_month_count, completed));
+    }
 
-        Calendar day = (Calendar) selectedMonth.clone();
-        int completedCount = 0;
-        int dayCount = day.getActualMaximum(Calendar.DAY_OF_MONTH);
-        for (int date = 1; date <= dayCount; date++) {
-            day.set(Calendar.DAY_OF_MONTH, date);
-            if (streak.completedDates.contains(StudyClock.date(day.getTimeInMillis()))) {
-                completedCount++;
-            }
-        }
-        badge(calendarContent, "Đạt mục tiêu " + completedCount + " ngày trong tháng",
-                R.drawable.bg_mint, R.color.secondary);
-
-        StreakCalendarView chart = new StreakCalendarView(this, streak.completedDates,
-                year, month, dataNow);
-        LinearLayout.LayoutParams chartLayout = new LinearLayout.LayoutParams(-1, dp(220));
-        chartLayout.topMargin = dp(8);
-        calendarContent.addView(chart, chartLayout);
-        TextView legend = text(calendarContent,
-                "Ô màu xanh là ngày đạt mục tiêu; viền cam đánh dấu hôm nay.");
-        legend.setTextSize(13);
-
-        previousMonth.setEnabled(year > MIN_CALENDAR_YEAR || month > Calendar.JANUARY);
+    private void setMonthButtonEnabled(View button, boolean enabled) {
+        button.setEnabled(enabled);
+        button.setAlpha(enabled ? 1f : 0.25f);
     }
 
     private void showMonthPicker() {
-        Calendar current = Calendar.getInstance(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+        Calendar current = Calendar.getInstance(selectedMonth.getTimeZone());
+        current.setTimeInMillis(dataNow);
         int currentYear = current.get(Calendar.YEAR);
         NumberPicker monthPicker = new NumberPicker(this);
         NumberPicker yearPicker = new NumberPicker(this);
@@ -237,7 +179,7 @@ public class StreakActivity extends SangActivity {
         pickers.setPadding(dp(16), dp(8), dp(16), dp(8));
         pickers.addView(monthPicker, new LinearLayout.LayoutParams(0, dp(160), 1f));
         pickers.addView(yearPicker, new LinearLayout.LayoutParams(0, dp(160), 1f));
-        new AlertDialog.Builder(this)
+        new MaterialAlertDialogBuilder(this)
                 .setTitle("Chọn tháng")
                 .setView(pickers)
                 .setNegativeButton("Hủy", null)
@@ -245,9 +187,7 @@ public class StreakActivity extends SangActivity {
                     selectedMonth.set(Calendar.YEAR, yearPicker.getValue());
                     selectedMonth.set(Calendar.MONTH, monthPicker.getValue() - 1);
                     selectedMonth.set(Calendar.DAY_OF_MONTH, 1);
-                    LinearLayout controls = (LinearLayout) monthLabel.getParent();
-                    updateMonthView((MaterialButton) controls.getChildAt(0),
-                            (MaterialButton) controls.getChildAt(2));
+                    updateMonthView();
                 })
                 .show();
     }
@@ -281,31 +221,5 @@ public class StreakActivity extends SangActivity {
         LinearLayout error = section("Chưa thể hiển thị chuỗi", R.color.rose);
         text(error, message);
         primary("Thử lại", this::loadData);
-    }
-
-    private void metricRow(LinearLayout parent, String firstLabel, String first,
-            String secondLabel, String second) {
-        LinearLayout row = new LinearLayout(this);
-        metric(row, firstLabel, first, R.drawable.bg_tint, R.color.primary_dark, false);
-        metric(row, secondLabel, second, R.drawable.bg_mint, R.color.secondary, true);
-        LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(-1, -2);
-        layout.topMargin = dp(8);
-        parent.addView(row, layout);
-    }
-
-    private void metric(LinearLayout row, String label, String value, int background, int tint,
-            boolean second) {
-        LinearLayout column = new LinearLayout(this);
-        column.setOrientation(LinearLayout.VERTICAL);
-        column.setBackgroundResource(background);
-        column.setPadding(dp(12), dp(6), dp(12), dp(6));
-        TextView amount = text(column, value);
-        amount.setTextColor(getColor(tint));
-        amount.setTextSize(23);
-        amount.setTypeface(null, android.graphics.Typeface.BOLD);
-        text(column, label).setTextSize(14);
-        LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(0, -1, 1f);
-        if (second) layout.setMarginStart(dp(8));
-        row.addView(column, layout);
     }
 }

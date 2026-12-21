@@ -110,6 +110,7 @@ public class SangNotificationsActivity extends SangActivity {
 
         store = new VocabularyStore(this);
         ui.btnBack.setOnClickListener(v -> finish());
+        ui.btnReminderSettings.setTooltipText(getString(R.string.reminders_title));
         ui.btnReminderSettings.setOnClickListener(v -> startActivity(settingsIntent(this)));
         ui.btnClearAll.setOnClickListener(v -> confirmClearAll());
         ui.tvMarkAllRead.setOnClickListener(v -> {
@@ -259,15 +260,11 @@ public class SangNotificationsActivity extends SangActivity {
     }
 
     private void confirmClearAll() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle("Xóa tất cả thông báo?")
-                .setMessage("Toàn bộ thông báo trong hộp thư sẽ bị xóa.")
-                .setNegativeButton("Hủy", null)
-                .setPositiveButton("Xóa", (d, w) -> {
+        AppConfirmDialog.show(this, "Xóa tất cả thông báo?",
+                "Toàn bộ thông báo trong hộp thư sẽ bị xóa.", "Xóa", () -> {
                     NotificationInbox.deleteAll(this, uid);
                     renderInbox();
-                })
-                .show();
+                });
     }
 
     private void setupReminderSettings() {

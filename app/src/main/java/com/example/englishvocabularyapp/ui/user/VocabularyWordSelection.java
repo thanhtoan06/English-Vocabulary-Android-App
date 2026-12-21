@@ -78,11 +78,13 @@ final class VocabularyWordSelection {
                     boolean isChecked = selected.contains(word.id);
                     TextView wordText = row.findViewById(R.id.sangPickerWord);
                     TextView meaningText = row.findViewById(R.id.sangPickerMeaning);
-                    CheckBox checkBox = row.findViewById(R.id.sangPickerCheck);
+                    android.widget.ImageView checkBox = row.findViewById(R.id.sangPickerCheck);
                     View rowRoot = row.findViewById(R.id.sangPickerRowRoot);
                     wordText.setText(word.english);
                     meaningText.setText(word.summary());
-                    checkBox.setChecked(isChecked);
+                    checkBox.setImageResource(isChecked
+                            ? R.drawable.ic_checkbox_checked
+                            : R.drawable.ic_checkbox_unchecked);
                     rowRoot.setBackgroundResource(isChecked
                             ? R.drawable.bg_sang_picker_row_selected
                             : R.drawable.bg_sang_picker_row);
@@ -103,9 +105,11 @@ final class VocabularyWordSelection {
                 selected.add(word.id);
             }
             boolean isChecked = selected.contains(word.id);
-            CheckBox checkBox = row.findViewById(R.id.sangPickerCheck);
+            android.widget.ImageView checkBox = row.findViewById(R.id.sangPickerCheck);
             View rowRoot = row.findViewById(R.id.sangPickerRowRoot);
-            if (checkBox != null) checkBox.setChecked(isChecked);
+            if (checkBox != null) checkBox.setImageResource(isChecked
+                    ? R.drawable.ic_checkbox_checked
+                    : R.drawable.ic_checkbox_unchecked);
             if (rowRoot != null) {
                 rowRoot.setBackgroundResource(isChecked
                         ? R.drawable.bg_sang_picker_row_selected
@@ -146,9 +150,8 @@ final class VocabularyWordSelection {
             }
             quantities.add(remaining);
             labels.add(activity.getString(R.string.sang_pick_random_remaining, remaining));
-            new MaterialAlertDialogBuilder(activity).setTitle(R.string.sang_pick_random)
-                    .setItems(labels.toArray(new String[0]), (dialog, index) -> addRandom.accept(quantities.get(index)))
-                    .setNegativeButton(R.string.catalog_cancel, null).show();
+            AppListDialog.show(activity, activity.getString(R.string.sang_pick_random),
+                    labels.toArray(new String[0]), index -> addRandom.accept(quantities.get(index)));
         });
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence text, int start, int count, int after) {}

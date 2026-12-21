@@ -183,29 +183,17 @@ public class VocabularyDecksActivity extends AppCompatActivity {
     }
 
     void editFolder(String oldName) {
-        EditText field = new EditText(this);
-        field.setHint(R.string.folder_name);
-        field.setSingleLine(true);
-        field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        field.setText(oldName == null ? "" : oldName);
-        field.setSelectAllOnFocus(true);
-        int margin = getResources().getDimensionPixelSize(R.dimen.screen_margin);
-        FrameLayout container = new FrameLayout(this);
-        container.setPadding(margin, 0, margin, 0);
-        container.addView(field, ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(oldName == null ? R.string.create_folder : R.string.edit_folder)
-                .setView(container)
-                .setNegativeButton(R.string.catalog_cancel, null)
-                .setPositiveButton(R.string.catalog_save, (dialog, which) -> {
+        AppTextInputDialog.show(this,
+                oldName == null ? getString(R.string.create_folder) : getString(R.string.edit_folder),
+                getString(R.string.folder_name),
+                oldName == null ? "" : oldName,
+                value -> {
                     try {
-                        store.folders.save(oldName, field.getText().toString().trim());
+                        store.folders.save(oldName, value);
                         dataChanged.run();
                     } catch (IllegalArgumentException error) {
                         Toast.makeText(this, error.getMessage(), Toast.LENGTH_SHORT).show();
                     }
-                })
-                .show();
+                });
     }
 }

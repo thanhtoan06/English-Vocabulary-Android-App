@@ -168,12 +168,9 @@ public class AdminUserDetailActivity extends AppCompatActivity {
         int message = locked ? R.string.admin_user_lock_confirm_message
                 : R.string.admin_user_unlock_confirm_message;
         int action = locked ? R.string.admin_user_lock : R.string.admin_user_unlock;
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(title)
-                .setMessage(getString(message, account.fullName))
-                .setNegativeButton(R.string.catalog_cancel, null)
-                .setPositiveButton(action, (dialog, which) -> setLocked(locked))
-                .show();
+        com.example.englishvocabularyapp.ui.user.AppConfirmDialog.show(this,
+                getString(title), getString(message, account.fullName), getString(action),
+                () -> setLocked(locked));
     }
 
     private void setLocked(boolean locked) {

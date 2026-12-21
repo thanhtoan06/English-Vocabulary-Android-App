@@ -179,19 +179,15 @@ public class EditProfileActivity extends AppCompatActivity {
     }
 
     private void confirmLogout() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle("Đăng xuất")
-                .setMessage("Bạn có chắc chắn muốn đăng xuất khỏi tài khoản này?")
-                .setNegativeButton("Hủy", null)
-                .setPositiveButton("Đăng xuất", (dialog, which) -> {
+        AppConfirmDialog.show(this, "Đăng xuất",
+                "Bạn có chắc chắn muốn đăng xuất khỏi tài khoản này?", "Đăng xuất", () -> {
                     firebaseManager.getAuth().signOut();
                     Toast.makeText(this, "Đã đăng xuất tài khoản", Toast.LENGTH_SHORT).show();
                     Intent intent = new Intent(this, LoginActivity.class);
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(intent);
                     finish();
-                })
-                .show();
+                });
     }
 
     @Override

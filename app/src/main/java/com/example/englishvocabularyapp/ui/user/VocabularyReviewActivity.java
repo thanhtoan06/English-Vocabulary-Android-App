@@ -1,6 +1,5 @@
 package com.example.englishvocabularyapp.ui.user;
 
-import android.app.DatePickerDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -21,6 +20,8 @@ import com.example.englishvocabularyapp.databinding.ActivityVocabularyReviewBind
 import com.example.englishvocabularyapp.ui.user.VocabularyStore.Word;
 import com.example.englishvocabularyapp.utils.Constants;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
+import com.google.android.material.datepicker.CalendarConstraints;
+import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.firebase.firestore.ListenerRegistration;
 
 import java.text.SimpleDateFormat;
@@ -368,15 +369,25 @@ public class VocabularyReviewActivity extends AppCompatActivity {
     }
 
     private void chooseDate() {
-        DatePickerDialog dialog = new DatePickerDialog(this, (picker, year, month, dayOfMonth) -> {
-            selectedDate.set(year, month, dayOfMonth, 12, 0, 0);
+        CalendarConstraints.Builder constraints =
+                new CalendarConstraints.Builder()
+                        .setEnd(System.currentTimeMillis());
+        MaterialDatePicker<Long> picker =
+                MaterialDatePicker.Builder.datePicker()
+                        .setTitleText("Chọn ngày")
+                        .setSelection(selectedDate.getTimeInMillis())
+                        .setCalendarConstraints(constraints.build())
+                        .build();
+        picker.addOnPositiveButtonClickListener(selection -> {
+            selectedDate.setTimeInMillis(selection);
+            selectedDate.set(Calendar.HOUR_OF_DAY, 12);
+            selectedDate.set(Calendar.MINUTE, 0);
+            selectedDate.set(Calendar.SECOND, 0);
             selectedDate.set(Calendar.MILLISECOND, 0);
             resetHistoryRequest();
             render();
-        }, selectedDate.get(Calendar.YEAR), selectedDate.get(Calendar.MONTH),
-                selectedDate.get(Calendar.DAY_OF_MONTH));
-        if (MODE_HISTORY.equals(mode)) dialog.getDatePicker().setMaxDate(System.currentTimeMillis());
-        dialog.show();
+        });
+        picker.show(getSupportFragmentManager(), "review_date");
     }
 
     private void resetHistoryRequest() {

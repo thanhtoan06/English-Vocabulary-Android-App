@@ -13,6 +13,8 @@
         <item name="colorError">@color/error</item>
         <item name="android:statusBarColor">@color/background</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="materialAlertDialogTheme">@style/AppMaterialDialogTheme</item>
+        <item name="alertDialogTheme">@style/AppMaterialDialogTheme</item>
     </style>
 
     <style name="Theme.EnglishVocabularyApp" parent="Base.Theme.EnglishVocabularyApp">
@@ -29,5 +31,18 @@
     <style name="ShapeAppearanceOverlay.App.Circle" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="AppMaterialDialogTheme" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorPrimary">@color/primary</item>
+        <item name="dialogCornerRadius">20dp</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.App.Dialog</item>
+    </style>
+
+    <style name="ShapeAppearance.App.Dialog" parent="ShapeAppearance.Material3.MediumComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">20dp</item>
     </style>
 </resources>

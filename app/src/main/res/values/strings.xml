@@ -26,7 +26,7 @@
     <string name="edit_profile_title">Thông tin tài khoản</string>
     <string name="daily_goal_title">Mục tiêu hôm nay</string>
     <string name="daily_goal_completed">Đã hoàn thành mục tiêu hôm nay!</string>
-    <string name="continue_learning_progress">Từ: %1$s · Thẻ %2$d / %3$d</string>
+    <string name="continue_learning_progress">Thẻ %2$d / %3$d · %1$s</string>
     <string name="goal_5_min">5 phút</string>
     <string name="goal_15_min">15 phút</string>
     <string name="goal_30_min">30 phút</string>

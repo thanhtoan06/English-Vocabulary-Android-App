@@ -86,15 +86,14 @@ final class VocabularyDecksAdapter extends ArrayAdapter<String> {
         String message = isFolder
                 ? activity.getString(R.string.vocabulary_folder_delete_message, name)
                 : activity.getString(R.string.vocabulary_deck_delete_message, name);
-        new MaterialAlertDialogBuilder(activity)
-                .setTitle(isFolder ? R.string.remove_folder : R.string.vocabulary_deck_delete_title)
-                .setMessage(message)
-                .setPositiveButton(R.string.catalog_delete, (dialog, which) -> {
+        AppConfirmDialog.show(activity,
+                activity.getString(isFolder ? R.string.remove_folder : R.string.vocabulary_deck_delete_title),
+                message,
+                activity.getString(R.string.catalog_delete),
+                () -> {
                     if (isFolder) store.folders.save(name, null);
                     else store.deleteDeck(name);
                     refresh.run();
-                })
-                .setNegativeButton(R.string.catalog_cancel, null)
-                .show();
+                });
     }
 }

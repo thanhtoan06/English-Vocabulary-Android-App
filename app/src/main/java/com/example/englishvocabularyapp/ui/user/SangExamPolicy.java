@@ -22,6 +22,11 @@ final class SangExamPolicy {
         return total > 0 && (long) correct * 100 >= (long) total * 80;
     }
 
+    static boolean passes(int percent, int threshold) {
+        int safeThreshold = threshold < 1 ? 80 : Math.min(threshold, 100);
+        return percent >= safeThreshold;
+    }
+
     static List<Integer> randomCheckTypes(int count, Random random) {
         List<Integer> types = new ArrayList<>();
         for (int i = 1; i < count; i += 2) {
