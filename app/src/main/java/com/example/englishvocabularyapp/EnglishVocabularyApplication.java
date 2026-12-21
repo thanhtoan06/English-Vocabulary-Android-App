@@ -8,12 +8,15 @@ import com.example.englishvocabularyapp.ui.analytics.DailyActivityAnalytics;
 import com.example.englishvocabularyapp.ui.user.LearningData;
 import com.example.englishvocabularyapp.ui.user.NotificationSyncScheduler;
 import com.example.englishvocabularyapp.ui.user.SangReminderReceiver;
+import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.google.firebase.auth.FirebaseAuth;
 
 public final class EnglishVocabularyApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        // Configure Firestore before any activity or worker can make a database request.
+        FirebaseManager.getInstance();
         FirebaseAuth.getInstance().addAuthStateListener(auth -> {
             String uid = auth.getUid();
             LearningData.checkAccount(uid);

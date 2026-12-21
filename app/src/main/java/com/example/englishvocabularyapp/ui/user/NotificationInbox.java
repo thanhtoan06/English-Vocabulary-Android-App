@@ -160,23 +160,37 @@ final class NotificationInbox {
         if (current == null) {
             data.put(prefKey, LearningData.fields(
                     "seen", new ArrayList<>(catalog.topics.keySet()),
-                    "new", new ArrayList<>()
+                    "new", new ArrayList<>(),
+                    "seenWords", new ArrayList<>(catalog.words.keySet()),
+                    "newWords", new ArrayList<>()
             ));
             return;
         }
         Set<String> seen = stringSet(current.get("seen"));
         Set<String> news = stringSet(current.get("new"));
-        boolean changed = false;
+        Set<String> seenWords = current.containsKey("seenWords")
+                ? stringSet(current.get("seenWords"))
+                : new HashSet<>(catalog.words.keySet());
+        Set<String> newsWords = stringSet(current.get("newWords"));
+        boolean changed = !current.containsKey("seenWords");
         for (String id : catalog.topics.keySet()) {
             if (seen.add(id)) {
                 news.add(id);
                 changed = true;
             }
         }
+        for (String id : catalog.words.keySet()) {
+            if (seenWords.add(id)) {
+                newsWords.add(id);
+                changed = true;
+            }
+        }
         if (changed) {
             data.put(prefKey, LearningData.fields(
                     "seen", new ArrayList<>(seen),
-                    "new", new ArrayList<>(news)
+                    "new", new ArrayList<>(news),
+                    "seenWords", new ArrayList<>(seenWords),
+                    "newWords", new ArrayList<>(newsWords)
             ));
         }
     }
@@ -237,6 +251,9 @@ final class NotificationInbox {
             if (current != null) {
                 Set<String> seen = stringSet(current.get("seen"));
                 Set<String> news = stringSet(current.get("new"));
+                Set<String> seenWords = stringSet(current.get("seenWords"));
+                Set<String> newsWords = stringSet(current.get("newWords"));
+                Set<String> newTopicIds = new HashSet<>(news);
                 if (!news.isEmpty()) {
                     boolean consumedAny = false;
                     for (Map.Entry<String, String> topic : catalog.topics.entrySet()) {
@@ -254,7 +271,48 @@ final class NotificationInbox {
                     if (consumedAny) {
                         changes.put(prefKey, LearningData.fields(
                                 "seen", new ArrayList<>(seen),
-                                "new", new ArrayList<>(news)
+                                "new", new ArrayList<>(news),
+                                "seenWords", new ArrayList<>(seenWords),
+                                "newWords", new ArrayList<>(newsWords)
+                        ));
+                    }
+                }
+                if (!newsWords.isEmpty()) {
+                    Map<String, Integer> newWordCounts = new HashMap<>();
+                    for (String wordId : newsWords) {
+                        LearningCatalog.Entry entry = catalog.words.get(wordId);
+                        if (entry == null) continue;
+                        if (newTopicIds.contains(entry.topicId)) continue;
+                        newWordCounts.put(entry.topicId,
+                                newWordCounts.getOrDefault(entry.topicId, 0) + 1);
+                    }
+                    boolean consumedAny = false;
+                    for (Map.Entry<String, Integer> countEntry : newWordCounts.entrySet()) {
+                        String topicId = countEntry.getKey();
+                        String topicName = catalog.topics.getOrDefault(topicId, "Chủ đề");
+                        int count = countEntry.getValue();
+                        Item created = putUpsert(data, changes,
+                                "topic-update:" + topicId, TYPE_TOPIC,
+                                "Chủ đề đã cập nhật: " + topicName,
+                                "Chủ đề vừa được thêm " + count + " từ mới"
+                                        + ". Chạm để khám phá ngay.",
+                                false);
+                        if (created != null) newlyCreated.add(created);
+                        consumedAny = true;
+                    }
+                    if (consumedAny) {
+                        for (String wordId : newsWords) {
+                            LearningCatalog.Entry entry = catalog.words.get(wordId);
+                            if (entry != null && !newTopicIds.contains(entry.topicId)) {
+                                seenWords.add(wordId);
+                            }
+                        }
+                        newsWords.clear();
+                        changes.put(prefKey, LearningData.fields(
+                                "seen", new ArrayList<>(seen),
+                                "new", new ArrayList<>(news),
+                                "seenWords", new ArrayList<>(seenWords),
+                                "newWords", new ArrayList<>(newsWords)
                         ));
                     }
                 }
