@@ -28,6 +28,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.example.englishvocabularyapp.R;
+import com.example.englishvocabularyapp.catalog.WordContent;
 import com.example.englishvocabularyapp.databinding.ActivityPracticeSessionBinding;
 import com.example.englishvocabularyapp.ui.user.VocabularyStore.Word;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
@@ -289,11 +290,46 @@ public class PracticeSessionActivity extends AppCompatActivity {
 
     // ------------------------------------------------------------------ dạng 1, 2, 5 (trắc nghiệm)
 
+    private void showExplanation(Word word, boolean ok) {
+        binding.cardExplanation.setVisibility(View.VISIBLE);
+        int oneDp = Math.round(1 * getResources().getDisplayMetrics().density);
+        int radiusDp = Math.round(16 * getResources().getDisplayMetrics().density);
+        binding.cardExplanation.setStrokeWidth(oneDp);
+        binding.cardExplanation.setRadius(radiusDp);
+        binding.cardExplanation.setCardElevation(0f);
+        binding.cardExplanation.setCardBackgroundColor(ContextCompat.getColor(this,
+                ok ? R.color.secondary_light : R.color.rose));
+        binding.cardExplanation.setStrokeColor(ContextCompat.getColor(this,
+                ok ? R.color.secondary : R.color.error));
+
+        binding.tvExplanationStatus.setText(ok ? "Đáp án đúng" : "Cần xem lại");
+        binding.tvExplanationStatus.setTextColor(ContextCompat.getColor(this,
+                ok ? R.color.secondary : R.color.error));
+        binding.tvExplanationWord.setText(word.english);
+
+        StringBuilder meta = new StringBuilder();
+        if (!word.ipa.isEmpty()) meta.append('/').append(word.ipa).append('/');
+        if (!word.partOfSpeech.isEmpty()) {
+            if (meta.length() > 0) meta.append(" · ");
+            meta.append(word.partOfSpeech);
+        }
+        if (!word.summary().isEmpty()) {
+            if (meta.length() > 0) meta.append("\n");
+            meta.append(word.summary());
+        }
+        binding.tvExplanationMeta.setText(meta);
+
+        String examples = WordContent.examples(word.exampleEn, word.exampleVi);
+        binding.tvExplanationExample.setVisibility(examples.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.tvExplanationExample.setText(examples);
+    }
+
     private void showQuestion() {
         PracticeQuestion q = questions.get(index);
         if (clock != null) clock.show(q.word.id);
         answered = false;
         binding.btnNext.setVisibility(View.GONE);
+        binding.cardExplanation.setVisibility(View.GONE);
         binding.tvCounter.setText(getString(R.string.practice_counter, index + 1, questions.size()));
         binding.progressPractice.setProgressCompat(index * 100 / questions.size(), true);
         binding.sectionMatch.setVisibility(View.GONE);
@@ -334,7 +370,13 @@ public class PracticeSessionActivity extends AppCompatActivity {
             boolean exists = i < q.options.size();
             optionButtons[i].setVisibility(exists ? View.VISIBLE : View.GONE);
             if (exists) {
-                optionButtons[i].setText(q.options.get(i));
+                char letter = (char) ('A' + i);
+                optionButtons[i].setText(letter + ". " + q.options.get(i));
+                optionButtons[i].setGravity(android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL);
+                optionButtons[i].setTextSize(15);
+                optionButtons[i].setMinHeight(Math.round(56 * getResources().getDisplayMetrics().density));
+                optionButtons[i].setCornerRadius(Math.round(14 * getResources().getDisplayMetrics().density));
+                optionButtons[i].setStrokeWidth(Math.round(1.2f * getResources().getDisplayMetrics().density));
                 style(optionButtons[i], NORMAL);
             }
         }
@@ -358,7 +400,9 @@ public class PracticeSessionActivity extends AppCompatActivity {
             if (i == q.correctIndex) style(optionButtons[i], CORRECT);
             else if (i == position) style(optionButtons[i], WRONG);
         }
-        finishAnswer(q.word, position == q.correctIndex);
+        boolean ok = position == q.correctIndex;
+        showExplanation(q.word, ok);
+        finishAnswer(q.word, ok);
     }
 
     // ------------------------------------------------------------------ dạng 3 (điền từ)
@@ -366,6 +410,7 @@ public class PracticeSessionActivity extends AppCompatActivity {
     private void showFill(PracticeQuestion q) {
         Word word = q.word;
         hintCount = 0;
+        binding.cardExplanation.setVisibility(View.GONE);
         binding.sectionQuiz.setVisibility(View.GONE);
         binding.sectionFill.setVisibility(View.VISIBLE);
         binding.tvFillMeaning.setText(word.summary());
@@ -425,6 +470,7 @@ public class PracticeSessionActivity extends AppCompatActivity {
         binding.btnCheck.setVisibility(View.GONE);
         binding.btnHint.setVisibility(View.GONE);
         // Dùng gợi ý vẫn tính đúng. Muốn phạt: ok = ok && hintCount == 0;
+        showExplanation(q.word, ok);
         finishAnswer(q.word, ok);
     }
 
@@ -477,6 +523,7 @@ public class PracticeSessionActivity extends AppCompatActivity {
         List<Word> words = rounds.get(round);
         if (clock != null && !words.isEmpty()) clock.show(words.get(0).id);
         binding.btnNext.setVisibility(View.GONE);
+        binding.cardExplanation.setVisibility(View.GONE);
         binding.sectionQuiz.setVisibility(View.GONE);
         binding.sectionFill.setVisibility(View.GONE);
         binding.sectionMatch.setVisibility(View.VISIBLE);
@@ -566,6 +613,8 @@ public class PracticeSessionActivity extends AppCompatActivity {
         boolean last = round + 1 >= rounds.size();
         binding.btnNext.setText(last ? R.string.practice_finish : R.string.practice_next_round);
         binding.btnNext.setVisibility(View.VISIBLE);
+        List<Word> words = rounds.get(round);
+        if (!words.isEmpty()) showExplanation(words.get(0), missed.isEmpty());
     }
 
     // ------------------------------------------------------------------ kết quả
