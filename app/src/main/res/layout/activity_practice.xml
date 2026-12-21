@@ -221,7 +221,7 @@
 
             <include
                 android:id="@+id/cardReviewHistory"
-                layout="@layout/item_sang_action"
+                layout="@layout/item_learning_action"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp" />

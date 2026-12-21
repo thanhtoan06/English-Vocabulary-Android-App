@@ -416,7 +416,7 @@
                                         android:layout_height="0dp"
                                         android:layout_weight="1"
                                         android:gravity="top|end"
-                                        android:text="100%"
+                                        tools:text="-"
                                         android:textColor="@color/text_hint"
                                         android:textSize="10sp" />
 
@@ -425,7 +425,7 @@
                                         android:layout_height="0dp"
                                         android:layout_weight="1"
                                         android:gravity="center_vertical|end"
-                                        android:text="75%"
+                                        tools:text="-"
                                         android:textColor="@color/text_hint"
                                         android:textSize="10sp" />
 
@@ -434,7 +434,7 @@
                                         android:layout_height="0dp"
                                         android:layout_weight="1"
                                         android:gravity="center_vertical|end"
-                                        android:text="50%"
+                                        tools:text="-"
                                         android:textColor="@color/text_hint"
                                         android:textSize="10sp" />
 
@@ -443,7 +443,7 @@
                                         android:layout_height="0dp"
                                         android:layout_weight="1"
                                         android:gravity="center_vertical|end"
-                                        android:text="25%"
+                                        tools:text="-"
                                         android:textColor="@color/text_hint"
                                         android:textSize="10sp" />
 
@@ -452,7 +452,7 @@
                                         android:layout_height="0dp"
                                         android:layout_weight="1"
                                         android:gravity="bottom|end"
-                                        android:text="0%"
+                                        tools:text="-"
                                         android:textColor="@color/text_hint"
                                         android:textSize="10sp" />
                                 </LinearLayout>
@@ -479,7 +479,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_weight="1"
                                     android:gravity="center"
-                                    android:text="11/12"
+                                    tools:text="-"
                                     android:textColor="@color/text_hint"
                                     android:textSize="10sp" />
 
@@ -488,7 +488,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_weight="1"
                                     android:gravity="center"
-                                    android:text="12/12"
+                                    tools:text="-"
                                     android:textColor="@color/text_hint"
                                     android:textSize="10sp" />
 
@@ -497,7 +497,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_weight="1"
                                     android:gravity="center"
-                                    android:text="13/12"
+                                    tools:text="-"
                                     android:textColor="@color/text_hint"
                                     android:textSize="10sp" />
 
@@ -506,7 +506,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_weight="1"
                                     android:gravity="center"
-                                    android:text="14/12"
+                                    tools:text="-"
                                     android:textColor="@color/text_hint"
                                     android:textSize="10sp" />
 
@@ -515,7 +515,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_weight="1"
                                     android:gravity="center"
-                                    android:text="15/12"
+                                    tools:text="-"
                                     android:textColor="@color/text_hint"
                                     android:textSize="10sp" />
 
@@ -524,7 +524,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_weight="1"
                                     android:gravity="center"
-                                    android:text="16/12"
+                                    tools:text="-"
                                     android:textColor="@color/text_hint"
                                     android:textSize="10sp" />
 
@@ -533,7 +533,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_weight="1"
                                     android:gravity="center"
-                                    android:text="17/12"
+                                    tools:text="-"
                                     android:textColor="@color/text_hint"
                                     android:textSize="10sp" />
                             </LinearLayout>

@@ -29,7 +29,6 @@ import com.google.firebase.firestore.FirebaseFirestoreException.Code;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public class AdminTopicWordsActivity extends AppCompatActivity {
     public static final String EXTRA_TOPIC_ID = "admin_topic_id";

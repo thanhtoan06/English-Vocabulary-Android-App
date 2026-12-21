@@ -76,7 +76,7 @@
                 android:lineSpacingExtra="3dp"
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp"
-                tools:text="1 / 10 · Chủ đề" />
+                tools:text="-" />
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/progressFlashcard"
@@ -183,7 +183,7 @@
                         android:layout_marginTop="10dp"
                         android:textColor="@color/text_secondary"
                         android:textSize="15sp"
-                        tools:text="/ˈkærət/ (n)" />
+                        tools:text="Word details" />
 
                     <TextView
                         android:id="@+id/tvCardMeaning"
@@ -270,7 +270,7 @@
                         android:layout_marginTop="4dp"
                         android:textColor="@color/text_secondary"
                         android:textSize="14sp"
-                        tools:text="Đã đánh giá 10 / 10 thẻ" />
+                        tools:text="-" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -296,7 +296,7 @@
                                 android:textColor="@color/error"
                                 android:textSize="26sp"
                                 android:textStyle="bold"
-                                tools:text="2" />
+                                tools:text="-" />
 
                             <TextView
                                 android:layout_width="wrap_content"
@@ -325,7 +325,7 @@
                                 android:textColor="@color/warning"
                                 android:textSize="26sp"
                                 android:textStyle="bold"
-                                tools:text="3" />
+                                tools:text="-" />
 
                             <TextView
                                 android:layout_width="wrap_content"
@@ -353,7 +353,7 @@
                                 android:textColor="@color/secondary"
                                 android:textSize="26sp"
                                 android:textStyle="bold"
-                                tools:text="5" />
+                                tools:text="-" />
 
                             <TextView
                                 android:layout_width="wrap_content"
@@ -493,7 +493,7 @@
                 android:layout_marginBottom="10dp"
                 android:textColor="@color/primary"
                 android:visibility="gone"
-                tools:text="Ôn lại 5 từ chưa nhớ" />
+                tools:text="-" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnFinish"

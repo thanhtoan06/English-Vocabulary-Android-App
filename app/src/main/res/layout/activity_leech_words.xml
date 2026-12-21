@@ -54,7 +54,7 @@
             android:textColor="@color/text_secondary"
             android:textSize="14sp"
             android:textStyle="bold"
-            tools:text="5 từ · 12 lần sai" />
+            tools:text="-" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnReview"

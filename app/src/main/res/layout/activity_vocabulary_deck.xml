@@ -52,7 +52,7 @@
         android:layout_marginBottom="8dp"
         android:textColor="@color/text_secondary"
         android:textSize="14sp"
-        tools:text="Mô tả bộ từ · 12 từ" />
+        tools:text="-" />
 
     <LinearLayout
         android:layout_width="match_parent"

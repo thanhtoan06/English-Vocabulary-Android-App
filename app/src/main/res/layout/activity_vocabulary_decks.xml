@@ -51,7 +51,7 @@
         android:layout_marginBottom="8dp"
         android:textColor="@color/text_secondary"
         android:textSize="15sp"
-        tools:text="2 thư mục · 5 bộ từ" />
+        tools:text="-" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnCreateDeck"

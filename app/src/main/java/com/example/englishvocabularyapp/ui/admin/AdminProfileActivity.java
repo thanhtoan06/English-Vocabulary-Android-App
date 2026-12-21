@@ -18,7 +18,6 @@ import com.example.englishvocabularyapp.ui.auth.LoginActivity;
 import com.example.englishvocabularyapp.ui.user.EditProfileActivity;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.example.englishvocabularyapp.utils.ImageUtils;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;

@@ -23,7 +23,6 @@ import com.example.englishvocabularyapp.ui.auth.LoginActivity;
 import com.example.englishvocabularyapp.utils.Constants;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.example.englishvocabularyapp.utils.ImageUtils;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;

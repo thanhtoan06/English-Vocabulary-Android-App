@@ -4,12 +4,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
-import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
@@ -26,7 +22,6 @@ import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.catalog.CatalogRepository;
 import com.example.englishvocabularyapp.databinding.ActivityVocabularyDecksBinding;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.firestore.ListenerRegistration;
 
 public class VocabularyDecksActivity extends AppCompatActivity {

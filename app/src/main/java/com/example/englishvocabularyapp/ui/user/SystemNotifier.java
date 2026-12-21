@@ -77,18 +77,18 @@ final class SystemNotifier {
     }
 
     private static Intent targetIntent(Context context, String type) {
-        if (type == null) return new Intent(context, SangNotificationsActivity.class);
+        if (type == null) return new Intent(context, LearningNotificationsActivity.class);
         switch (type) {
             case NotificationInbox.TYPE_DUE:
                 return VocabularyReviewActivity.intent(context, VocabularyReviewActivity.MODE_DUE);
             case NotificationInbox.TYPE_GOAL:
-                return new Intent(context, SangProgressActivity.class);
+                return new Intent(context, LearningProgressActivity.class);
             case NotificationInbox.TYPE_TOPIC:
                 return new Intent(context, TopicsActivity.class);
             case NotificationInbox.TYPE_WOTD:
                 return DailyVocabularyActivity.intent(context);
             default:
-                return new Intent(context, SangNotificationsActivity.class);
+                return new Intent(context, LearningNotificationsActivity.class);
         }
     }
 }

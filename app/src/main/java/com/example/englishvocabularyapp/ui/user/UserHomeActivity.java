@@ -80,7 +80,7 @@ public class UserHomeActivity extends AppCompatActivity {
         binding.ivAvatar.setOnClickListener(v -> openProfile());
 
         binding.btnNotifications.setOnClickListener(v ->
-                startActivity(new Intent(this, SangNotificationsActivity.class)));
+                startActivity(new Intent(this, LearningNotificationsActivity.class)));
         binding.cardStreak.setOnClickListener(v -> startActivity(new Intent(this, StreakActivity.class)));
 
         binding.cardDailyGoal.setOnClickListener(v ->
@@ -101,7 +101,7 @@ public class UserHomeActivity extends AppCompatActivity {
 
         binding.tvSeeAllStudy.setOnClickListener(v -> openRecentDeck());
         binding.tvSeeLearningStats.setOnClickListener(v ->
-                startActivity(new Intent(this, SangProgressActivity.class)));
+                startActivity(new Intent(this, LearningProgressActivity.class)));
 
         binding.cardContinueLearning.setOnClickListener(v -> {
             if (vocabularyStore == null || vocabularyStore.lastWords().isEmpty()) {
@@ -320,7 +320,7 @@ public class UserHomeActivity extends AppCompatActivity {
     private void updateTodayAccuracy() {
         String uid = firebaseManager.getCurrentUid();
         if (uid == null || vocabularyStore == null) return;
-        JSONArray exams = SangExamActivity.history(this, uid);
+        JSONArray exams = VocabularyExamActivity.history(this, uid);
         LearningStatistics.Accuracy accuracy = LearningStatistics.accuracy(
                 exams, vocabularyStore.data.list(LearningData.PRACTICE),
                 StudyClock.date(System.currentTimeMillis()));

@@ -38,7 +38,7 @@
             android:layout_weight="1"
             android:accessibilityHeading="true"
             android:textSize="17sp"
-            tools:text="Dạng 1 – Trắc nghiệm Anh – Việt" />
+            tools:text="-" />
 
         <TextView
             android:id="@+id/tvCounter"
@@ -48,7 +48,7 @@
             android:textColor="@color/white"
             android:textSize="16sp"
             android:textStyle="bold"
-            tools:text="3/20" />
+            tools:text="-" />
     </LinearLayout>
 
     <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -113,7 +113,7 @@
                             android:textColor="@color/primary_dark"
                             android:textSize="28sp"
                             android:textStyle="bold"
-                            tools:text="family" />
+                            tools:text="Word" />
 
                         <TextView
                             android:id="@+id/tvSubtitle"
@@ -122,7 +122,7 @@
                             android:layout_marginTop="4dp"
                             android:textColor="@color/text_secondary"
                             android:textSize="15sp"
-                            tools:text="/ˈfæməli/ · n" />
+                            tools:text="Word details" />
 
                         <include
                             android:id="@+id/speech"
@@ -229,7 +229,7 @@
                             android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="italic"
-                            tools:text="I love my _____." />
+                            tools:text="Example sentence" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -253,7 +253,7 @@
                     android:textSize="22sp"
                     android:textStyle="bold"
                     android:visibility="gone"
-                    tools:text="family" />
+                    tools:text="Word" />
 
                 <TextView
                     android:id="@+id/tvFillAnswer"
@@ -264,7 +264,7 @@
                     android:textSize="15sp"
                     android:textStyle="bold"
                     android:visibility="gone"
-                    tools:text="Đáp án: family" />
+                    tools:text="Word details" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -321,7 +321,7 @@
                     android:textColor="@color/primary"
                     android:textSize="15sp"
                     android:textStyle="bold"
-                    tools:text="00:12" />
+                    tools:text="-" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -378,7 +378,7 @@
                         android:textColor="@color/text_primary"
                         android:textSize="20sp"
                         android:textStyle="bold"
-                        tools:text="family" />
+                        tools:text="Word" />
 
                     <TextView
                         android:id="@+id/tvExplanationMeta"
@@ -387,7 +387,7 @@
                         android:layout_marginTop="2dp"
                         android:textColor="@color/text_secondary"
                         android:textSize="13sp"
-                        tools:text="/ˈfæməli/ · n · gia đình" />
+                        tools:text="Word details" />
 
                     <TextView
                         android:id="@+id/tvExplanationExample"
@@ -397,7 +397,7 @@
                         android:lineSpacingExtra="3dp"
                         android:textColor="@color/text_primary"
                         android:textSize="14sp"
-                        tools:text="I love my family.\nTôi yêu gia đình của tôi." />
+                        tools:text="Word details" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -439,7 +439,7 @@
                             android:textColor="@color/primary_dark"
                             android:textSize="40sp"
                             android:textStyle="bold"
-                            tools:text="8/10" />
+                            tools:text="-" />
 
                         <TextView
                             android:id="@+id/tvResultPercent"
@@ -448,7 +448,7 @@
                             android:textColor="@color/secondary"
                             android:textSize="20sp"
                             android:textStyle="bold"
-                            tools:text="80%" />
+                            tools:text="-" />
 
                         <TextView
                             android:id="@+id/tvResultMessage"
@@ -468,7 +468,7 @@
                             android:textColor="@color/text_secondary"
                             android:textSize="14sp"
                             android:visibility="gone"
-                            tools:text="Thời gian nối cặp: 00:45" />
+                            tools:text="-" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

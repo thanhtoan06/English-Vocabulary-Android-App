@@ -124,7 +124,7 @@
             android:textSize="12sp"
             android:textStyle="bold"
             android:visibility="gone"
-            tools:text="Ngày mai có 9 từ đến hạn"
+            tools:text="-"
             tools:visibility="visible" />
 
         <com.google.android.material.button.MaterialButton

@@ -24,7 +24,7 @@
             android:textColor="@color/text_secondary"
             android:textSize="14sp"
             android:textStyle="bold"
-            tools:text="9 từ được lên lịch vào ngày này · Chỉ xem" />
+            tools:text="-" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPrimary"

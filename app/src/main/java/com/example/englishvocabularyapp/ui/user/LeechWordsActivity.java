@@ -4,8 +4,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
-import android.widget.ImageButton;
-import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -167,6 +165,6 @@ public class LeechWordsActivity extends AppCompatActivity {
         ArrayList<String> ids = new ArrayList<>();
         for (LeechStore.Entry entry : entries) ids.add(entry.word.id);
         if (ids.isEmpty()) return;
-        startActivity(SangExamActivity.intentWithWords(this, ids));
+        startActivity(VocabularyExamActivity.intentWithWords(this, ids));
     }
 }

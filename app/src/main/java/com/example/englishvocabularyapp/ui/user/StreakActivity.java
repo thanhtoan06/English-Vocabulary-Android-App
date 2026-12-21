@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TimeZone;
 
-public class StreakActivity extends SangActivity {
+public class StreakActivity extends LearningSectionActivity {
     private static final int MIN_CALENDAR_YEAR = 2000;
     private String uid;
     private StreakManager.Result streak;

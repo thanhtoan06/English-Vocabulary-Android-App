@@ -10,8 +10,7 @@
     <string name="vocabulary_deck_edit_title">Sửa bộ từ</string>
     <string name="vocabulary_deck_editor_description">Để trống thư mục nếu muốn lưu ở ngoài.</string>
     <string name="vocabulary_deck_name_unavailable">Nhập tên bộ từ chưa được dùng</string>
-    <string name="vocabulary_deck_save_error">Không nhận được kết quả lưu bộ từ.</string>
-    <string name="vocabulary_decks_count">%1$d thư mục · %2$d bộ từ</string>
+<string name="vocabulary_decks_count">%1$d thư mục · %2$d bộ từ</string>
     <string name="vocabulary_deck_create_action">Tạo bộ từ</string>
     <string name="vocabulary_decks_empty">Chưa có bộ từ cá nhân. Hãy tạo bộ mới hoặc nhập CSV.</string>
     <string name="vocabulary_deck_description_and_count">%1$s · %2$d từ</string>
@@ -93,19 +92,16 @@
     <string name="word_detail_due_today">Đến hạn hôm nay</string>
     <string name="word_detail_due_in_days">Ôn lại sau %1$d ngày</string>
     <string name="word_detail_not_studied">Chưa học</string>
-    <string name="home_notifications_title">Nhắc nhở học tập</string>
-    <string name="home_due_overdue_chip">%1$d quá hạn</string>
+<string name="home_due_overdue_chip">%1$d quá hạn</string>
     <string name="home_due_empty_short">Chưa có từ đến hạn. Học thẻ mới để lên lịch ôn.</string>
     <string name="home_wotd_view_all">Xem tất cả %1$d từ hôm nay</string>
     <string name="study_topics_count">%1$d chủ đề · %2$d từ vựng</string>
-    <string name="study_decks_count">%1$d bộ từ cá nhân</string>
-    <string name="study_favorites_count">%1$d từ đã lưu</string>
+<string name="study_favorites_count">%1$d từ đã lưu</string>
     <string name="rating_forgot_days">Quên\nSau 1 ngày</string>
     <string name="rating_hard_days">Khó\nSau 3 ngày</string>
     <string name="rating_remembered_days">Nhớ\nSau 7 ngày</string>
     <string name="rating_schedule_hint">Đánh giá để hẹn lịch ôn lại</string>
-    <string name="practice_coming_soon">Sắp ra mắt</string>
-    <string name="flashcard_filter_title">Chọn nhóm từ muốn học</string>
+<string name="flashcard_filter_title">Chọn nhóm từ muốn học</string>
     <string name="flashcard_filter_subtitle">Tập trung vào những từ bạn cần ghi nhớ</string>
     <string name="flashcard_filter_unmastered_title">Chưa thuộc · Khuyên dùng</string>
     <string name="flashcard_filter_unmastered_desc">Gồm từ chưa học và đang học</string>
@@ -127,8 +123,7 @@
     <string name="vocabulary_source_favorites">Sổ tay yêu thích</string>
     <string name="vocabulary_source_deck">Bộ cá nhân · %1$s</string>
     <string name="vocabulary_source_topic">Chủ đề · %1$s</string>
-    <string name="vocabulary_merge_sources">Gộp nhiều nguồn</string>
-    <string name="vocabulary_choose_at_least_one_source">Chọn ít nhất một bộ từ.</string>
+<string name="vocabulary_choose_at_least_one_source">Chọn ít nhất một bộ từ.</string>
     <string name="vocabulary_start">Bắt đầu</string>
 
     <!-- Cải tiến phần II: phát âm, Flashcard, chọn nguồn từ -->
@@ -144,9 +139,7 @@
     <string name="vocabulary_section_decks">Bộ từ cá nhân</string>
     <string name="vocabulary_section_topics">Chủ đề mẫu</string>
     <string name="vocabulary_source_no_topic">Chưa phân chủ đề</string>
-    <string name="vocabulary_selected_none">Chưa chọn bộ từ nào</string>
-    <string name="vocabulary_selected_sources">Đã chọn %1$d bộ từ</string>
-    <string name="vocabulary_clear_selection">Bỏ chọn</string>
+<string name="vocabulary_clear_selection">Bỏ chọn</string>
     <string name="source_state_selected">Đã chọn</string>
     <string name="source_state_unselected">Chưa chọn</string>
     <string name="deck_copy_words">Sao chép nhiều từ sang bộ khác</string>
@@ -155,16 +148,10 @@
     <string name="deck_sort_due">Ngày ôn: sớm nhất trước</string>
     <string name="deck_copy_target">Chọn bộ đích</string>
     <string name="deck_copy_select">Chọn từ cần sao chép</string>
-    <string name="deck_copy_confirm">Sao chép</string>
-    <string name="deck_copy_empty">Chọn ít nhất một từ.</string>
+<string name="deck_copy_empty">Chọn ít nhất một từ.</string>
     <string name="deck_copy_no_target">Hãy tạo thêm một bộ cá nhân để sao chép vào.</string>
     <string name="deck_copy_result">Đã thêm %1$d từ; bỏ qua %2$d từ đã có.</string>
-    <string name="flashcard_session_size">Chọn số thẻ mỗi phiên</string>
-    <string name="flashcard_session_all">Tất cả (%1$d thẻ)</string>
-    <string name="flashcard_session_preview">Xem trước danh sách</string>
-    <string name="flashcard_session_preview_count">Sẽ học %1$d thẻ đầu tiên</string>
-    <string name="flashcard_session_change_size">Đổi số thẻ</string>
-    <string name="vocabulary_difficult_section">Ôn từ khó nhớ · Quên / Khó</string>
+<string name="vocabulary_difficult_section">Ôn từ khó nhớ · Quên / Khó</string>
     <string name="vocabulary_difficult_all">Tất cả từ khó nhớ</string>
     <string name="vocabulary_difficult_empty">Chưa có từ Quên/Khó. Hãy đánh giá thẻ sau khi lật.</string>
 </resources>

@@ -2,10 +2,7 @@
     <dimen name="card_radius">20dp</dimen>
     <dimen name="screen_margin">20dp</dimen>
     <dimen name="header_padding">12dp</dimen>
-    <dimen name="goal_status_padding_horizontal">8dp</dimen>
-    <dimen name="goal_status_padding_vertical">4dp</dimen>
-
-    <style name="AppHeaderTitle" parent="">
+<style name="AppHeaderTitle" parent="">
         <item name="android:textColor">@color/white</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">22sp</item>

@@ -90,9 +90,9 @@ public class PracticeActivity extends AppCompatActivity {
                 startActivity(new Intent(this, LeechWordsActivity.class)));
 
         View history = findViewById(R.id.cardReviewHistory);
-        ((ImageView) history.findViewById(R.id.sangActionIcon)).setImageResource(R.drawable.ic_calendar);
-        ((TextView) history.findViewById(R.id.sangActionTitle)).setText(R.string.review_history_title);
-        ((TextView) history.findViewById(R.id.sangActionDetail)).setText(R.string.practice_review_history_description);
+        ((ImageView) history.findViewById(R.id.sectionActionIcon)).setImageResource(R.drawable.ic_calendar);
+        ((TextView) history.findViewById(R.id.sectionActionTitle)).setText(R.string.review_history_title);
+        ((TextView) history.findViewById(R.id.sectionActionDetail)).setText(R.string.practice_review_history_description);
         history.setOnClickListener(v ->
                 startActivity(VocabularyReviewActivity.intent(this, VocabularyReviewActivity.MODE_HISTORY)));
     }

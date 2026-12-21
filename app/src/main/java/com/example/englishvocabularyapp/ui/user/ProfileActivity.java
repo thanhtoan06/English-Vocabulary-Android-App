@@ -19,7 +19,6 @@ import com.example.englishvocabularyapp.models.User;
 import com.example.englishvocabularyapp.utils.Constants;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.example.englishvocabularyapp.utils.ImageUtils;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -67,9 +66,9 @@ public class ProfileActivity extends AppCompatActivity {
             startActivity(intent);
         });
         binding.menuNotificationSettings.setOnClickListener(v ->
-                startActivity(SangNotificationsActivity.settingsIntent(this)));
+                startActivity(LearningNotificationsActivity.settingsIntent(this)));
         binding.menuWidgetSettings.setOnClickListener(v ->
-                startActivity(new Intent(this, SangWidgetSettingsActivity.class)));
+                startActivity(new Intent(this, WordWidgetSettingsActivity.class)));
         binding.menuAppInfo.setOnClickListener(v -> showAppInfoDialog());
     }
 

@@ -229,7 +229,7 @@
                             android:textSize="11sp"
                             android:textStyle="bold"
                             android:visibility="gone"
-                            tools:text="6 chủ đề · 60 từ vựng"
+                            tools:text="-"
                             tools:visibility="visible" />
                     </LinearLayout>
 
@@ -303,7 +303,7 @@
                             android:textSize="11sp"
                             android:textStyle="bold"
                             android:visibility="gone"
-                            tools:text="14 từ đã lưu"
+                            tools:text="-"
                             tools:visibility="visible" />
                     </LinearLayout>
 

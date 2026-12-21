@@ -28,7 +28,7 @@ final class TabNavigation {
             else if (id == R.id.nav_study) target = StudyActivity.class;
             else if (id == R.id.nav_practice) target = PracticeActivity.class;
             else if (id == R.id.nav_profile) target = ProfileActivity.class;
-            else if (id == R.id.nav_exam) target = SangHubActivity.class;
+            else if (id == R.id.nav_exam) target = ExamsActivity.class;
             else return false;
             navigate.accept(() -> {
                 open(source, target);
