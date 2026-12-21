@@ -11,7 +11,8 @@ final class DailyVocabularySchedule {
 
     static int dayIndex(int wordCount, long calendarDay) {
         int cycleLength = (wordCount + WORDS_PER_DAY - 1) / WORDS_PER_DAY;
-        return cycleLength == 0 ? 0 : (int) Math.floorMod(calendarDay, cycleLength);
+        // The (long, int) overload is only available from API 31.
+        return cycleLength == 0 ? 0 : (int) Math.floorMod(calendarDay, (long) cycleLength);
     }
 
     static <T> List<T> wordsForDay(List<T> orderedWords, int dayIndex) {

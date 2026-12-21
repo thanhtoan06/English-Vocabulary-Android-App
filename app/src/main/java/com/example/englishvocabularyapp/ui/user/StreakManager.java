@@ -166,6 +166,9 @@ final class StreakManager {
                                 long now = Calendar.getInstance(ZONE).getTimeInMillis();
                                 String todayKey = StudyClock.date(now);
                                 Result result = calculate(daily, metDates, goal, now);
+                                SangWordWidget.saveStats(activity, uid, todayKey,
+                                        daily.getOrDefault(todayKey, 0.0), goal,
+                                        result.currentStreak, result.todayCompleted);
 
                                 if (result.todayCompleted && !result.todayFlagAlreadySaved) {
                                     Map<String, Object> flag = new HashMap<>();

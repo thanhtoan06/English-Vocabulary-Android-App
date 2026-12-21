@@ -8,6 +8,6 @@
     android:targetCellHeight="2"
     android:previewLayout="@layout/widget_sang_word_large"
     android:updatePeriodMillis="1800000"
-    android:initialLayout="@layout/widget_sang_word_large"
+    android:initialLayout="@layout/widget_sang_word_loading"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen" />

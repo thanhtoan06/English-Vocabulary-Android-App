@@ -3,26 +3,30 @@ package com.example.englishvocabularyapp.ui.user;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.NumberPicker;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AlertDialog;
+import androidx.annotation.ColorRes;
 import androidx.core.view.ViewCompat;
+import androidx.core.widget.TextViewCompat;
 
 import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.catalog.CatalogRepository;
+import com.example.englishvocabularyapp.databinding.ContentPersonalStatsBinding;
 import com.example.englishvocabularyapp.utils.Constants;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
-import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.CircularProgressIndicator;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.ListenerRegistration;
 
@@ -60,6 +64,10 @@ public class SangProgressActivity extends SangActivity {
     private int selectedYear;
     private int selectedMonth;
     private String selectedDateKey;
+    private int weekOffset;
+    private ContentPersonalStatsBinding binding;
+    private LearningStatistics.Accuracy accuracy;
+    private Set<String> completedDates = new HashSet<>();
 
     private final Runnable dataChanged = this::render;
 
@@ -75,6 +83,16 @@ public class SangProgressActivity extends SangActivity {
         selectedMonth = today.get(Calendar.MONTH);
         selectedDateKey = StudyClock.date(today.getTimeInMillis());
         screen("Thống kê cá nhân", true, false);
+        binding = ContentPersonalStatsBinding.inflate(getLayoutInflater(), body, true);
+        if (state != null) {
+            weekOffset = state.getInt("weekOffset", 0);
+            selectedYear = state.getInt("selectedYear", selectedYear);
+            selectedMonth = state.getInt("selectedMonth", selectedMonth);
+            selectedDateKey = state.getString("selectedDateKey", selectedDateKey);
+            binding.periodTabs.check(state.getInt("reportTab", R.id.weekTab));
+        }
+        binding.periodTabs.setOnCheckedChangeListener((group, id) -> renderReport());
+        binding.streakPanel.setOnClickListener(view -> open(StreakActivity.class));
         store = new VocabularyStore(this);
         store.data.observe(dataChanged);
         catalogWatch = CatalogRepository.watch(this, () -> {
@@ -82,6 +100,17 @@ public class SangProgressActivity extends SangActivity {
             render();
         });
         render();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        if (binding != null) {
+            state.putInt("weekOffset", weekOffset);
+            state.putInt("selectedYear", selectedYear);
+            state.putInt("selectedMonth", selectedMonth);
+            state.putString("selectedDateKey", selectedDateKey);
+            state.putInt("reportTab", binding.periodTabs.getCheckedRadioButtonId());
+        }
+        super.onSaveInstanceState(state);
     }
 
     @Override protected void onResume() {
@@ -157,385 +186,200 @@ public class SangProgressActivity extends SangActivity {
     }
 
     private void render() {
-        if (body == null || store == null) return;
-        body.removeAllViews();
-        boolean learningDataReady = REQUIRED_GROUPS.stream().allMatch(store.data::hasSnapshot);
-        boolean learningDataSynced = REQUIRED_GROUPS.stream().allMatch(store.data::isSynced);
-        List<Map<String, Object>> practice = learningDataReady
+        if (binding == null || store == null) return;
+        boolean ready = REQUIRED_GROUPS.stream().allMatch(store.data::hasSnapshot);
+        boolean synced = REQUIRED_GROUPS.stream().allMatch(store.data::isSynced);
+        List<Map<String, Object>> practice = ready
                 ? store.data.list(LearningData.PRACTICE) : new ArrayList<>();
-        JSONArray exams = learningDataReady ? SangExamActivity.history(this, uid) : new JSONArray();
-        LearningStatistics.Accuracy accuracy = LearningStatistics.accuracy(exams, practice, null);
+        JSONArray exams = ready ? SangExamActivity.history(this, uid) : new JSONArray();
+        accuracy = ready ? LearningStatistics.accuracy(exams, practice, null) : null;
+        NumberFormat numbers = NumberFormat.getIntegerInstance();
+        binding.totalMastered.setText(ready ? numbers.format(store.reviewed(true).size()) : "…");
+        binding.totalPractice.setText(ready ? numbers.format(practice.size()) : "…");
+        binding.totalExams.setText(ready ? numbers.format(exams.length()) : "…");
 
-        Calendar nowCal = Calendar.getInstance(ZONE);
-        StreakManager.Result streak = dailyAvailable && profileLoaded && profileAvailable
-                ? StreakManager.calculate(dailyMinutes, goalDates, goal, nowCal.getTimeInMillis())
-                : null;
-
-        String timeValue = dailyAvailable ? formatDuration(totalMinutes()) : dailyLoaded ? "—" : "…";
-        String activeDayValue = dailyAvailable ? String.valueOf(activeDays()) : dailyLoaded ? "—" : "…";
-        String goalDayValue = dailyAvailable ? String.valueOf(goalDates.size()) : dailyLoaded ? "—" : "…";
-        String streakValue = streak != null ? streak.currentStreak + " ngày" : dailyLoaded ? "—" : "…";
-        double todayMins = dailyAvailable ? dailyMinutes.getOrDefault(StudyClock.date(nowCal.getTimeInMillis()), 0.0) : 0.0;
-        if (dailyAvailable && profileAvailable) {
-            int currentStreakValue = streak != null ? streak.currentStreak : 0;
-            SangWordWidget.saveStats(this, uid, StudyClock.date(nowCal.getTimeInMillis()),
-                    todayMins, goal, currentStreakValue);
+        long now = System.currentTimeMillis();
+        String today = StudyClock.date(now);
+        StreakManager.Result streak = dailyAvailable && profileAvailable
+                ? StreakManager.calculate(dailyMinutes, goalDates, goal, now) : null;
+        completedDates = streak != null ? streak.completedDates : goalDates;
+        double todayMinutes = dailyMinutes.getOrDefault(today, 0.0);
+        if (streak != null) {
+            SangWordWidget.saveStats(this, uid, today, todayMinutes, goal,
+                    streak.currentStreak, streak.todayCompleted);
         }
-        int todayPercent = dailyAvailable && profileAvailable && goal > 0
-                ? (int) Math.min(100, Math.round(todayMins * 100.0 / goal)) : -1;
-        renderHero(timeValue, activeDayValue, goalDayValue, streakValue, todayPercent);
+        String placeholder = dailyLoaded ? "—" : "…";
+        String goalPlaceholder = dailyLoaded && profileLoaded ? "—" : "…";
+        binding.totalTime.setText(dailyAvailable ? formatDuration(totalMinutes()) : placeholder);
+        binding.studyDays.setText(dailyAvailable ? "Đã học " + numbers.format(activeDays()) + " ngày"
+                : dailyLoaded ? "Chưa có dữ liệu" : "Đang tải thời gian học…");
+        binding.goalDays.setVisibility(dailyAvailable ? View.VISIBLE : View.GONE);
+        binding.goalDays.setText(numbers.format(completedDates.size()) + " ngày đạt mục tiêu");
 
-        LinearLayout overview = dashboardCard("Dấu mốc của bạn", R.drawable.ic_trophy,
-                getColor(R.color.header_background), 0xFFF1F4FC);
-        LinearLayout milestonesRow = new LinearLayout(this);
-        milestonesRow.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams milestonesLayout = new LinearLayout.LayoutParams(-1, -2);
-        milestonesLayout.topMargin = dp(12);
-        addMilestoneTile(milestonesRow, R.drawable.ic_book, "Từ đã thuộc",
-                learningDataReady ? NumberFormat.getIntegerInstance().format(store.reviewed(true).size()) : "…",
-                R.color.stats_cyan, 0xFFEDF7F4, false);
-        addMilestoneTile(milestonesRow, R.drawable.ic_chart, "Lượt luyện",
-                learningDataReady ? String.valueOf(practice.size()) : "…",
-                R.color.header_background, 0xFFF1F4FC, false);
-        addMilestoneTile(milestonesRow, R.drawable.ic_assignment, "Bài kiểm tra",
-                learningDataReady ? String.valueOf(exams.length()) : "…",
-                R.color.stats_warning, 0xFFFDF5EB, true);
-        overview.addView(milestonesRow, milestonesLayout);
+        int percent = streak == null ? 0 : (int) Math.min(100, todayMinutes * 100 / goal);
+        binding.todayRing.setProgressCompat(percent, false);
+        binding.todayPercent.setText(streak == null ? goalPlaceholder : percent + "%");
+        binding.todayTime.setText(streak == null ? goalPlaceholder
+                : getString(R.string.widget_minutes, (int) todayMinutes, goal));
+        boolean reached = streak != null && todayMinutes >= goal;
+        binding.goalComplete.setVisibility(reached ? View.VISIBLE : View.GONE);
+        binding.todayLabel.setText(reached ? R.string.streak_complete : R.string.personal_goal_today);
+        binding.streakPanel.setVisibility(streak == null ? View.GONE : View.VISIBLE);
+        if (streak != null) {
+            binding.streakLabel.setText(streak.todayCompleted ? R.string.widget_kept : R.string.personal_streak);
+            binding.streakCurrent.setText(getString(R.string.streak_duration, streak.currentStreak));
+            binding.streakBest.setText(getString(R.string.streak_duration, streak.longestStreak));
+        }
 
-        if (!learningDataReady) {
-            statusBanner(overview, "Đang đồng bộ tiến độ, bài luyện tập và lịch sử kiểm tra…",
-                    0xFFF8FAFC, 0xFFE6EAF2, R.color.stats_muted);
-        } else if (!learningDataSynced) {
-            statusBanner(overview, "Đang hiển thị bản sao cục bộ; dữ liệu sẽ tự cập nhật khi có mạng.",
-                    0xFFF8FAFC, 0xFFE6EAF2, R.color.stats_muted);
-        }
-        if (dailyLoaded && !dailyAvailable) {
-            statusBanner(overview, "Không tải được thời gian học. Kiểm tra kết nối rồi mở lại màn hình.",
-                    0xFFFFFBF5, 0xFFF0DFC6, R.color.stats_warning);
-        }
-        if (dailyFromCache || profileFromCache) {
-            statusBanner(overview, "Một số số liệu đang dùng bản sao Firebase và có thể chưa mới nhất.",
-                    0xFFF8FAFC, 0xFFE6EAF2, R.color.stats_muted);
+        binding.notices.removeAllViews();
+        if (!ready) {
+            notice(binding.notices, "Đang đồng bộ kết quả học tập…", false);
+        } else if (!synced || dailyFromCache || profileFromCache) {
+            notice(binding.notices, "Đang dùng dữ liệu trên thiết bị. Kết quả sẽ cập nhật khi có mạng.", false);
         }
         if (profileLoaded && !profileAvailable) {
-            statusBanner(overview, "Không tải được mục tiêu cá nhân; biểu đồ thời gian vẫn hiển thị.",
-                    0xFFFFFBF5, 0xFFF0DFC6, R.color.stats_warning);
+            notice(binding.notices, "Chưa tải được mục tiêu cá nhân. Bạn vẫn có thể xem thời gian học.", true);
         }
+        renderReport();
+    }
 
-        if (dailyAvailable) {
-            if (streak != null) renderStreak(streak);
-            renderWeeklyChart();
-            renderActivityHeatmap();
-        } else if (dailyLoaded && !dailyAvailable) {
-            LinearLayout unavailable = dashboardCard("Hoạt động học tập", R.drawable.ic_calendar,
-                    getColor(R.color.stats_warning), 0xFFFDF5EB);
-            statusBanner(unavailable, "Biểu đồ chưa thể hiển thị vì dữ liệu hoạt động không tải được.",
-                    0xFFFFFBF5, 0xFFF0DFC6, R.color.stats_warning);
+    private void renderReport() {
+        LinearLayout report = binding.report;
+        report.removeAllViews();
+        int tab = binding.periodTabs.getCheckedRadioButtonId();
+        if (tab == R.id.accuracyTab) {
+            renderAccuracy(report);
+        } else if (!dailyAvailable) {
+            notice(report, dailyLoaded ? "Chưa tải được thời gian học. Kiểm tra kết nối rồi thử lại."
+                    : "Đang tải lịch sử học tập…", dailyLoaded);
+            if (dailyLoaded) button(report, "Thử lại", false, () -> {
+                dailyLoaded = false;
+                loadDailyStats(FirebaseManager.getInstance(), loadGeneration);
+                renderReport();
+            });
+        } else if (tab == R.id.monthTab) {
+            renderMonth(report);
         } else {
-            LinearLayout loading = dashboardCard("Hoạt động học tập", R.drawable.ic_calendar,
-                    getColor(R.color.header_background), 0xFFF1F4FC);
-            statusBanner(loading, "Đang tải dữ liệu học tập từ Firebase…",
-                    0xFFF8FAFC, 0xFFE6EAF2, R.color.stats_muted);
-        }
-
-        renderAccuracy(accuracy, learningDataReady);
-    }
-
-    private void renderStreak(StreakManager.Result streak) {
-        LinearLayout section = dashboardCard("Chuỗi ngày học", R.drawable.ic_fire,
-                getColor(R.color.stats_warning), 0xFFFDF5EB);
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams rowLayout = new LinearLayout.LayoutParams(-1, -2);
-        rowLayout.topMargin = dp(12);
-
-        addStreakBox(row, R.drawable.ic_fire, "Hiện tại", streak.currentStreak + " ngày",
-                0xFFF8FAFC, 0xFFE6EAF2, R.color.stats_warning, 0xFFFDF5EB, false);
-        addStreakBox(row, R.drawable.ic_trophy, "Kỷ lục cá nhân", streak.longestStreak + " ngày",
-                0xFFF8FAFC, 0xFFE6EAF2, R.color.header_background, 0xFFF1F4FC, true);
-        section.addView(row, rowLayout);
-
-        if (streak.todayCompleted) {
-            statusBanner(section, "Tuyệt vời! Bạn đã hoàn thành mục tiêu hôm nay.",
-                    0xFFF0FAF6, 0xFFCDEADF, R.color.stats_cyan);
-        } else {
-            statusBanner(section, "Học đủ " + goal + " phút hôm nay để giữ vững chuỗi học.",
-                    0xFFF8FAFC, 0xFFE6EAF2, R.color.stats_muted);
+            renderWeek(report);
         }
     }
 
-    private void addStreakBox(LinearLayout parent, int iconRes, String label, String value,
-            int bgColor, int strokeColor, int accentColorRes, int iconBgColor, boolean last) {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.HORIZONTAL);
-        box.setGravity(Gravity.CENTER_VERTICAL);
-        box.setBackground(roundedBackground(bgColor, strokeColor, 16));
-        box.setPadding(dp(12), dp(12), dp(10), dp(12));
-
-        ImageView icon = iconBadge(iconRes, getColor(accentColorRes), iconBgColor, 36, 10);
-        box.addView(icon, new LinearLayout.LayoutParams(dp(36), dp(36)));
-
-        LinearLayout texts = new LinearLayout(this);
-        texts.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams textsLayout = new LinearLayout.LayoutParams(0, -2, 1);
-        textsLayout.setMarginStart(dp(10));
-        dashboardText(texts, label, 11, R.color.stats_muted, false);
-        TextView amount = dashboardText(texts, value, 18, accentColorRes, true);
-        amount.setPadding(0, dp(3), 0, 0);
-        box.addView(texts, textsLayout);
-
-        LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(0, -2, 1);
-        if (!last) layout.setMarginEnd(dp(8));
-        parent.addView(box, layout);
-    }
-
-    private void renderWeeklyChart() {
-        Calendar calendar = Calendar.getInstance(ZONE);
-        int todayIndex = (calendar.get(Calendar.DAY_OF_WEEK) + 5) % 7;
-        double[] weeklyMinutes = new double[7];
-        Calendar date = (Calendar) calendar.clone();
-        date.add(Calendar.DAY_OF_YEAR, -todayIndex);
-        for (int i = 0; i < weeklyMinutes.length; i++) {
-            weeklyMinutes[i] = dailyMinutes.getOrDefault(StudyClock.date(date.getTimeInMillis()), 0.0);
-            date.add(Calendar.DAY_OF_YEAR, 1);
+    private void renderWeek(LinearLayout report) {
+        Calendar now = Calendar.getInstance(ZONE);
+        int today = (now.get(Calendar.DAY_OF_WEEK) + 5) % 7;
+        Calendar monday = (Calendar) now.clone();
+        monday.add(Calendar.DATE, -today + weekOffset * 7);
+        Calendar day = (Calendar) monday.clone();
+        double[] minutes = new double[7];
+        double total = 0;
+        int active = 0;
+        for (int i = 0; i < minutes.length; i++) {
+            if (weekOffset < 0 || i <= today) {
+                minutes[i] = dailyMinutes.getOrDefault(StudyClock.date(day.getTimeInMillis()), 0.0);
+            }
+            total += minutes[i];
+            if (minutes[i] > 0) active++;
+            if (i < 6) day.add(Calendar.DATE, 1);
         }
-        double weekTotal = 0;
-        for (double minutes : weeklyMinutes) weekTotal += minutes;
-
-        LinearLayout week = dashboardCard("Nhịp độ học · 7 ngày", R.drawable.ic_chart,
-                getColor(R.color.stats_cyan), 0xFFEDF7F4);
-
-        LinearLayout summary = new LinearLayout(this);
-        summary.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams summaryLayout = new LinearLayout.LayoutParams(-1, -2);
-        summaryLayout.topMargin = dp(12);
-
-        TextView average = dashboardText(summary, String.format(Locale.getDefault(),
-                "TB %.0f phút / ngày  ·  Tổng %.0f phút", weekTotal / 7, weekTotal),
-                12, R.color.stats_muted, false);
-        LinearLayout.LayoutParams avgLayout = new LinearLayout.LayoutParams(0, -2, 1);
-        avgLayout.setMarginEnd(dp(8));
-        average.setLayoutParams(avgLayout);
-
+        int minYear = earliestDataYear(now.get(Calendar.YEAR));
+        Calendar priorSunday = (Calendar) monday.clone();
+        priorSunday.add(Calendar.DATE, -1);
+        String range = String.format(Locale.getDefault(), "%1$td/%1$tm – %2$td/%2$tm/%2$tY", monday, day);
+        periodNavigation(report, range, "tuần", priorSunday.get(Calendar.YEAR) >= minYear,
+                weekOffset < 0, () -> changeWeek(-1), () -> changeWeek(1), null);
+        metrics(report, formatCompactDuration(total), "Tổng tuần",
+                formatCompactDuration(total / 7), "TB 7 ngày", active + " / 7", "Ngày học");
+        SangWeekChart chart = new SangWeekChart(this, minutes, profileAvailable ? goal : 0,
+                weekOffset == 0 ? today : -1);
+        report.addView(chart, new LinearLayout.LayoutParams(-1, dp(184)));
         if (profileAvailable) {
-            TextView target = dashboardText(summary, "Mục tiêu " + goal + "p",
-                    11, R.color.stats_cyan, true);
-            target.setPadding(dp(10), dp(5), dp(10), dp(5));
-            target.setBackground(roundedBackground(0xFFF0FAF6, 0xFFCDEADF, 20));
+            TextView target = dashboardText(report, "Mục tiêu mỗi ngày · " + goal + " phút",
+                    12, R.color.stats_muted, false);
+            target.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_stats_goal_line, 0, 0, 0);
+            target.setCompoundDrawablePadding(dp(8));
+            target.setPadding(0, dp(8), 0, 0);
         }
-        week.addView(summary, summaryLayout);
-
-        SangWeekChart chart = new SangWeekChart(this, weeklyMinutes,
-                profileAvailable ? goal : 0, todayIndex);
-        chart.setBackground(roundedBackground(0xFFF8FAFC,
-                0xFFE6EAF2, 16));
-        LinearLayout.LayoutParams chartLayout = new LinearLayout.LayoutParams(-1, dp(204));
-        chartLayout.topMargin = dp(12);
-        week.addView(chart, chartLayout);
+        if (total == 0) {
+            notice(report, weekOffset == 0 ? "Tuần này bạn chưa ghi nhận thời gian học."
+                    : "Không có thời gian học trong tuần này.", false);
+        }
     }
 
-    private void renderActivityHeatmap() {
-        Calendar todayCal = Calendar.getInstance(ZONE);
-        long now = todayCal.getTimeInMillis();
-        int currentYear = todayCal.get(Calendar.YEAR);
-        int currentMonth = todayCal.get(Calendar.MONTH);
-        String todayKey = StudyClock.date(now);
+    private void changeWeek(int delta) {
+        weekOffset = Math.min(0, weekOffset + delta);
+        renderReport();
+    }
 
-        LinearLayout activity = dashboardCard("Hoạt động theo tháng", R.drawable.ic_calendar,
-                getColor(R.color.header_background), 0xFFF1F4FC);
+    private void renderMonth(LinearLayout report) {
+        Calendar now = Calendar.getInstance(ZONE);
+        int year = now.get(Calendar.YEAR);
+        int month = now.get(Calendar.MONTH);
+        int minYear = earliestDataYear(year);
+        boolean current = selectedYear == year && selectedMonth == month;
+        String label = getString(R.string.streak_month, selectedMonth + 1, selectedYear);
+        periodNavigation(report, label, "tháng", selectedYear > minYear || selectedMonth > 0,
+                !current, () -> shiftSelectedMonth(-1, minYear, year, month),
+                () -> shiftSelectedMonth(1, minYear, year, month),
+                () -> showMonthYearPicker(minYear, year));
 
-        LinearLayout selectorRow = new LinearLayout(this);
-        selectorRow.setOrientation(LinearLayout.HORIZONTAL);
-        selectorRow.setGravity(Gravity.CENTER_VERTICAL);
-        selectorRow.setBackground(roundedBackground(0xFFF8FAFC,
-                0xFFE6EAF2, 14));
-        selectorRow.setPadding(dp(6), dp(6), dp(6), dp(6));
-        LinearLayout.LayoutParams selectorLayout = new LinearLayout.LayoutParams(-1, -2);
-        selectorLayout.topMargin = dp(12);
-
-        int minYear = earliestDataYear(currentYear);
-        boolean canGoPrev = selectedYear > minYear || (selectedYear == minYear && selectedMonth > 0);
-        boolean canGoNext = selectedYear < currentYear || (selectedYear == currentYear && selectedMonth < currentMonth);
-
-        ImageView prevBtn = navIconButton(R.drawable.ic_arrow_back, canGoPrev, "Tháng trước");
-        prevBtn.setOnClickListener(v -> {
-            if (!canGoPrev) return;
-            shiftSelectedMonth(-1, minYear, currentYear, currentMonth);
-        });
-        selectorRow.addView(prevBtn, new LinearLayout.LayoutParams(dp(36), dp(36)));
-
-        LinearLayout pickerPill = new LinearLayout(this);
-        pickerPill.setOrientation(LinearLayout.HORIZONTAL);
-        pickerPill.setGravity(Gravity.CENTER);
-        pickerPill.setBackground(roundedBackground(getColor(R.color.white),
-                getColor(R.color.stats_border), 12));
-        pickerPill.setPadding(dp(12), dp(8), dp(10), dp(8));
-        pickerPill.setClickable(true);
-        pickerPill.setFocusable(true);
-        pickerPill.setOnClickListener(v -> showMonthYearPicker(minYear, currentYear));
-
-        TextView monthLabel = dashboardText(pickerPill,
-                String.format(Locale.getDefault(), "Tháng %d / %d", selectedMonth + 1, selectedYear),
-                14, R.color.stats_text, true);
-        monthLabel.setLayoutParams(new LinearLayout.LayoutParams(-2, -2));
-        ImageView dropIcon = new ImageView(this);
-        dropIcon.setImageResource(R.drawable.ic_catalog_dropdown);
-        dropIcon.setImageTintList(ColorStateList.valueOf(getColor(R.color.stats_violet)));
-        LinearLayout.LayoutParams dropLayout = new LinearLayout.LayoutParams(dp(18), dp(18));
-        dropLayout.setMarginStart(dp(4));
-        pickerPill.addView(dropIcon, dropLayout);
-
-        LinearLayout.LayoutParams pillLayout = new LinearLayout.LayoutParams(0, -2, 1);
-        pillLayout.setMargins(dp(8), 0, dp(8), 0);
-        selectorRow.addView(pickerPill, pillLayout);
-
-        ImageView nextBtn = navIconButton(R.drawable.ic_chevron_right, canGoNext, "Tháng sau");
-        nextBtn.setOnClickListener(v -> {
-            if (!canGoNext) return;
-            shiftSelectedMonth(1, minYear, currentYear, currentMonth);
-        });
-        selectorRow.addView(nextBtn, new LinearLayout.LayoutParams(dp(36), dp(36)));
-        activity.addView(selectorRow, selectorLayout);
-
-        Calendar monthStart = Calendar.getInstance(ZONE);
-        monthStart.set(Calendar.YEAR, selectedYear);
-        monthStart.set(Calendar.MONTH, selectedMonth);
-        monthStart.set(Calendar.DAY_OF_MONTH, 1);
-        monthStart.set(Calendar.HOUR_OF_DAY, 0);
-        monthStart.set(Calendar.MINUTE, 0);
-        monthStart.set(Calendar.SECOND, 0);
-        monthStart.set(Calendar.MILLISECOND, 0);
-        int daysInMonth = monthStart.getActualMaximum(Calendar.DAY_OF_MONTH);
-
-        int monthActiveDays = 0;
-        int monthCompletedDays = 0;
-        double monthTotalMinutes = 0;
-        Calendar cursor = (Calendar) monthStart.clone();
-        for (int i = 0; i < daysInMonth; i++) {
-            String key = StudyClock.date(cursor.getTimeInMillis());
-            if (key.compareTo(todayKey) <= 0) {
-                double minutes = dailyMinutes.getOrDefault(key, 0.0);
-                if (minutes > 0) {
-                    monthActiveDays++;
-                    monthTotalMinutes += minutes;
-                }
-                if (goalDates.contains(key)
-                        || (key.equals(todayKey) && profileAvailable && goal > 0 && minutes >= goal)) {
-                    monthCompletedDays++;
-                }
-            }
-            cursor.add(Calendar.DAY_OF_MONTH, 1);
+        Calendar date = Calendar.getInstance(ZONE);
+        date.clear();
+        date.set(selectedYear, selectedMonth, 1, 12, 0);
+        int length = date.getActualMaximum(Calendar.DAY_OF_MONTH);
+        int active = 0;
+        int completed = 0;
+        double total = 0;
+        String today = StudyClock.date(now.getTimeInMillis());
+        String first = StudyClock.date(date.getTimeInMillis());
+        if (selectedDateKey == null || !selectedDateKey.startsWith(first.substring(0, 8))) {
+            selectedDateKey = current ? today : first;
         }
-
-        LinearLayout chipRow = new LinearLayout(this);
-        chipRow.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams chipRowLayout = new LinearLayout.LayoutParams(-1, -2);
-        chipRowLayout.topMargin = dp(10);
-        addMiniStatChip(chipRow, monthActiveDays + "/" + daysInMonth, "Có học",
-                R.color.header_background, 0xFFF8FAFC, false);
-        addMiniStatChip(chipRow, String.valueOf(monthCompletedDays), "Đạt MT",
-                R.color.stats_cyan, 0xFFF8FAFC, false);
-        addMiniStatChip(chipRow, formatCompactDuration(monthTotalMinutes), "Tổng",
-                R.color.stats_warning, 0xFFF8FAFC, true);
-        activity.addView(chipRow, chipRowLayout);
-
-        LinearLayout chartContainer = new LinearLayout(this);
-        chartContainer.setOrientation(LinearLayout.VERTICAL);
-        chartContainer.setBackground(roundedBackground(0xFFFFFFFF,
-                0xFFE6EAF2, 16));
-        LinearLayout.LayoutParams chartContainerLayout = new LinearLayout.LayoutParams(-1, -2);
-        chartContainerLayout.topMargin = dp(10);
-
-        LinearLayout dayBanner = new LinearLayout(this);
-        dayBanner.setOrientation(LinearLayout.HORIZONTAL);
-        dayBanner.setGravity(Gravity.CENTER_VERTICAL);
-        dayBanner.setBackground(roundedBackground(0xFFF8FAFC,
-                0xFFE6EAF2, 12));
-        dayBanner.setPadding(dp(12), dp(9), dp(12), dp(9));
-        LinearLayout.LayoutParams dayBannerLayout = new LinearLayout.LayoutParams(-1, -2);
-        dayBannerLayout.topMargin = dp(10);
-
-        TextView dayTitle = new TextView(this);
-        dayTitle.setTextSize(12);
-        dayTitle.setTypeface(null, Typeface.BOLD);
-        dayTitle.setTextColor(getColor(R.color.stats_text));
-        dayBanner.addView(dayTitle, new LinearLayout.LayoutParams(0, -2, 1));
-
-        TextView dayDetail = new TextView(this);
-        dayDetail.setTextSize(12);
-        dayDetail.setTypeface(null, Typeface.BOLD);
-        dayBanner.addView(dayDetail, new LinearLayout.LayoutParams(-2, -2));
-
-        Runnable[] refreshHeatmap = new Runnable[1];
-        refreshHeatmap[0] = () -> {
-            chartContainer.removeAllViews();
-            SangActivityHeatmap heatmap = new SangActivityHeatmap(
-                    this, dailyMinutes, goalDates, profileAvailable ? goal : 0,
-                    selectedYear, selectedMonth, now, selectedDateKey,
-                    (dateKey, dayOfMonth, minutes, metGoal, future) -> {
-                        selectedDateKey = dateKey;
-                        updateDayBanner(dayTitle, dayDetail, dayOfMonth, minutes, metGoal, future);
-                        refreshHeatmap[0].run();
-                    });
-            chartContainer.addView(heatmap, new LinearLayout.LayoutParams(-1, -2));
-        };
-        refreshHeatmap[0].run();
-
-        int displayDay = 1;
-        String displayPrefix = String.format(Locale.US, "%04d-%02d-", selectedYear, selectedMonth + 1);
-        if (selectedDateKey != null && selectedDateKey.startsWith(displayPrefix)) {
-            try {
-                displayDay = Integer.parseInt(selectedDateKey.substring(8, 10));
-            } catch (NumberFormatException ignored) {
-                displayDay = 1;
-            }
-        } else if (selectedYear == currentYear && selectedMonth == currentMonth) {
-            displayDay = todayCal.get(Calendar.DAY_OF_MONTH);
-            selectedDateKey = todayKey;
-            refreshHeatmap[0].run();
-        } else {
-            selectedDateKey = displayPrefix + "01";
-            refreshHeatmap[0].run();
+        for (int i = 1; i <= length; i++) {
+            date.set(Calendar.DAY_OF_MONTH, i);
+            String key = StudyClock.date(date.getTimeInMillis());
+            if (key.compareTo(today) > 0) break;
+            double minutes = dailyMinutes.getOrDefault(key, 0.0);
+            if (minutes > 0) active++;
+            if (completedDates.contains(key)) completed++;
+            total += minutes;
         }
-        String key = selectedDateKey;
-        boolean isFuture = key.compareTo(todayKey) > 0;
-        double selectedMins = dailyMinutes.getOrDefault(key, 0.0);
-        boolean selectedMet = !isFuture && (goalDates.contains(key)
-                || (key.equals(todayKey) && profileAvailable && goal > 0 && selectedMins >= goal));
-        updateDayBanner(dayTitle, dayDetail, displayDay, selectedMins, selectedMet, isFuture);
+        metrics(report, formatCompactDuration(total), "Tổng tháng",
+                active + " / " + length, "Ngày học", String.valueOf(completed), "Đạt mục tiêu");
 
-        activity.addView(chartContainer, chartContainerLayout);
-        activity.addView(dayBanner, dayBannerLayout);
-
+        TextView dayInfo = new TextView(this);
+        dayInfo.setGravity(Gravity.CENTER);
+        dayInfo.setTextSize(13);
+        dayInfo.setTypeface(null, Typeface.BOLD);
+        dayInfo.setPadding(dp(8), dp(12), dp(8), dp(12));
+        dayInfo.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        SangActivityHeatmap grid = new SangActivityHeatmap(this, dailyMinutes, completedDates,
+                profileAvailable ? goal : 0, selectedYear, selectedMonth, now.getTimeInMillis(),
+                selectedDateKey, (key, day, minutes, met, future) -> {
+                    selectedDateKey = key;
+                    updateDayInfo(dayInfo, day, minutes, met, future);
+                });
+        report.addView(grid, new LinearLayout.LayoutParams(-1, -2));
         LinearLayout legend = new LinearLayout(this);
-        legend.setOrientation(LinearLayout.HORIZONTAL);
-        legend.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams legendLayout = new LinearLayout.LayoutParams(-1, -2);
-        legendLayout.topMargin = dp(10);
-        addLegendItem(legend, 0xFFF1F4F9, "Chưa học");
-        addLegendItem(legend, 0xFFDAE4FB, "Ít");
-        addLegendItem(legend, 0xFF8AA4EC, "Khá");
-        addLegendItem(legend, getColor(R.color.stats_success), "Đạt MT");
-        activity.addView(legend, legendLayout);
+        legend.setGravity(Gravity.CENTER);
+        addLegendItem(legend, R.color.stats_cell_empty, "Chưa học");
+        addLegendItem(legend, R.color.stats_cell_low, "Ít");
+        addLegendItem(legend, R.color.stats_cell_mid, "Khá");
+        addLegendItem(legend, R.color.stats_success, "Đạt mục tiêu");
+        report.addView(legend, new LinearLayout.LayoutParams(-1, -2));
+        updateDayInfo(dayInfo, Integer.parseInt(selectedDateKey.substring(8)),
+                dailyMinutes.getOrDefault(selectedDateKey, 0.0), completedDates.contains(selectedDateKey),
+                selectedDateKey.compareTo(today) > 0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = dp(14);
+        report.addView(dayInfo, lp);
     }
 
-    private void updateDayBanner(TextView title, TextView detail, int dayOfMonth,
-            double minutes, boolean metGoal, boolean future) {
-        title.setText(String.format(Locale.getDefault(),
-                "Ngày %02d/%02d/%04d", dayOfMonth, selectedMonth + 1, selectedYear));
-        if (future) {
-            detail.setText("Chưa đến ngày");
-            detail.setTextColor(getColor(R.color.text_hint));
-        } else if (metGoal) {
-            detail.setText(String.format(Locale.getDefault(), "%.0f phút · Đạt mục tiêu", minutes));
-            detail.setTextColor(getColor(R.color.stats_cyan));
-        } else if (minutes > 0) {
-            detail.setText(String.format(Locale.getDefault(), "%.0f phút", minutes));
-            detail.setTextColor(getColor(R.color.stats_violet));
-        } else {
-            detail.setText("Chưa học");
-            detail.setTextColor(getColor(R.color.stats_muted));
-        }
+    private void updateDayInfo(TextView label, int day, double minutes, boolean met, boolean future) {
+        String date = String.format(Locale.getDefault(), "%02d/%02d/%04d", day, selectedMonth + 1, selectedYear);
+        String value = future ? "Chưa đến ngày" : minutes > 0 || met ? formatDuration(minutes) : "Chưa học";
+        label.setText(date + "  ·  " + value + (met ? "  ·  Đạt mục tiêu" : ""));
+        label.setTextColor(getColor(met ? R.color.secondary : R.color.primary_dark));
+        label.setBackground(roundedBackground(getColor(met ? R.color.mint : R.color.surface_variant), 0, 14));
     }
 
     private void shiftSelectedMonth(int delta, int minYear, int maxYear, int maxMonth) {
@@ -546,7 +390,7 @@ public class SangProgressActivity extends SangActivity {
         selectedYear = totalMonths / 12;
         selectedMonth = totalMonths % 12;
         selectedDateKey = null;
-        render();
+        renderReport();
     }
 
     private void showMonthYearPicker(int minYear, int maxYear) {
@@ -580,6 +424,18 @@ public class SangProgressActivity extends SangActivity {
         yearPicker.setMaxValue(maxYear);
         yearPicker.setValue(Math.max(minYear, Math.min(maxYear, selectedYear)));
         yearPicker.setWrapSelectorWheel(false);
+
+        int lastMonth = Calendar.getInstance(ZONE).get(Calendar.MONTH) + 1;
+        Runnable updateRange = () -> {
+            int maximum = yearPicker.getValue() == maxYear ? lastMonth : 12;
+            int value = Math.min(monthPicker.getValue(), maximum);
+            monthPicker.setDisplayedValues(null);
+            monthPicker.setMaxValue(maximum);
+            monthPicker.setDisplayedValues(java.util.Arrays.copyOf(monthNames, maximum));
+            monthPicker.setValue(value);
+        };
+        yearPicker.setOnValueChangedListener((picker, oldYear, newYear) -> updateRange.run());
+        updateRange.run();
         yearCol.addView(yearPicker, new LinearLayout.LayoutParams(-1, -2));
 
         LinearLayout.LayoutParams colLayout = new LinearLayout.LayoutParams(0, -2, 1);
@@ -595,7 +451,7 @@ public class SangProgressActivity extends SangActivity {
                     selectedYear = yearPicker.getValue();
                     selectedMonth = monthPicker.getValue() - 1;
                     selectedDateKey = null;
-                    render();
+                    renderReport();
                 })
                 .show();
     }
@@ -621,363 +477,199 @@ public class SangProgressActivity extends SangActivity {
         }
     }
 
-    private void addMiniStatChip(LinearLayout parent, String value, String label,
-            int tintRes, int bgColor, boolean last) {
-        LinearLayout chip = new LinearLayout(this);
-        chip.setOrientation(LinearLayout.VERTICAL);
-        chip.setGravity(Gravity.CENTER);
-        chip.setBackground(roundedBackground(bgColor, 0xFFE6EAF2, 12));
-        chip.setPadding(dp(8), dp(8), dp(8), dp(8));
-        dashboardText(chip, value, 14, tintRes, true);
-        TextView cap = dashboardText(chip, label, 10, R.color.stats_muted, false);
-        cap.setPadding(0, dp(2), 0, 0);
-        LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(0, -2, 1);
-        if (!last) layout.setMarginEnd(dp(6));
-        parent.addView(chip, layout);
+    private void periodNavigation(LinearLayout parent, String label, String unit, boolean previous,
+            boolean next, Runnable back, Runnable forward, Runnable choose) {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.addView(navButton("Xem " + unit + " trước", true, previous, back),
+                new LinearLayout.LayoutParams(dp(48), dp(48)));
+        TextView title = dashboardText(row, label, 16, R.color.stats_text, true);
+        title.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
+        title.setMinHeight(dp(48));
+        title.setGravity(Gravity.CENTER);
+        ViewCompat.setAccessibilityHeading(title, true);
+        if (choose != null) {
+            title.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.ic_catalog_dropdown, 0);
+            title.setBackground(navigationRipple());
+            title.setOnClickListener(v -> choose.run());
+            title.setFocusable(true);
+        }
+        row.addView(navButton("Xem " + unit + " sau", false, next, forward),
+                new LinearLayout.LayoutParams(dp(48), dp(48)));
+        parent.addView(row, new LinearLayout.LayoutParams(-1, -2));
     }
 
-    private void addLegendItem(LinearLayout parent, int dotColor, String label) {
-        LinearLayout item = new LinearLayout(this);
-        item.setOrientation(LinearLayout.HORIZONTAL);
-        item.setGravity(Gravity.CENTER_VERTICAL);
-        View dot = new View(this);
-        dot.setBackground(roundedBackground(dotColor, getColor(R.color.stats_border), 4));
-        LinearLayout.LayoutParams dotLayout = new LinearLayout.LayoutParams(dp(12), dp(12));
-        dotLayout.setMarginEnd(dp(5));
-        item.addView(dot, dotLayout);
-        dashboardText(item, label, 11, R.color.stats_muted, false);
-        LinearLayout.LayoutParams itemLayout = new LinearLayout.LayoutParams(0, -2, 1);
-        parent.addView(item, itemLayout);
-    }
-
-    private ImageView navIconButton(int iconRes, boolean enabled, String description) {
-        ImageView button = new ImageView(this);
-        button.setImageResource(iconRes);
-        button.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        button.setPadding(dp(8), dp(8), dp(8), dp(8));
-        button.setBackground(roundedBackground(getColor(R.color.white),
-                getColor(R.color.stats_border), 12));
-        button.setImageTintList(ColorStateList.valueOf(
-                getColor(enabled ? R.color.stats_text : R.color.text_hint)));
-        button.setAlpha(enabled ? 1f : 0.45f);
+    private ImageButton navButton(String description, boolean back, boolean enabled, Runnable action) {
+        ImageButton button = new ImageButton(this);
+        button.setImageResource(R.drawable.ic_chevron_right);
+        button.setImageTintList(ColorStateList.valueOf(getColor(R.color.header_background)));
+        button.setRotation(back ? 180 : 0);
         button.setContentDescription(description);
-        button.setClickable(enabled);
-        button.setFocusable(enabled);
+        button.setPadding(0, 0, 0, 0);
+        button.setBackground(navigationRipple());
+        button.setOnClickListener(v -> action.run());
+        button.setEnabled(enabled);
+        button.setAlpha(enabled ? 1f : 0.25f);
         return button;
     }
 
-    private void renderAccuracy(LearningStatistics.Accuracy accuracy, boolean dataReady) {
-        LinearLayout section = dashboardCard("Độ chính xác theo chế độ", R.drawable.ic_target,
-                getColor(R.color.stats_cyan), 0xFFEDF7F4);
-        if (!dataReady) {
-            statusBanner(section, "Đang đồng bộ dữ liệu để tính kết quả…",
-                    0xFFF8FAFC, 0xFFE6EAF2, R.color.stats_muted);
+    private RippleDrawable navigationRipple() {
+        return new RippleDrawable(ColorStateList.valueOf(getColor(R.color.navigation_ripple)),
+                null, roundedBackground(getColor(R.color.white), 0, 14));
+    }
+
+    private void metrics(LinearLayout parent, String first, String firstLabel, String second,
+            String secondLabel, String third, String thirdLabel) {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBackground(roundedBackground(0xFFF4F6FC, 0, 15));
+        row.setPadding(dp(3), dp(12), dp(3), dp(12));
+        metric(row, first, firstLabel, R.color.header_background);
+        metric(row, second, secondLabel, R.color.stats_text);
+        metric(row, third, thirdLabel, R.color.secondary);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.setMargins(0, dp(6), 0, dp(8));
+        parent.addView(row, lp);
+    }
+
+    private void metric(LinearLayout row, String value, String label, @ColorRes int color) {
+        LinearLayout column = new LinearLayout(this);
+        column.setOrientation(LinearLayout.VERTICAL);
+        column.setGravity(Gravity.CENTER_HORIZONTAL);
+        TextView number = dashboardText(column, value, 16, color, true);
+        number.setGravity(Gravity.CENTER);
+        TextView caption = dashboardText(column, label, 11.5f, R.color.stats_muted, false);
+        caption.setGravity(Gravity.CENTER);
+        caption.setPadding(0, dp(4), 0, 0);
+        row.addView(column, new LinearLayout.LayoutParams(0, -2, 1f));
+    }
+
+    private void addLegendItem(LinearLayout row, @ColorRes int color, String label) {
+        TextView item = dashboardText(row, label, 11, R.color.stats_muted, false);
+        GradientDrawable dot = roundedBackground(getColor(color), 0, 3);
+        dot.setBounds(0, 0, dp(10), dp(10));
+        item.setCompoundDrawablesRelative(dot, null, null, null);
+        item.setCompoundDrawablePadding(dp(4));
+        item.setGravity(Gravity.CENTER);
+        item.setLayoutParams(new LinearLayout.LayoutParams(0, -2, label.length() > 5 ? 1.8f : 1f));
+    }
+
+    private void renderAccuracy(LinearLayout report) {
+        TextView heading = dashboardText(report, "Độ chính xác tổng thể", 17, R.color.stats_text, true);
+        heading.setPadding(0, dp(6), 0, dp(6));
+        ViewCompat.setAccessibilityHeading(heading, true);
+        if (accuracy == null || accuracy.totalQuestions() == 0) {
+            notice(report, accuracy == null ? "Đang đồng bộ kết quả…"
+                    : "Hoàn thành một lượt luyện tập hoặc bài kiểm tra để xem độ chính xác.", false);
             return;
         }
         long total = accuracy.totalQuestions();
-        if (total == 0) {
-            statusBanner(section,
-                    "Chưa có kết quả. Hoàn thành một lượt luyện tập hoặc bài kiểm tra để xem thống kê.",
-                    0xFFF8FAFC, 0xFFE6EAF2, R.color.stats_muted);
-            return;
-        }
         long correct = accuracy.correctQuestions();
-        int overall = (int) Math.round(correct * 100.0 / total);
-
-        LinearLayout overallRow = new LinearLayout(this);
-        overallRow.setGravity(Gravity.CENTER_VERTICAL);
-        overallRow.setBackground(roundedBackground(0xFFF8FAFC, 0xFFE6EAF2, 16));
-        overallRow.setPadding(dp(16), dp(14), dp(16), dp(14));
-        LinearLayout.LayoutParams overallLayout = new LinearLayout.LayoutParams(-1, -2);
-        overallLayout.topMargin = dp(12);
-
-        TextView score = dashboardText(overallRow, overall + "%", 32, R.color.stats_cyan, true);
-        score.setLayoutParams(new LinearLayout.LayoutParams(-2, -2));
-
-        LinearLayout overallText = new LinearLayout(this);
-        overallText.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams textLayout = new LinearLayout.LayoutParams(0, -2, 1);
-        textLayout.setMarginStart(dp(14));
-        dashboardText(overallText, "Độ chính xác tổng thể", 13, R.color.stats_text, true);
-        TextView detail = dashboardText(overallText,
-                NumberFormat.getIntegerInstance().format(correct)
-                        + " / " + NumberFormat.getIntegerInstance().format(total) + " câu đúng",
-                12, R.color.stats_muted, false);
-        detail.setPadding(0, dp(3), 0, 0);
-        overallRow.addView(overallText, textLayout);
-        section.addView(overallRow, overallLayout);
+        int percent = (int) Math.round(correct * 100.0 / total);
+        NumberFormat count = NumberFormat.getIntegerInstance();
+        LinearLayout summary = new LinearLayout(this);
+        summary.setGravity(Gravity.CENTER_VERTICAL);
+        summary.setPadding(dp(14), dp(14), dp(14), dp(14));
+        summary.setBackground(roundedBackground(0xFFE6F9F3, 0, 18));
+        FrameLayout gauge = new FrameLayout(this);
+        CircularProgressIndicator ring = new CircularProgressIndicator(this);
+        ring.setIndicatorInset(0);
+        ring.setIndicatorSize(dp(76));
+        ring.setTrackThickness(dp(7));
+        ring.setTrackCornerRadius(dp(3));
+        ring.setTrackColor(0xFFC9EAE1);
+        ring.setIndicatorColor(getColor(R.color.stats_cyan));
+        ring.setProgressCompat(percent, false);
+        ring.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        gauge.addView(ring, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        TextView result = new TextView(this);
+        result.setGravity(Gravity.CENTER);
+        result.setText(percent + "%");
+        result.setTypeface(null, Typeface.BOLD);
+        result.setTextSize(17);
+        result.setMaxLines(1);
+        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(result, 10, 17, 1, TypedValue.COMPLEX_UNIT_SP);
+        result.setTextColor(getColor(R.color.stats_cyan));
+        gauge.addView(result, new FrameLayout.LayoutParams(dp(58), dp(40), Gravity.CENTER));
+        summary.addView(gauge, new LinearLayout.LayoutParams(dp(76), dp(76)));
+        LinearLayout details = new LinearLayout(this);
+        details.setOrientation(LinearLayout.VERTICAL);
+        details.setPadding(dp(14), 0, 0, 0);
+        dashboardText(details, count.format(correct) + " câu đúng", 17, R.color.stats_text, true);
+        TextView caption = dashboardText(details, "Trong " + count.format(total)
+                + " câu luyện tập và kiểm tra", 13, R.color.stats_muted, false);
+        caption.setPadding(0, dp(4), 0, 0);
+        summary.addView(details, new LinearLayout.LayoutParams(0, -2, 1));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.setMargins(0, dp(8), 0, dp(8));
+        report.addView(summary, lp);
 
         String[] modes = {"Anh → Việt", "Việt → Anh", "Điền từ", "Nghe chọn từ", "Nối từ và nghĩa"};
-        int[] icons = {
-                R.drawable.ic_practice_en_vi,
-                R.drawable.ic_practice_vi_en,
-                R.drawable.ic_practice_fill,
-                R.drawable.ic_practice_listen,
-                R.drawable.ic_practice_match
-        };
-        int[] iconColors = {0xFF4845CE, 0xFF087960, 0xFFA85B06, 0xFF3453C6, 0xFFBC3045};
-        int[] iconBgs = {0xFFEDF2FF, 0xFFE8F7F2, 0xFFFFF5E1, 0xFFEDF2FF, 0xFFFFE9EF};
+        int[] icons = {R.drawable.ic_practice_en_vi, R.drawable.ic_practice_vi_en,
+                R.drawable.ic_practice_fill, R.drawable.ic_practice_listen, R.drawable.ic_practice_match};
+        int[] colors = {R.color.stats_violet, R.color.stats_cyan, R.color.stats_warning,
+                R.color.header_background, R.color.error};
         for (int i = 0; i < modes.length; i++) {
-            accuracyRow(section, modes[i], icons[i], accuracy.correct[i], accuracy.totals[i],
-                    accuracy.percent(i), iconColors[i], iconBgs[i]);
+            accuracyRow(report, modes[i], icons[i], colors[i], i);
         }
     }
 
-    private void accuracyRow(LinearLayout parent, String label, int iconRes,
-            long correct, long total, int percent, int iconColor, int iconBg) {
+    private void accuracyRow(LinearLayout parent, String label, int icon, @ColorRes int color, int mode) {
+        long total = accuracy.totals[mode];
+        int percent = accuracy.percent(mode);
         LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setBackground(roundedBackground(0xFFFFFFFF,
-                0xFFE6EAF2, 14));
-        row.setPadding(dp(10), dp(10), dp(12), dp(10));
-        LinearLayout.LayoutParams rowLayout = new LinearLayout.LayoutParams(-1, -2);
-        rowLayout.topMargin = dp(8);
-
-        if (total == 0) {
-            iconColor = getColor(R.color.stats_muted);
-            iconBg = 0xFFF1F4F9;
-        }
-
-        ImageView icon = iconBadge(iconRes, iconColor, iconBg, 38, 10);
-        row.addView(icon, new LinearLayout.LayoutParams(dp(38), dp(38)));
+        row.setPadding(0, dp(12), 0, dp(12));
+        ImageView image = new ImageView(this);
+        image.setImageResource(icon);
+        image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        image.setAlpha(total > 0 ? 1f : 0.5f);
+        row.addView(image, new LinearLayout.LayoutParams(dp(32), dp(32)));
 
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams contentLayout = new LinearLayout.LayoutParams(0, -2, 1);
-        contentLayout.setMarginStart(dp(10));
-
-        LinearLayout heading = new LinearLayout(this);
-        heading.setGravity(Gravity.CENTER_VERTICAL);
-        TextView name = dashboardText(heading, label, 13.5f, R.color.stats_text, true);
+        content.setPadding(dp(12), 0, 0, 0);
+        LinearLayout line = new LinearLayout(this);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        TextView name = dashboardText(line, label, 14, R.color.stats_text, true);
         name.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
-        TextView badge = dashboardText(heading, total == 0 ? "—" : percent + "%",
-                12, iconColor, true);
-        badge.setPadding(dp(8), dp(3), dp(8), dp(3));
-        badge.setBackground(roundedBackground(iconBg, 0x00000000, 10));
-        content.addView(heading, new LinearLayout.LayoutParams(-1, -2));
-
-        TextView detail = dashboardText(content, total == 0 ? "Chưa có dữ liệu"
-                        : NumberFormat.getIntegerInstance().format(correct) + " / "
-                        + NumberFormat.getIntegerInstance().format(total) + " câu đúng",
-                11.5f, R.color.stats_muted, false);
-        detail.setPadding(0, dp(3), 0, 0);
-
+        dashboardText(line, total > 0 ? percent + "%" : "—", 15,
+                total > 0 ? color : R.color.stats_muted, true);
+        content.addView(line, new LinearLayout.LayoutParams(-1, -2));
         if (total > 0) {
             LinearProgressIndicator bar = new LinearProgressIndicator(this);
-            bar.setIndicatorColor(iconColor);
+            bar.setTrackThickness(dp(6));
+            bar.setTrackCornerRadius(dp(3));
+            bar.setIndicatorColor(getColor(color));
             bar.setTrackColor(getColor(R.color.stats_border));
-            bar.setTrackCornerRadius(dp(4));
-            bar.setTrackThickness(dp(7));
-            bar.setMax(100);
-            bar.setProgress(percent);
-            LinearLayout.LayoutParams barLayout = new LinearLayout.LayoutParams(-1, dp(7));
-            barLayout.topMargin = dp(6);
-            content.addView(bar, barLayout);
+            bar.setProgressCompat(percent, false);
+            bar.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(-1, dp(6));
+            barLp.setMargins(0, dp(7), 0, dp(5));
+            content.addView(bar, barLp);
         }
-
-        row.addView(content, contentLayout);
-        parent.addView(row, rowLayout);
+        String detail = total > 0 ? String.format(Locale.getDefault(), "%,d / %,d câu đúng",
+                accuracy.correct[mode], total) : "Chưa có dữ liệu";
+        dashboardText(content, detail, 12, R.color.stats_muted, false);
+        row.addView(content, new LinearLayout.LayoutParams(0, -2, 1));
+        parent.addView(row, new LinearLayout.LayoutParams(-1, -2));
     }
 
-    private void renderHero(String totalTime, String activeDays, String completedDays,
-            String streak, int todayPercent) {
-        LinearLayout hero = new LinearLayout(this);
-        hero.setOrientation(LinearLayout.VERTICAL);
-        hero.setPadding(dp(18), dp(18), dp(18), dp(16));
-        hero.setBackgroundResource(R.drawable.bg_stats_hero);
-        hero.setElevation(dp(1));
-
-        LinearLayout topRow = new LinearLayout(this);
-        topRow.setOrientation(LinearLayout.HORIZONTAL);
-        topRow.setGravity(Gravity.CENTER_VERTICAL);
-
-        LinearLayout leftCol = new LinearLayout(this);
-        leftCol.setOrientation(LinearLayout.VERTICAL);
-        TextView eyebrow = dashboardText(leftCol, "BÁO CÁO HỌC TẬP", 10, R.color.header_background, true);
-        eyebrow.setLetterSpacing(0.1f);
-        eyebrow.setPadding(dp(10), dp(5), dp(10), dp(5));
-        eyebrow.setBackground(roundedBackground(0xFFEEF2FF, 0xFFD8E1F8, 20));
-
-        TextView caption = dashboardText(leftCol, "Tổng thời gian học", 13, R.color.stats_muted, false);
-        caption.setPadding(0, dp(12), 0, 0);
-
-        TextView duration = dashboardText(leftCol, totalTime, 28, R.color.stats_text, true);
-        duration.setPadding(0, dp(4), 0, 0);
-
-        LinearLayout.LayoutParams leftLayout = new LinearLayout.LayoutParams(0, -2, 1);
-        leftLayout.setMarginEnd(dp(12));
-        topRow.addView(leftCol, leftLayout);
-
-        LinearLayout rightCol = new LinearLayout(this);
-        rightCol.setOrientation(LinearLayout.VERTICAL);
-        rightCol.setGravity(Gravity.CENTER_HORIZONTAL);
-
-        android.widget.FrameLayout ringFrame = new android.widget.FrameLayout(this);
-        int ringSize = dp(76);
-        CircularProgressIndicator ring = new CircularProgressIndicator(this);
-        ring.setIndicatorSize(ringSize);
-        ring.setTrackThickness(dp(7));
-        ring.setTrackCornerRadius(dp(4));
-        ring.setTrackColor(0xFFE6EAF2);
-        boolean goalMetToday = todayPercent >= 100;
-        ring.setIndicatorColor(getColor(goalMetToday ? R.color.stats_cyan : R.color.header_background));
-        ring.setMax(100);
-        ring.setProgress(todayPercent >= 0 ? todayPercent : 0);
-        android.widget.FrameLayout.LayoutParams ringParams =
-                new android.widget.FrameLayout.LayoutParams(ringSize, ringSize, Gravity.CENTER);
-        ringFrame.addView(ring, ringParams);
-
-        ImageView centerIcon = new ImageView(this);
-        centerIcon.setImageResource(goalMetToday ? R.drawable.ic_trophy : R.drawable.ic_chart);
-        centerIcon.setImageTintList(ColorStateList.valueOf(
-                getColor(goalMetToday ? R.color.stats_cyan : R.color.header_background)));
-        centerIcon.setBackground(roundedBackground(0xFFFFFFFF, 0xFFEDF0F6, 26));
-        centerIcon.setPadding(dp(13), dp(13), dp(13), dp(13));
-        centerIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        android.widget.FrameLayout.LayoutParams iconParams =
-                new android.widget.FrameLayout.LayoutParams(dp(50), dp(50), Gravity.CENTER);
-        ringFrame.addView(centerIcon, iconParams);
-
-        rightCol.addView(ringFrame, new LinearLayout.LayoutParams(ringSize, ringSize));
-        String ringText = todayPercent >= 100 ? "Đạt mục tiêu"
-                : todayPercent >= 0 ? todayPercent + "% hôm nay" : "Hôm nay";
-        TextView ringCaption = dashboardText(rightCol, ringText, 10,
-                goalMetToday ? R.color.stats_cyan : R.color.stats_muted, true);
-        ringCaption.setPadding(0, dp(5), 0, 0);
-        topRow.addView(rightCol, new LinearLayout.LayoutParams(-2, -2));
-
-        hero.addView(topRow, new LinearLayout.LayoutParams(-1, -2));
-
-        LinearLayout metrics = new LinearLayout(this);
-        metrics.setGravity(Gravity.CENTER_VERTICAL);
-        metrics.setBackground(roundedBackground(0xFFFFFFFF, 0xFFE6EAF2, 14));
-        metrics.setPadding(dp(8), dp(11), dp(8), dp(11));
-        LinearLayout.LayoutParams metricsLayout = new LinearLayout.LayoutParams(-1, -2);
-        metricsLayout.topMargin = dp(14);
-        addHeroMetric(metrics, R.drawable.ic_calendar, R.color.header_background, "NGÀY HỌC", activeDays);
-        addHeroDivider(metrics);
-        addHeroMetric(metrics, R.drawable.ic_target, R.color.stats_cyan, "ĐẠT MỤC TIÊU", completedDays);
-        addHeroDivider(metrics);
-        addHeroMetric(metrics, R.drawable.ic_fire, R.color.stats_warning, "CHUỖI HIỆN TẠI", streak);
-        hero.addView(metrics, metricsLayout);
-
-        LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(-1, -2);
-        layout.bottomMargin = dp(14);
-        body.addView(hero, layout);
-    }
-
-    private void addHeroDivider(LinearLayout parent) {
-        View divider = new View(this);
-        divider.setBackgroundColor(0xFFE6EAF2);
-        LinearLayout.LayoutParams dividerLayout = new LinearLayout.LayoutParams(dp(1), dp(34));
-        dividerLayout.setMargins(dp(4), 0, dp(4), 0);
-        parent.addView(divider, dividerLayout);
-    }
-
-    private void addHeroMetric(LinearLayout parent, int iconRes, int tintRes, String label, String value) {
-        LinearLayout item = new LinearLayout(this);
-        item.setOrientation(LinearLayout.VERTICAL);
-        item.setGravity(Gravity.CENTER_HORIZONTAL);
-        LinearLayout valueRow = new LinearLayout(this);
-        valueRow.setOrientation(LinearLayout.HORIZONTAL);
-        valueRow.setGravity(Gravity.CENTER_VERTICAL);
-        ImageView icon = new ImageView(this);
-        icon.setImageResource(iconRes);
-        icon.setImageTintList(ColorStateList.valueOf(getColor(tintRes)));
-        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        LinearLayout.LayoutParams iconLayout = new LinearLayout.LayoutParams(dp(14), dp(14));
-        iconLayout.setMarginEnd(dp(4));
-        valueRow.addView(icon, iconLayout);
-        dashboardText(valueRow, value, 15, R.color.stats_text, true);
-        item.addView(valueRow, new LinearLayout.LayoutParams(-2, -2));
-        TextView caption = dashboardText(item, label, 9f, R.color.stats_muted, true);
-        caption.setPadding(0, dp(4), 0, 0);
-        parent.addView(item, new LinearLayout.LayoutParams(0, -2, 1));
-    }
-
-    private void addMilestoneTile(LinearLayout parent, int iconRes, String label,
-            String value, int tintRes, int bgColor, boolean last) {
-        LinearLayout tile = new LinearLayout(this);
-        tile.setOrientation(LinearLayout.VERTICAL);
-        tile.setGravity(Gravity.CENTER_HORIZONTAL);
-        tile.setBackground(roundedBackground(0xFFF8FAFC,
-                0xFFE6EAF2, 14));
-        tile.setPadding(dp(8), dp(12), dp(8), dp(12));
-
-        ImageView icon = iconBadge(iconRes, getColor(tintRes), bgColor, 36, 9);
-        tile.addView(icon, new LinearLayout.LayoutParams(dp(36), dp(36)));
-
-        TextView amount = dashboardText(tile, value, 20, R.color.stats_text, true);
-        amount.setPadding(0, dp(8), 0, 0);
-        TextView caption = dashboardText(tile, label, 11, R.color.stats_muted, false);
-        caption.setPadding(0, dp(2), 0, 0);
-
-        LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(0, -2, 1);
-        if (!last) layout.setMarginEnd(dp(8));
-        parent.addView(tile, layout);
-    }
-
-    private LinearLayout dashboardCard(String title, int iconRes, int iconTint, int iconBg) {
-        MaterialCardView card = new MaterialCardView(this);
-        card.setCardBackgroundColor(getColor(R.color.white));
-        card.setStrokeColor(0xFFE6EAF2);
-        card.setStrokeWidth(dp(1));
-        card.setRadius(dp(20));
-        card.setCardElevation(dp(0));
-        card.setUseCompatPadding(false);
-
-        LinearLayout content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(16), dp(16), dp(16), dp(16));
-
-        LinearLayout heading = new LinearLayout(this);
-        heading.setGravity(Gravity.CENTER_VERTICAL);
-        ImageView badge = iconBadge(iconRes, iconTint, iconBg, 32, 8);
-        LinearLayout.LayoutParams badgeLayout = new LinearLayout.LayoutParams(dp(32), dp(32));
-        badgeLayout.setMarginEnd(dp(10));
-        heading.addView(badge, badgeLayout);
-
-        TextView titleView = dashboardText(heading, title, 16, R.color.stats_text, true);
-        ViewCompat.setAccessibilityHeading(titleView, true);
-        content.addView(heading, new LinearLayout.LayoutParams(-1, -2));
-
-        card.addView(content, new ViewGroup.LayoutParams(-1, -2));
-        LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(-1, -2);
-        layout.bottomMargin = dp(14);
-        body.addView(card, layout);
-        return content;
-    }
-
-    private ImageView iconBadge(int iconRes, int iconTint, int bgColor, int sizeDp, int padDp) {
-        ImageView icon = new ImageView(this);
-        icon.setImageResource(iconRes);
-        icon.setImageTintList(ColorStateList.valueOf(iconTint));
-        icon.setBackground(roundedBackground(bgColor, 0x00000000, sizeDp / 3f));
-        icon.setPadding(dp(padDp), dp(padDp), dp(padDp), dp(padDp));
-        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        return icon;
-    }
-
-    private void statusBanner(LinearLayout parent, String message, int bgColor, int strokeColor, int textColorRes) {
-        TextView note = new TextView(this);
-        note.setText(message);
-        note.setTextSize(12);
-        note.setTextColor(getColor(textColorRes));
-        note.setLineSpacing(dp(2), 1f);
-        note.setBackground(roundedBackground(bgColor, strokeColor, 12));
-        note.setPadding(dp(12), dp(9), dp(12), dp(9));
-        LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(-1, -2);
-        layout.topMargin = dp(10);
-        parent.addView(note, layout);
+    private void notice(LinearLayout parent, String message, boolean error) {
+        TextView text = dashboardText(parent, message, 13, error ? R.color.stats_warning : R.color.stats_muted, false);
+        text.setBackground(roundedBackground(error ? 0xFFFFF3E5 : 0xFFEDF1FD, 0, 12));
+        text.setPadding(dp(12), dp(10), dp(12), dp(10));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = dp(10);
+        text.setLayoutParams(lp);
     }
 
     private TextView dashboardText(LinearLayout parent, String value, float size,
-            int color, boolean bold) {
+            @ColorRes int colorRes, boolean bold) {
         TextView text = new TextView(this);
         text.setText(value);
         text.setTextSize(size);
-        text.setTextColor(getColor(color));
+        text.setTextColor(getColor(colorRes));
         text.setTypeface(null, bold ? Typeface.BOLD : Typeface.NORMAL);
         text.setIncludeFontPadding(false);
         parent.addView(text, new LinearLayout.LayoutParams(-2, -2));
@@ -1009,6 +701,7 @@ public class SangProgressActivity extends SangActivity {
     }
 
     private String formatDuration(double minutes) {
+        if (minutes > 0 && minutes < 1) return "< 1 phút";
         long totalMinutes = Math.round(minutes);
         long hours = totalMinutes / 60;
         long remainder = totalMinutes % 60;
@@ -1017,6 +710,7 @@ public class SangProgressActivity extends SangActivity {
     }
 
     private String formatCompactDuration(double minutes) {
+        if (minutes > 0 && minutes < 1) return "< 1p";
         long totalMinutes = Math.round(minutes);
         long hours = totalMinutes / 60;
         long remainder = totalMinutes % 60;

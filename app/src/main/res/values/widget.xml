@@ -1,0 +1,91 @@
+<resources>
+    <string name="widget_daily_title">Từ vựng của ngày</string>
+    <string name="widget_theme_title">Màu widget</string>
+    <string name="widget_theme_paper">Lam</string>
+    <string name="widget_theme_mint">Ngọc</string>
+    <string name="widget_theme_night">Đêm</string>
+    <string name="widget_theme_hint">Màu được áp dụng cho tất cả widget.</string>
+    <string name="widget_goal">Mục tiêu hôm nay</string>
+    <string name="widget_goal_done">Đã đạt mục tiêu</string>
+    <string name="widget_keep">Học để giữ chuỗi</string>
+    <string name="widget_keep_full">Vào học để giữ chuỗi</string>
+    <string name="widget_kept">Đã giữ chuỗi</string>
+    <string name="widget_start">Vào học ngay</string>
+    <string name="widget_begin">Bắt đầu chuỗi</string>
+    <string name="widget_run">%1$d ngày liên tiếp</string>
+    <string name="widget_minutes">%1$d / %2$d phút</string>
+    <string name="widget_streak_days">%1$d ngày</string>
+    <string name="widget_size_small">Nhỏ · 2×1</string>
+    <string name="widget_size_medium">Vừa · 4×1</string>
+    <string name="widget_size_large">Lớn · 4×2</string>
+    <string name="widget_preview_hint">Để đổi cỡ, nhấn giữ widget trên màn hình chính rồi kéo viền.</string>
+    <string name="widget_preview_unavailable">Không thể hiển thị bản xem trước. Bạn vẫn có thể thêm widget vào màn hình chính.</string>
+    <string name="widget_hint_large">Chạm vào từ để học. Chạm vào thanh tiến độ để xem thống kê hôm nay.</string>
+    <string name="widget_hint_medium">Chạm vào từ để học. Khi đã giữ chuỗi, chạm vào ngọn lửa để xem lịch.</string>
+    <string name="widget_hint_small">Chạm vào từ để xem danh sách từ vựng hôm nay.</string>
+    <string name="widget_sample_word">snow</string>
+    <string name="widget_sample_ipa">/snoʊ/</string>
+    <string name="widget_sample_meaning">tuyết</string>
+
+    <style name="DailyWidgetText" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="DailyWidgetText.Word">
+        <item name="android:fontFamily">sans-serif-black</item>
+        <item name="android:letterSpacing">-0.025</item>
+        <item name="android:textSize">34sp</item>
+        <item name="android:text">@string/widget_sample_word</item>
+    </style>
+
+    <style name="DailyWidgetText.Ipa">
+        <item name="android:textColor">#DAE8FF</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:text">@string/widget_sample_ipa</item>
+    </style>
+
+    <style name="DailyWidgetText.Meaning">
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:text">@string/widget_sample_meaning</item>
+    </style>
+
+    <style name="DailyWidgetText.Streak">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:text">@string/widget_keep</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="WidgetSizeOption" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:button">@null</item>
+        <item name="buttonCompat">@null</item>
+        <item name="android:background">@drawable/bg_widget_size_option</item>
+        <item name="android:gravity">center</item>
+        <item name="android:padding">2dp</item>
+        <item name="android:textColor">@color/widget_size_text</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <string name="widget_sample_streak">1 ngày</string>
+    <string name="widget_sample_minutes">3 / 5 phút</string>
+    <style name="WidgetColorOption" parent="WidgetSizeOption">
+        <item name="android:drawablePadding">4dp</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:background">@drawable/bg_widget_color_option</item>
+    </style>
+</resources>
