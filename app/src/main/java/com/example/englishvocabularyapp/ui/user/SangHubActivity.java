@@ -86,19 +86,23 @@ public class SangHubActivity extends AppCompatActivity {
             binding.tvExamBest.setText("—");
             return;
         }
-        int latest = -1;
-        int best = -1;
+        int passed = 0;
+        int valid = 0;
+        int sum = 0;
         for (int i = 0; i < total; i++) {
             JSONObject record = history.optJSONObject(i);
             if (record == null) continue;
             int percent = extractPercent(record);
             if (percent >= 0) {
-                latest = percent;
-                if (percent > best) best = percent;
+                sum += percent;
+                valid++;
+                int threshold = record.optInt("threshold", 80);
+                boolean isPassed = record.optBoolean("passed", percent >= threshold);
+                if (isPassed) passed++;
             }
         }
-        binding.tvExamLatest.setText(latest >= 0 ? latest + "%" : "—");
-        binding.tvExamBest.setText(best >= 0 ? best + "%" : "—");
+        binding.tvExamLatest.setText(valid > 0 ? (passed * 100 / valid) + "%" : "—");
+        binding.tvExamBest.setText(valid > 0 ? (sum / valid) + "%" : "—");
     }
 
     private static int extractPercent(JSONObject record) {

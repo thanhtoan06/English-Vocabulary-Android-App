@@ -134,10 +134,7 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void showAppInfoDialog() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.app_name)
-                .setMessage("Phiên bản: 1.0\n\nHọc từ vựng tiếng Anh bằng thẻ ghi nhớ và ôn tập theo lịch.")
-                .setPositiveButton("Đóng", null)
-                .show();
+        AppConfirmDialog.showInfo(this, getString(R.string.app_name),
+                "Phiên bản: 1.0\n\nHọc từ vựng tiếng Anh bằng thẻ ghi nhớ và ôn tập theo lịch.");
     }
 }

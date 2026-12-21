@@ -72,12 +72,8 @@ final class CatalogEditor {
         String message = "Xóa chủ đề “" + catalog.topics.get(id) + "”"
                 + (count == 0 ? "" : " và toàn bộ " + count + " từ trong chủ đề")
                 + "? Thao tác này không thể hoàn tác.";
-        new MaterialAlertDialogBuilder(activity)
-                .setTitle("Xóa chủ đề")
-                .setMessage(message)
-                .setNegativeButton(R.string.catalog_cancel, null)
-                .setPositiveButton(R.string.catalog_delete,
-                        (dialog, which) -> saveHandler.save(next, editor, null))
-                .show();
+        com.example.englishvocabularyapp.ui.user.AppConfirmDialog.show(activity,
+                "Xóa chủ đề", message, activity.getString(R.string.catalog_delete),
+                () -> saveHandler.save(next, editor, null));
     }
 }

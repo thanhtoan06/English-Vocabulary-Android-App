@@ -1,11 +1,18 @@
 package com.example.englishvocabularyapp.ui.user;
 
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
 import com.example.englishvocabularyapp.R;
+import com.google.android.material.card.MaterialCardView;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -73,29 +80,110 @@ final class SangExamReview {
 
     private void render(SangActivity screen, int number) {
         boolean skipped = answer.trim().isEmpty();
-        int accent = correct ? R.color.secondary : R.color.error;
-        LinearLayout card = screen.section(screen.getString(R.string.sang_review_question_number, number),
-                correct ? R.color.secondary_light : R.color.rose);
+        int accent = correct ? 0xFF087960 : skipped ? 0xFF66748D : 0xFFBC3045;
+        int pillBg = correct ? 0xFFE8F7F2 : skipped ? 0xFFF1F4F9 : 0xFFFFE9EF;
+        int pillStroke = correct ? 0xFFC6E8DC : skipped ? 0xFFE2E8F4 : 0xFFF5CBD2;
+
+        MaterialCardView card = new MaterialCardView(screen);
+        card.setCardBackgroundColor(screen.getColor(R.color.surface));
+        card.setStrokeColor(correct ? 0xFFCFEAE0 : skipped ? 0xFFE2E8F4 : 0xFFF4D3D9);
+        card.setStrokeWidth(screen.dp(1));
+        card.setRadius(screen.dp(18));
+        card.setCardElevation(0f);
+
+        LinearLayout content = new LinearLayout(screen);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(screen.dp(15), screen.dp(14), screen.dp(15), screen.dp(14));
+
+        LinearLayout header = new LinearLayout(screen);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView qNumber = new TextView(screen);
+        qNumber.setText(screen.getString(R.string.sang_review_question_number, number));
+        qNumber.setTextSize(14.5f);
+        qNumber.setTypeface(null, Typeface.BOLD);
+        qNumber.setTextColor(screen.getColor(R.color.text_primary));
+        header.addView(qNumber, new LinearLayout.LayoutParams(0, -2, 1));
+
         int status = correct ? R.string.sang_review_right
                 : skipped ? R.string.sang_review_skipped : R.string.sang_review_wrong;
-        screen.badge(card, screen.getString(status), correct ? R.drawable.bg_mint : R.drawable.bg_pill_error, accent);
-        if (!instruction.isEmpty()) screen.text(card, instruction);
-        field(screen, card, R.string.sang_review_prompt, question, R.color.text_primary);
-        field(screen, card, R.string.sang_review_your_answer,
-                skipped ? screen.getString(R.string.sang_review_no_answer) : answer, accent);
-        if (!correctAnswer.isEmpty()) {
-            field(screen, card, R.string.sang_review_correct_answer, correctAnswer, R.color.secondary);
+        TextView badge = new TextView(screen);
+        badge.setText(screen.getString(status));
+        badge.setTextSize(11.5f);
+        badge.setTypeface(null, Typeface.BOLD);
+        badge.setTextColor(accent);
+        badge.setBackground(pill(screen, pillBg, pillStroke, 10));
+        badge.setPadding(screen.dp(10), screen.dp(4), screen.dp(10), screen.dp(4));
+        header.addView(badge, new LinearLayout.LayoutParams(-2, -2));
+        content.addView(header, new LinearLayout.LayoutParams(-1, -2));
+
+        if (!instruction.isEmpty()) {
+            TextView inst = new TextView(screen);
+            inst.setText(instruction);
+            inst.setTextSize(12);
+            inst.setTextColor(screen.getColor(R.color.text_secondary));
+            LinearLayout.LayoutParams instParams = new LinearLayout.LayoutParams(-1, -2);
+            instParams.topMargin = screen.dp(6);
+            content.addView(inst, instParams);
         }
+
+        TextView promptBox = new TextView(screen);
+        promptBox.setText(question);
+        promptBox.setTextSize(15);
+        promptBox.setTypeface(null, Typeface.BOLD);
+        promptBox.setTextColor(screen.getColor(R.color.text_primary));
+        promptBox.setBackground(pill(screen, 0xFFF7F9FC, 0xFFE8EDF5, 12));
+        promptBox.setPadding(screen.dp(12), screen.dp(10), screen.dp(12), screen.dp(10));
+        LinearLayout.LayoutParams promptParams = new LinearLayout.LayoutParams(-1, -2);
+        promptParams.topMargin = screen.dp(8);
+        content.addView(promptBox, promptParams);
+
+        addField(screen, content, screen.getString(R.string.sang_review_your_answer),
+                skipped ? screen.getString(R.string.sang_review_no_answer) : answer, accent);
+
+        if (!correct && !correctAnswer.isEmpty()) {
+            addField(screen, content, screen.getString(R.string.sang_review_correct_answer),
+                    correctAnswer, 0xFF087960);
+        }
+
+        card.addView(content, new ViewGroup.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(-1, -2);
+        cardParams.bottomMargin = screen.dp(10);
+        screen.body.addView(card, cardParams);
     }
 
-    private static void field(SangActivity screen, LinearLayout card, int label, String value, int color) {
-        TextView caption = screen.text(card, screen.getString(label));
-        caption.setTextSize(13);
+    private static void addField(SangActivity screen, LinearLayout parent,
+            String label, String value, int valueColor) {
+        LinearLayout row = new LinearLayout(screen);
+        row.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(-1, -2);
+        rowParams.topMargin = screen.dp(10);
+
+        TextView caption = new TextView(screen);
+        caption.setText(label);
+        caption.setTextSize(11.5f);
         caption.setTypeface(null, Typeface.BOLD);
-        caption.setPadding(0, screen.dp(12), 0, 0);
-        TextView content = screen.text(card, value);
-        content.setTextColor(screen.getColor(color));
+        caption.setTextColor(screen.getColor(R.color.text_secondary));
+        row.addView(caption, new LinearLayout.LayoutParams(-1, -2));
+
+        TextView content = new TextView(screen);
+        content.setText(value);
+        content.setTextSize(14);
         content.setTypeface(null, Typeface.BOLD);
-        content.setPadding(0, screen.dp(3), 0, screen.dp(3));
+        content.setTextColor(valueColor);
+        LinearLayout.LayoutParams contentParams = new LinearLayout.LayoutParams(-1, -2);
+        contentParams.topMargin = screen.dp(2);
+        row.addView(content, contentParams);
+
+        parent.addView(row, rowParams);
+    }
+
+    private static GradientDrawable pill(SangActivity screen, int fill, int stroke, int radiusDp) {
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(fill);
+        bg.setCornerRadius(screen.dp(radiusDp));
+        bg.setStroke(screen.dp(1), stroke);
+        return bg;
     }
 }

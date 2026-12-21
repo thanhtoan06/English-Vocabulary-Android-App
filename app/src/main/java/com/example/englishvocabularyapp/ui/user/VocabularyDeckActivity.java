@@ -170,13 +170,12 @@ public class VocabularyDeckActivity extends AppCompatActivity {
     }
 
     private void chooseSort() {
-        new MaterialAlertDialogBuilder(this).setTitle(R.string.deck_sort_words)
-                .setSingleChoiceItems(new String[]{getString(R.string.deck_sort_default),
-                        getString(R.string.deck_sort_due)}, sortByDue ? 1 : 0, (dialog, which) -> {
-                    sortByDue = which == 1;
+        AppListDialog.show(this, getString(R.string.deck_sort_words),
+                new String[]{getString(R.string.deck_sort_default),
+                        getString(R.string.deck_sort_due)}, position -> {
+                    sortByDue = position == 1;
                     applyWordFilter();
-                    dialog.dismiss();
-                }).setNegativeButton(R.string.catalog_cancel, null).show();
+                });
     }
 
     private void chooseCopyWords() {
@@ -188,20 +187,14 @@ public class VocabularyDeckActivity extends AppCompatActivity {
             Word word = candidates.get(i);
             labels[i] = word.english + " · " + word.meaning;
         }
-        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.deck_copy_select)
-                .setMultiChoiceItems(labels, checked, (shown, which, selected) -> checked[which] = selected)
-                .setNegativeButton(R.string.catalog_cancel, null)
-                .setPositiveButton(R.string.deck_copy_confirm, null).show();
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
-            List<Word> selected = new ArrayList<>();
-            for (int i = 0; i < checked.length; i++) if (checked[i]) selected.add(candidates.get(i));
-            if (selected.isEmpty()) {
+        AppListDialog.showMulti(this, getString(R.string.deck_copy_select), labels, checked, selectedFlags -> {
+            List<Word> selectedWords = new ArrayList<>();
+            for (int i = 0; i < selectedFlags.length; i++) if (selectedFlags[i]) selectedWords.add(candidates.get(i));
+            if (selectedWords.isEmpty()) {
                 Toast.makeText(this, R.string.deck_copy_empty, Toast.LENGTH_SHORT).show();
                 return;
             }
-            dialog.dismiss();
-            chooseCopyTarget(selected);
+            chooseCopyTarget(selectedWords);
         });
     }
 
@@ -212,16 +205,16 @@ public class VocabularyDeckActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.deck_copy_no_target, Toast.LENGTH_LONG).show();
             return;
         }
-        new MaterialAlertDialogBuilder(this).setTitle(R.string.deck_copy_target)
-                .setItems(targets.toArray(new String[0]), (dialog, which) -> {
+        AppListDialog.show(this, getString(R.string.deck_copy_target),
+                targets.toArray(new String[0]), position -> {
                     try {
-                        int added = store.copyWordsToDeck(deckName, targets.get(which), selected);
+                        int added = store.copyWordsToDeck(deckName, targets.get(position), selected);
                         Toast.makeText(this, getString(R.string.deck_copy_result,
                                 added, selected.size() - added), Toast.LENGTH_LONG).show();
                     } catch (IOException error) {
                         Toast.makeText(this, error.getMessage(), Toast.LENGTH_LONG).show();
                     }
-                }).setNegativeButton(R.string.catalog_cancel, null).show();
+                });
     }
 
     @Override
@@ -237,15 +230,12 @@ public class VocabularyDeckActivity extends AppCompatActivity {
 
     private void confirmRemoveWord(Word word) {
         String key = VocabularyStore.deckKey(deckName);
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.vocabulary_remove_word_title)
-                .setMessage(getString(R.string.vocabulary_remove_word_message, word.english))
-                .setNegativeButton(R.string.catalog_cancel, null)
-                .setPositiveButton(R.string.catalog_delete, (dialog, which) -> {
+        AppConfirmDialog.show(this, getString(R.string.vocabulary_remove_word_title),
+                getString(R.string.vocabulary_remove_word_message, word.english),
+                getString(R.string.catalog_delete), () -> {
                     store.setSaved(key, word, false);
                     render();
-                })
-                .show();
+                });
     }
 
     private void openWord(Word word) {
@@ -310,14 +300,11 @@ public class VocabularyDeckActivity extends AppCompatActivity {
     }
 
     private void confirmDelete() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.vocabulary_deck_delete_title)
-                .setMessage(getString(R.string.vocabulary_deck_delete_message, deckName))
-                .setNegativeButton(R.string.catalog_cancel, null)
-                .setPositiveButton(R.string.catalog_delete, (dialog, which) -> {
+        AppConfirmDialog.show(this, getString(R.string.vocabulary_deck_delete_title),
+                getString(R.string.vocabulary_deck_delete_message, deckName),
+                getString(R.string.catalog_delete), () -> {
                     store.deleteDeck(deckName);
                     finish();
-                })
-                .show();
+                });
     }
 }

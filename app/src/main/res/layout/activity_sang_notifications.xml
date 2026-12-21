@@ -41,15 +41,28 @@
             android:accessibilityHeading="true"
             android:text="@string/notifications_title" />
 
-        <ImageButton
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnReminderSettings"
-            android:layout_width="48dp"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
             android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:layout_marginEnd="2dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="48dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text="Hẹn lịch học"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            android:textStyle="bold"
             android:contentDescription="@string/reminders_title"
-            android:src="@drawable/ic_exam_history"
-            android:stateListAnimator="@animator/press_feedback"
-            app:tint="@color/white" />
+            app:icon="@drawable/ic_calendar"
+            app:iconGravity="textStart"
+            app:iconPadding="4dp"
+            app:iconSize="18dp"
+            app:iconTint="@color/white" />
 
         <ImageButton
             android:id="@+id/btnClearAll"

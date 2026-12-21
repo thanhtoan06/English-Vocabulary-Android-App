@@ -39,15 +39,12 @@
             android:textSize="12.5sp" />
     </LinearLayout>
 
-    <CheckBox
+    <ImageView
         android:id="@+id/sangPickerCheck"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
         android:layout_marginStart="8dp"
-        android:buttonTint="#3453C6"
-        android:clickable="false"
-        android:focusable="false"
-        android:focusableInTouchMode="false"
-        android:minWidth="0dp"
-        android:minHeight="0dp" />
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/ic_checkbox_unchecked" />
 </LinearLayout>

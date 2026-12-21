@@ -239,11 +239,16 @@ public class AdminHomeActivity extends AppCompatActivity {
     }
 
     private void logout() {
-        FirebaseManager.getInstance().getAuth().signOut();
-        Intent intent = new Intent(this, LoginActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
-        finish();
+        com.example.englishvocabularyapp.ui.user.AppConfirmDialog.show(this,
+                getString(R.string.admin_profile_logout_title),
+                getString(R.string.admin_profile_logout_message),
+                getString(R.string.btn_logout), () -> {
+                    FirebaseManager.getInstance().getAuth().signOut();
+                    Intent intent = new Intent(this, LoginActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    finish();
+                });
     }
 
     @Override

@@ -282,14 +282,11 @@ public class VocabularySourcesActivity extends AppCompatActivity {
         if (row == null || !row.isSource()) return;
         int limit = examWordLimit;
         VocabularyWordSelection.showWords(this, row.title, row.words, chosenWords, limit, selection -> {
-            chosenWords.clear();
+            for (Word word : row.words) chosenWords.remove(word.id);
             chosenWords.addAll(selection);
-            if (!practice && examWordLimit == 0) {
-                int inRow = VocabularyWordSelection.count(row.words, chosenWords);
-                if (inRow == chosenWords.size()) selectedKeys.clear();
-                if (inRow > 0) selectedKeys.add(row.key);
-                else selectedKeys.remove(row.key);
-            }
+            int inRow = VocabularyWordSelection.count(row.words, chosenWords);
+            if (inRow > 0) selectedKeys.add(row.key);
+            else selectedKeys.remove(row.key);
             adapter.notifyDataSetChanged();
             updateSelection();
         });
@@ -468,13 +465,15 @@ public class VocabularySourcesActivity extends AppCompatActivity {
                 item = (ItemSourceChoiceBinding) convertView.getTag();
             }
             int chosen = VocabularyWordSelection.count(row.words, chosenWords);
-            boolean checked = chosen > 0;
+            boolean checked = selectedKeys.contains(row.key);
             item.tvSourceTitle.setText(row.title);
             item.tvSourceMeta.setText(getString(R.string.sang_source_row_count, chosen, row.words.size()));
             item.sourceIcon.setImageResource(row.icon);
             item.sourceIcon.setBackgroundResource(row.iconBackground);
             item.sourceIcon.setColorFilter(getColor(row.iconTint));
-            item.checkSource.setChecked(checked);
+            item.checkSource.setImageResource(checked
+                    ? R.drawable.ic_checkbox_checked
+                    : R.drawable.ic_checkbox_unchecked);
             item.getRoot().setBackgroundResource(
                     checked ? R.drawable.bg_source_selected : R.drawable.bg_surface);
             ViewCompat.setStateDescription(item.getRoot(), getString(

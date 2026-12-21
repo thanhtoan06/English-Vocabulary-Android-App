@@ -317,9 +317,7 @@ public class VocabularyWordDetailActivity extends AppCompatActivity {
             boolean exists = store.isSaved(VocabularyStore.deckKey(deck), word);
             labels[i] = exists ? deck + " (Đã có)" : deck;
         }
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.word_detail_choose_deck)
-                .setItems(labels, (dialog, position) -> {
+        AppListDialog.show(this, getString(R.string.word_detail_choose_deck), labels, position -> {
                     String deck = decks.get(position);
                     if (!store.decks().contains(deck)) {
                         Toast.makeText(this, R.string.word_detail_deck_missing, Toast.LENGTH_SHORT).show();
@@ -337,8 +335,7 @@ public class VocabularyWordDetailActivity extends AppCompatActivity {
                     }
                     Toast.makeText(this, getString(R.string.word_detail_added_to_deck, deck),
                             Toast.LENGTH_SHORT).show();
-                })
-                .show();
+                });
     }
 
     private void editPersonalWord() {
@@ -348,15 +345,12 @@ public class VocabularyWordDetailActivity extends AppCompatActivity {
 
     private void confirmRemoveFromDeck() {
         if (deckKey == null || word == null || store == null) return;
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.vocabulary_remove_word_title)
-                .setMessage(getString(R.string.vocabulary_remove_word_message, word.english))
-                .setNegativeButton(R.string.catalog_cancel, null)
-                .setPositiveButton(R.string.catalog_delete, (dialog, which) -> {
+        AppConfirmDialog.show(this, getString(R.string.vocabulary_remove_word_title),
+                getString(R.string.vocabulary_remove_word_message, word.english),
+                getString(R.string.catalog_delete), () -> {
                     store.data.remove(changed);
                     store.setSaved(deckKey, word, false);
                     finish();
-                })
-                .show();
+                });
     }
 }

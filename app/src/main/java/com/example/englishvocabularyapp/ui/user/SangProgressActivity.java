@@ -22,6 +22,7 @@ import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.progressindicator.CircularProgressIndicator;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.ListenerRegistration;
 
@@ -586,7 +587,7 @@ public class SangProgressActivity extends SangActivity {
         container.addView(monthCol, colLayout);
         container.addView(yearCol, new LinearLayout.LayoutParams(0, -2, 1));
 
-        new AlertDialog.Builder(this)
+        new MaterialAlertDialogBuilder(this)
                 .setTitle("Chọn tháng và năm")
                 .setView(container)
                 .setNegativeButton("Hủy", null)
@@ -714,14 +715,16 @@ public class SangProgressActivity extends SangActivity {
                 R.drawable.ic_practice_listen,
                 R.drawable.ic_practice_match
         };
+        int[] iconColors = {0xFF4845CE, 0xFF087960, 0xFFA85B06, 0xFF3453C6, 0xFFBC3045};
+        int[] iconBgs = {0xFFEDF2FF, 0xFFE8F7F2, 0xFFFFF5E1, 0xFFEDF2FF, 0xFFFFE9EF};
         for (int i = 0; i < modes.length; i++) {
             accuracyRow(section, modes[i], icons[i], accuracy.correct[i], accuracy.totals[i],
-                    accuracy.percent(i));
+                    accuracy.percent(i), iconColors[i], iconBgs[i]);
         }
     }
 
     private void accuracyRow(LinearLayout parent, String label, int iconRes,
-            long correct, long total, int percent) {
+            long correct, long total, int percent, int iconColor, int iconBg) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -731,23 +734,12 @@ public class SangProgressActivity extends SangActivity {
         LinearLayout.LayoutParams rowLayout = new LinearLayout.LayoutParams(-1, -2);
         rowLayout.topMargin = dp(8);
 
-        int tintRes;
-        int tintBg;
         if (total == 0) {
-            tintRes = R.color.stats_muted;
-            tintBg = 0xFFF1F4F9;
-        } else if (percent >= 80) {
-            tintRes = R.color.stats_cyan;
-            tintBg = 0xFFEDF7F4;
-        } else if (percent >= 50) {
-            tintRes = R.color.header_background;
-            tintBg = 0xFFF1F4FC;
-        } else {
-            tintRes = R.color.stats_warning;
-            tintBg = 0xFFFDF5EB;
+            iconColor = getColor(R.color.stats_muted);
+            iconBg = 0xFFF1F4F9;
         }
 
-        ImageView icon = iconBadge(iconRes, getColor(tintRes), tintBg, 38, 10);
+        ImageView icon = iconBadge(iconRes, iconColor, iconBg, 38, 10);
         row.addView(icon, new LinearLayout.LayoutParams(dp(38), dp(38)));
 
         LinearLayout content = new LinearLayout(this);
@@ -760,9 +752,9 @@ public class SangProgressActivity extends SangActivity {
         TextView name = dashboardText(heading, label, 13.5f, R.color.stats_text, true);
         name.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
         TextView badge = dashboardText(heading, total == 0 ? "—" : percent + "%",
-                12, tintRes, true);
+                12, iconColor, true);
         badge.setPadding(dp(8), dp(3), dp(8), dp(3));
-        badge.setBackground(roundedBackground(tintBg, 0x00000000, 10));
+        badge.setBackground(roundedBackground(iconBg, 0x00000000, 10));
         content.addView(heading, new LinearLayout.LayoutParams(-1, -2));
 
         TextView detail = dashboardText(content, total == 0 ? "Chưa có dữ liệu"
@@ -773,7 +765,7 @@ public class SangProgressActivity extends SangActivity {
 
         if (total > 0) {
             LinearProgressIndicator bar = new LinearProgressIndicator(this);
-            bar.setIndicatorColor(getColor(tintRes));
+            bar.setIndicatorColor(iconColor);
             bar.setTrackColor(getColor(R.color.stats_border));
             bar.setTrackCornerRadius(dp(4));
             bar.setTrackThickness(dp(7));

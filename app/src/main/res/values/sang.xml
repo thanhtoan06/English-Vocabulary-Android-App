@@ -91,7 +91,7 @@
     <string name="sang_exam_not_submitted">Bài kiểm tra này chưa được nộp.</string>
     <string name="sang_exam_leave">Rời bài</string>
     <string name="sang_exam_resume">Tiếp tục làm bài</string>
-    <string name="sang_exam_retry">Làm bài kiểm tra khác</string>
+    <string name="sang_exam_retry">Làm lại</string>
     <string name="sang_exam_open_history">Xem lịch sử kiểm tra</string>
     <string name="sang_exam_empty_history_title">Chưa có bài kiểm tra</string>
     <string name="sang_exam_empty_history_description">Kết quả và đáp án sẽ xuất hiện ở đây sau khi bạn nộp bài kiểm tra.</string>

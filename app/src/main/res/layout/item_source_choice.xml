@@ -49,13 +49,12 @@
             tools:text="24 từ" />
     </LinearLayout>
 
-    <com.google.android.material.checkbox.MaterialCheckBox
+    <ImageView
         android:id="@+id/checkSource"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
         android:layout_marginStart="8dp"
-        android:clickable="false"
-        android:focusable="false"
         android:importantForAccessibility="no"
-        app:buttonTint="@color/primary" />
+        android:scaleType="fitXY"
+        android:src="@drawable/ic_checkbox_unchecked" />
 </LinearLayout>

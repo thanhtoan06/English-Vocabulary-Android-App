@@ -1,6 +1,5 @@
 package com.example.englishvocabularyapp.ui.user;
 
-import android.app.AlertDialog;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.widget.LinearLayout;
@@ -12,6 +11,7 @@ import com.example.englishvocabularyapp.utils.Constants;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.Calendar;
 import java.util.HashMap;
@@ -237,7 +237,7 @@ public class StreakActivity extends SangActivity {
         pickers.setPadding(dp(16), dp(8), dp(16), dp(8));
         pickers.addView(monthPicker, new LinearLayout.LayoutParams(0, dp(160), 1f));
         pickers.addView(yearPicker, new LinearLayout.LayoutParams(0, dp(160), 1f));
-        new AlertDialog.Builder(this)
+        new MaterialAlertDialogBuilder(this)
                 .setTitle("Chọn tháng")
                 .setView(pickers)
                 .setNegativeButton("Hủy", null)
