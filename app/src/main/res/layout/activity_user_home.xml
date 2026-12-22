@@ -138,7 +138,7 @@
                 android:textSize="10sp"
                 android:textStyle="bold"
                 android:visibility="gone"
-                tools:text="3"
+                tools:text="-"
                 tools:visibility="visible" />
         </FrameLayout>
     </LinearLayout>
@@ -223,7 +223,7 @@
                                 android:textSize="11sp"
                                 android:textStyle="bold"
                                 android:visibility="gone"
-                                tools:text="2 quá hạn"
+                                tools:text="-"
                                 tools:visibility="visible" />
                         </LinearLayout>
 
@@ -321,7 +321,7 @@
                                 android:includeFontPadding="false"
                                 android:textColor="#103B37"
                                 android:textSize="28sp"
-                                tools:text="5:00" />
+                                tools:text="-" />
 
                             <TextView
                                 android:id="@+id/tvGoalLimit"
@@ -331,7 +331,7 @@
                                 android:fontFamily="sans-serif-medium"
                                 android:textColor="#36695F"
                                 android:textSize="15sp"
-                                tools:text="/ 5 phút" />
+                                tools:text="-" />
                         </LinearLayout>
 
                         <TextView
@@ -378,7 +378,7 @@
                             app:autoSizeMaxTextSize="17sp"
                             app:autoSizeMinTextSize="10sp"
                             app:autoSizeTextType="uniform"
-                            tools:text="100%" />
+                            tools:text="-" />
 
                         <ImageView
                             android:id="@+id/ivGoalComplete"
@@ -458,7 +458,7 @@
                                 android:text="@string/choose_first_deck"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="13sp"
-                                tools:text="Thẻ 1 / 2 · apple" />
+                                tools:text="-" />
                         </LinearLayout>
 
                         <ImageView
@@ -497,7 +497,7 @@
                             android:textColor="@color/header_background"
                             android:textSize="13sp"
                             android:textStyle="bold"
-                            tools:text="50%" />
+                            tools:text="-" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -520,7 +520,7 @@
                     android:textSize="12sp"
                     android:textStyle="bold"
                     android:visibility="gone"
-                    tools:text="Ngày 9"
+                    tools:text="-"
                     tools:visibility="visible" />
             </LinearLayout>
 
@@ -551,7 +551,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="10dp"
                             android:layout_weight="1"
-                            android:drawableStart="@drawable/bg_sang_widget_dot"
+                            android:drawableStart="@drawable/bg_word_widget_dot"
                             android:drawablePadding="8dp"
                             android:ellipsize="end"
                             android:gravity="center_vertical"
@@ -638,7 +638,7 @@
                                     android:layout_marginTop="2dp"
                                     android:textColor="#E0E7FF"
                                     android:textSize="15sp"
-                                    tools:text="/snoʊ/" />
+                                    tools:text="Word details" />
 
                                 <TextView
                                     android:id="@+id/tvWotdMeaning"
@@ -685,7 +685,7 @@
                         android:textColor="@color/white"
                         android:textSize="14sp"
                         android:textStyle="bold"
-                        tools:text="Xem tất cả 10 từ hôm nay" />
+                        tools:text="-" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -733,7 +733,7 @@
                             style="@style/HomeStatValue"
                             android:text="@string/placeholder_value"
                             android:textColor="#854006"
-                            tools:text="44" />
+                            tools:text="-" />
 
                         <TextView
                             style="@style/HomeStatLabel"
@@ -769,7 +769,7 @@
                             style="@style/HomeStatValue"
                             android:text="@string/placeholder_value"
                             android:textColor="#3534A4"
-                            tools:text="14" />
+                            tools:text="-" />
 
                         <TextView
                             style="@style/HomeStatLabel"
@@ -805,7 +805,7 @@
                             style="@style/HomeStatValue"
                             android:text="@string/placeholder_percent"
                             android:textColor="#04644C"
-                            tools:text="82%" />
+                            tools:text="-" />
 
                         <TextView
                             style="@style/HomeStatLabel"

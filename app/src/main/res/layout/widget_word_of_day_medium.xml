@@ -1,0 +1,52 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetWordCard"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_word_widget_card"
+    android:orientation="horizontal"
+    android:baselineAligned="false"
+    android:gravity="center_vertical"
+    android:paddingStart="16dp"
+    android:paddingEnd="7dp">
+
+    <include
+        layout="@layout/widget_word_details"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:id="@+id/widgetStreakBadge"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_marginStart="5dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/bg_widget_stats"
+        android:gravity="center"
+        android:minWidth="90dp"
+        android:orientation="vertical"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp">
+
+        <ImageView
+            android:id="@+id/widgetFlame"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_widget_flame" />
+
+        <TextView
+            android:id="@+id/widgetStreak"
+            style="@style/DailyWidgetText.Streak" />
+
+        <TextView
+            android:id="@+id/widgetStreakDetail"
+            style="@style/DailyWidgetText"
+            android:layout_width="wrap_content"
+            android:layout_marginTop="1dp"
+            android:text="@string/widget_sample_streak"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp" />
+    </LinearLayout>
+</LinearLayout>

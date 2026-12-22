@@ -37,8 +37,8 @@ public final class DailyGoalReminderWorker extends Worker {
         }
 
         Context context = getApplicationContext();
-        SharedPreferences settings = SangReminderReceiver.settings(context);
-        if (!isReminderEnabled(settings, uid) || !SangReminderReceiver.canDeliver(context)) {
+        SharedPreferences settings = StudyReminderReceiver.settings(context);
+        if (!isReminderEnabled(settings, uid) || !StudyReminderReceiver.canDeliver(context)) {
             return Result.success();
         }
 
@@ -69,8 +69,8 @@ public final class DailyGoalReminderWorker extends Worker {
             }
             boolean alreadyCompleted = Boolean.TRUE.equals(daily.getBoolean("goalMet"))
                     || studiedMillis >= goal * 60000L;
-            if (!alreadyCompleted && SangReminderReceiver.canDeliver(context)) {
-                SangReminderReceiver.notifyReminder(context);
+            if (!alreadyCompleted && StudyReminderReceiver.canDeliver(context)) {
+                StudyReminderReceiver.notifyReminder(context);
             }
             return Result.success();
         } catch (InterruptedException error) {

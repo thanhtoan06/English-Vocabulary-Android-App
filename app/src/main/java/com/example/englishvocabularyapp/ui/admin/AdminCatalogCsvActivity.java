@@ -74,7 +74,7 @@ public class AdminCatalogCsvActivity extends AppCompatActivity {
         });
 
         repository = new CatalogRepository(this);
-        binding.tvDescription.setText(getString(R.string.admin_csv_description, CatalogImport.HEADER));
+        binding.tvDescription.setText(getString(R.string.admin_csv_description));
         binding.btnBack.setOnClickListener(v -> finish());
         binding.btnImport.setOnClickListener(v -> confirmImport());
         binding.btnExport.setOnClickListener(v -> exportPicker.launch("kho-tu-vung-mau.csv"));

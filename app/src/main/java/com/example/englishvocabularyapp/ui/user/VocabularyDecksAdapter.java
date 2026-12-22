@@ -10,7 +10,6 @@ import androidx.annotation.NonNull;
 
 import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.catalog.LearningCatalog;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
 import java.util.function.Consumer;

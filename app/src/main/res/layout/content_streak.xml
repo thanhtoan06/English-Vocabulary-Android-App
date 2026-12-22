@@ -50,7 +50,7 @@
                     app:autoSizeMinTextSize="18sp"
                     app:autoSizeStepGranularity="1sp"
                     app:autoSizeTextType="uniform"
-                    tools:text="12 ngày" />
+                    tools:text="-" />
 
                 <TextView
                     android:id="@+id/record"
@@ -62,7 +62,7 @@
                     android:gravity="center_vertical"
                     android:textColor="@color/white"
                     android:textSize="13sp"
-                    tools:text="Kỷ lục · 24 ngày" />
+                    tools:text="-" />
             </LinearLayout>
 
             <ImageView
@@ -132,7 +132,7 @@
                         android:textColor="@color/text_primary"
                         android:textSize="19sp"
                         android:textStyle="bold"
-                        tools:text="Tháng 12, 2026" />
+                        tools:text="-" />
                 </FrameLayout>
 
                 <ImageButton
@@ -166,7 +166,7 @@
                 android:gravity="center_vertical"
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp"
-                tools:text="10 ngày đạt mục tiêu" />
+                tools:text="-" />
 
             <com.example.englishvocabularyapp.ui.user.StreakCalendarView
                 android:id="@+id/calendar"

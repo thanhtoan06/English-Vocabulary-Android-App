@@ -9,7 +9,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.ArrayAdapter;
-import android.widget.CheckBox;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -36,16 +35,16 @@ final class VocabularyWordSelection {
     static void showWords(androidx.appcompat.app.AppCompatActivity activity, String title,
             List<Word> words, Set<String> initial, int target, Consumer<Set<String>> onApply) {
         Set<String> selected = new LinkedHashSet<>(initial);
-        View root = activity.getLayoutInflater().inflate(R.layout.dialog_sang_pick_words, null);
-        TextView titleView = root.findViewById(R.id.sangPickerTitle);
+        View root = activity.getLayoutInflater().inflate(R.layout.dialog_learning_pick_words, null);
+        TextView titleView = root.findViewById(R.id.sectionPickerTitle);
         titleView.setText(title);
-        ListView list = root.findViewById(R.id.sangPickerList);
-        TextInputEditText search = root.findViewById(R.id.sangPickerSearch);
-        TextView count = root.findViewById(R.id.sangPickerCount);
-        View all = root.findViewById(R.id.sangPickerAll);
-        MaterialButton randomButton = root.findViewById(R.id.sangPickerRandom);
-        View cancelButton = root.findViewById(R.id.sangPickerCancel);
-        View doneButton = root.findViewById(R.id.sangPickerDone);
+        ListView list = root.findViewById(R.id.sectionPickerList);
+        TextInputEditText search = root.findViewById(R.id.sectionPickerSearch);
+        TextView count = root.findViewById(R.id.sectionPickerCount);
+        View all = root.findViewById(R.id.sectionPickerAll);
+        MaterialButton randomButton = root.findViewById(R.id.sectionPickerRandom);
+        View cancelButton = root.findViewById(R.id.sectionPickerCancel);
+        View doneButton = root.findViewById(R.id.sectionPickerDone);
         randomButton.setVisibility(View.VISIBLE);
 
         Runnable updateCount = () -> {
@@ -57,7 +56,7 @@ final class VocabularyWordSelection {
                     : inDeck + "/" + words.size() + " từ");
             boolean isFull = target > 0 && selected.size() >= target;
             count.setBackgroundResource(isFull
-                    ? R.drawable.bg_sang_widget_ipa_pill : R.drawable.bg_sang_widget_icon_blue);
+                    ? R.drawable.bg_word_widget_ipa_pill : R.drawable.bg_word_widget_icon_blue);
             count.setTextColor(activity.getColor(isFull ? R.color.secondary : R.color.header_background));
             all.setEnabled(available > 0 && available <= remaining);
             all.setAlpha(all.isEnabled() ? 1f : 0.45f);
@@ -69,51 +68,51 @@ final class VocabularyWordSelection {
         };
 
         ArrayAdapter<Word> adapter = new ArrayAdapter<Word>(activity,
-                R.layout.item_sang_picker_word, new ArrayList<>(words)) {
+                R.layout.item_learning_picker_word, new ArrayList<>(words)) {
             @Override public View getView(int position, View recycled, ViewGroup parent) {
                 View row = recycled == null ? LayoutInflater.from(activity)
-                        .inflate(R.layout.item_sang_picker_word, parent, false) : recycled;
+                        .inflate(R.layout.item_learning_picker_word, parent, false) : recycled;
                 Word word = getItem(position);
                 if (word != null) {
                     boolean isChecked = selected.contains(word.id);
-                    TextView wordText = row.findViewById(R.id.sangPickerWord);
-                    TextView meaningText = row.findViewById(R.id.sangPickerMeaning);
-                    android.widget.ImageView checkBox = row.findViewById(R.id.sangPickerCheck);
-                    View rowRoot = row.findViewById(R.id.sangPickerRowRoot);
+                    TextView wordText = row.findViewById(R.id.sectionPickerWord);
+                    TextView meaningText = row.findViewById(R.id.sectionPickerMeaning);
+                    android.widget.ImageView checkBox = row.findViewById(R.id.sectionPickerCheck);
+                    View rowRoot = row.findViewById(R.id.sectionPickerRowRoot);
                     wordText.setText(word.english);
                     meaningText.setText(word.summary());
                     checkBox.setImageResource(isChecked
                             ? R.drawable.ic_checkbox_checked
                             : R.drawable.ic_checkbox_unchecked);
                     rowRoot.setBackgroundResource(isChecked
-                            ? R.drawable.bg_sang_picker_row_selected
-                            : R.drawable.bg_sang_picker_row);
+                            ? R.drawable.bg_learning_picker_row_selected
+                            : R.drawable.bg_learning_picker_row);
                 }
                 return row;
             }
         };
         list.setAdapter(adapter);
-        list.setEmptyView(root.findViewById(R.id.sangPickerEmpty));
+        list.setEmptyView(root.findViewById(R.id.sectionPickerEmpty));
         list.setOnItemClickListener((parent, row, position, id) -> {
             Word word = adapter.getItem(position);
             if (word == null) return;
             if (!selected.remove(word.id)) {
                 if (target > 0 && selected.size() >= target) {
-                    Toast.makeText(activity, R.string.sang_target_full, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, R.string.exam_target_full, Toast.LENGTH_SHORT).show();
                     return;
                 }
                 selected.add(word.id);
             }
             boolean isChecked = selected.contains(word.id);
-            android.widget.ImageView checkBox = row.findViewById(R.id.sangPickerCheck);
-            View rowRoot = row.findViewById(R.id.sangPickerRowRoot);
+            android.widget.ImageView checkBox = row.findViewById(R.id.sectionPickerCheck);
+            View rowRoot = row.findViewById(R.id.sectionPickerRowRoot);
             if (checkBox != null) checkBox.setImageResource(isChecked
                     ? R.drawable.ic_checkbox_checked
                     : R.drawable.ic_checkbox_unchecked);
             if (rowRoot != null) {
                 rowRoot.setBackgroundResource(isChecked
-                        ? R.drawable.bg_sang_picker_row_selected
-                        : R.drawable.bg_sang_picker_row);
+                        ? R.drawable.bg_learning_picker_row_selected
+                        : R.drawable.bg_learning_picker_row);
             }
             updateCount.run();
         });
@@ -123,7 +122,7 @@ final class VocabularyWordSelection {
             adapter.notifyDataSetChanged();
             updateCount.run();
         });
-        root.findViewById(R.id.sangPickerClear).setOnClickListener(view -> {
+        root.findViewById(R.id.sectionPickerClear).setOnClickListener(view -> {
             for (Word word : words) selected.remove(word.id);
             adapter.notifyDataSetChanged();
             updateCount.run();
@@ -149,8 +148,8 @@ final class VocabularyWordSelection {
                 labels.add(activity.getString(R.string.total_words, quantity));
             }
             quantities.add(remaining);
-            labels.add(activity.getString(R.string.sang_pick_random_remaining, remaining));
-            AppListDialog.show(activity, activity.getString(R.string.sang_pick_random),
+            labels.add(activity.getString(R.string.exam_pick_random_remaining, remaining));
+            AppListDialog.show(activity, activity.getString(R.string.exam_pick_random),
                     labels.toArray(new String[0]), index -> addRandom.accept(quantities.get(index)));
         });
         search.addTextChangedListener(new TextWatcher() {

@@ -24,7 +24,6 @@ import com.example.englishvocabularyapp.databinding.ActivityPracticeModesBinding
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;

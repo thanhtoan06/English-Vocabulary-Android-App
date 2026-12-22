@@ -141,7 +141,7 @@
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                tools:text="Đã chọn 2 bộ từ" />
+                tools:text="-" />
 
             <TextView
                 android:id="@+id/tvSelectionCount"
@@ -150,7 +150,7 @@
                 android:layout_marginTop="2dp"
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp"
-                tools:text="48 từ" />
+                tools:text="-" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton

@@ -16,7 +16,6 @@ import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.databinding.ActivityAdminUserDetailBinding;
 import com.example.englishvocabularyapp.utils.Constants;
 import com.example.englishvocabularyapp.utils.ImageUtils;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.FirebaseFirestoreException.Code;

@@ -60,7 +60,7 @@
         android:layout_marginBottom="8dp"
         android:textColor="@color/text_secondary"
         android:textSize="14sp"
-        tools:text="Đã chọn 3 từ. Chạm để thêm hoặc bỏ từ." />
+        tools:text="-" />
 
     <include
         android:id="@+id/wordFilters"

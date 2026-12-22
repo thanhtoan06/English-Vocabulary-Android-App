@@ -1,0 +1,427 @@
+# Rà soát trước xuất bản
+
+Bản nguồn dùng để đối chiếu là commit `9ebc417` trên nhánh `main`.
+
+## Các thay đổi đã thực hiện
+
+- Đổi 14 class mang tiền tố tên thành viên sang tên chức năng. Đồng bộ tham chiếu trong Java, XML và Manifest.
+- Tách quy tắc thi vào `domain.exam.ExamPolicy`, tách mô hình và bộ tạo câu hỏi thành `ExamQuestion` và `ExamQuestionFactory`.
+- Gom hiệu ứng thi và biểu đồ tuần độc lập vào `ui.components`.
+- Chuyển thẻ cấu hình bài thi, thẻ xem đáp án và trường đáp án sang XML để tái sử dụng và preview.
+- Đổi tên các tài nguyên liên quan và thay dữ liệu preview cụ thể bằng placeholder.
+- Loại bỏ 19 import không dùng và 81 resource được Lint báo không dùng sau khi kiểm tra lại tham chiếu.
+- Xử lý ba lỗi Lint từ bản nguồn gốc. Tooltip chỉ được gọi trên API hỗ trợ, thuộc tính heading được đặt trong tài nguyên API 28, tham số format dư được loại bỏ.
+
+## Tương thích dữ liệu và component
+
+Hai class `SangWordWidget` và `SangReminderReceiver` được giữ làm điểm vào tương thích cho component Android đã đăng ký. Chúng chuyển việc thực thi cho `WordOfDayWidget` và `StudyReminderReceiver`. Các tên SharedPreferences, action nhắc học, trường Firebase và dữ liệu phiên học được giữ.
+
+Các activity đã đổi tên có activity-alias ứng với tên cũ. Alias hỗ trợ Intent/PendingIntent còn tham chiếu tên component từ phiên bản trước.
+
+## Checklist bàn giao
+
+- [x] Kiểm kê và đọc tự động toàn bộ Java/XML trong `app/src`, kiểm tra cú pháp XML và tham chiếu class trong Manifest.
+- [ ] Rà soát ngữ nghĩa thủ công từng dòng của toàn bộ Java/XML.
+- [ ] Xác nhận tuyệt đối không còn code chết, biến không dùng hoặc comment dư. Lint và kiểm tra import hỗ trợ phát hiện nhưng chưa chứng minh được điều này.
+- [x] Chuẩn hóa nhóm tên class/tài nguyên gắn với tên thành viên.
+- [ ] Hoàn tất chuẩn hóa mọi biến, hàm và phân chia mọi file lớn.
+- [ ] Đưa toàn bộ giao diện động sang XML có preview đầy đủ. Vẫn còn các phần được dựng bằng Java trong màn thi, lịch sử thi, thống kê, streak và thành phần danh sách.
+- [x] Lập danh sách Java/XML hiện tại bên dưới.
+- [ ] Xác nhận giữ nguyên toàn bộ giao diện và luồng trên thiết bị, bao gồm nâng cấp từ APK trước. Chưa có thiết bị hoặc emulator kết nối để thực hiện.
+
+## Các kiểm thử cần tiếp tục trên thiết bị
+
+- Đăng nhập, chuyển tab, mở Hồ sơ từ avatar, quản trị và nhập/xuất dữ liệu.
+- Flashcard, chọn nguồn, bộ từ cá nhân, SRS và luyện tập.
+- Cấu hình bài thi, làm bài, xoay màn hình, thoát/tiếp tục phiên, nộp bài và xem lịch sử.
+- Widget đã ghim trước khi nâng cấp, đổi từ, đổi giao diện, nhắc học và khởi động lại máy.
+- Đối chiếu ảnh giao diện trước/sau trên API 24 và API mới hơn, ở nhiều kích thước màn hình.
+
+## Kết quả kiểm tra tự động
+
+Unit tests: 6 passed, 0 failures, 0 errors. assembleDebug: passed. lintDebug: passed, 0 errors, 302 warnings, 0 unused-resource findings. git diff --check: passed.
+
+## Source inventory
+
+380 Java/XML files, 113 Java and 267 XML. Build/cache directories are excluded.
+
+- `app/src/androidTest/java/com/example/englishvocabularyapp/ExampleInstrumentedTest.java`
+- `app/src/main/AndroidManifest.xml`
+- `app/src/main/java/com/example/englishvocabularyapp/catalog/CatalogImport.java`
+- `app/src/main/java/com/example/englishvocabularyapp/catalog/CatalogRepository.java`
+- `app/src/main/java/com/example/englishvocabularyapp/catalog/CsvFields.java`
+- `app/src/main/java/com/example/englishvocabularyapp/catalog/LearningCatalog.java`
+- `app/src/main/java/com/example/englishvocabularyapp/catalog/WordContent.java`
+- `app/src/main/java/com/example/englishvocabularyapp/domain/exam/ExamPolicy.java`
+- `app/src/main/java/com/example/englishvocabularyapp/EnglishVocabularyApplication.java`
+- `app/src/main/java/com/example/englishvocabularyapp/MainActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/models/User.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/admin/AdminCatalogAdapter.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/admin/AdminCatalogCsvActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/admin/AdminHeaderAvatar.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/admin/AdminHomeActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/admin/AdminOverviewStats.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/admin/AdminProfileActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/admin/AdminStatsActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/admin/AdminTopicWordsActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/admin/AdminTopicWordsAdapter.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/admin/AdminUserDetailActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/admin/AdminUserRepository.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/admin/AdminUsersActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/admin/AdminUsersAdapter.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/admin/AdminWordEditorActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/admin/CatalogEditor.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/admin/DailyActivityChartView.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/analytics/DailyActivityAnalytics.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/auth/ForgotPasswordActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/auth/LoginActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/auth/RegisterActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/components/ExamCelebration.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/components/LearningWeekChart.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/AppConfirmDialog.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/AppListDialog.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/AppTextInputDialog.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/CardSwipe.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/ChangePasswordActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/DailyGoalActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/DailyGoalReminderWorker.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/DailyLearning.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/DailyVocabularyActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/DailyVocabularySchedule.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/DeckFolders.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/DeckWordTools.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/DifficultWordSelection.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/EditFullNameActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/EditProfileActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/ExamAnswerReview.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/ExamHistoryActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/ExamQuestion.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/ExamQuestionFactory.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/ExamsActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/FavoritesActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/FavoriteWordsAdapter.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/FlashcardActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/FlashcardSessionLauncher.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/FlashcardSessionSelection.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/LearningActivityHeatmap.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/LearningData.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/LearningNotificationsActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/LearningProgressActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/LearningSectionActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/LearningStatistics.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/LeechStore.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/LeechWordsActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/NotificationInbox.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/NotificationSyncScheduler.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/NotificationSyncWorker.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/PracticeActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/PracticeMode.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/PracticeModesActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/PracticeQuestion.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/PracticeSessionActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/ProfileActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/SangReminderReceiver.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/SangWordWidget.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/StreakActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/StreakCalendarView.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/StreakManager.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/StudyActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/StudyClock.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/StudyReminderReceiver.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/SystemNotifier.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/TabNavigation.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/TopicProgressAdapter.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/TopicsActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/UserHeaderAvatar.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/UserHomeActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/VocabularyCsv.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/VocabularyCsvActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/VocabularyDeckActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/VocabularyDeckEditorActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/VocabularyDecksActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/VocabularyDecksAdapter.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/VocabularyExamActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/VocabularyReviewActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/VocabularySourcesActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/VocabularyStore.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/VocabularyWordAdapter.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/VocabularyWordDetailActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/VocabularyWordEditorActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/VocabularyWordPickerActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/VocabularyWordSelection.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/WordListFilter.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/WordOfDayWidget.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/WordSelectionSampler.java`
+- `app/src/main/java/com/example/englishvocabularyapp/ui/user/WordWidgetSettingsActivity.java`
+- `app/src/main/java/com/example/englishvocabularyapp/utils/Constants.java`
+- `app/src/main/java/com/example/englishvocabularyapp/utils/FirebaseManager.java`
+- `app/src/main/java/com/example/englishvocabularyapp/utils/ImageUtils.java`
+- `app/src/main/java/com/example/englishvocabularyapp/utils/WordSpeaker.java`
+- `app/src/main/res/anim/screen_close.xml`
+- `app/src/main/res/anim/screen_enter.xml`
+- `app/src/main/res/anim/screen_exit.xml`
+- `app/src/main/res/anim/screen_return.xml`
+- `app/src/main/res/anim/tab_enter.xml`
+- `app/src/main/res/anim/tab_exit.xml`
+- `app/src/main/res/animator/press_feedback.xml`
+- `app/src/main/res/color/auth_outline.xml`
+- `app/src/main/res/color/catalog_tab_fill.xml`
+- `app/src/main/res/color/catalog_tab_text.xml`
+- `app/src/main/res/color/nav_icon.xml`
+- `app/src/main/res/color/nav_item.xml`
+- `app/src/main/res/color/stats_tab_text.xml`
+- `app/src/main/res/color/widget_size_text.xml`
+- `app/src/main/res/drawable/admin_stats_chart_preview.xml`
+- `app/src/main/res/drawable/art_auth.xml`
+- `app/src/main/res/drawable/art_book.xml`
+- `app/src/main/res/drawable/art_exam.xml`
+- `app/src/main/res/drawable/art_home_deck.xml`
+- `app/src/main/res/drawable/art_home_sound.xml`
+- `app/src/main/res/drawable/art_home_trophy.xml`
+- `app/src/main/res/drawable/art_review.xml`
+- `app/src/main/res/drawable/art_stats_peak.xml`
+- `app/src/main/res/drawable/art_streak_flame.xml`
+- `app/src/main/res/drawable/art_target.xml`
+- `app/src/main/res/drawable/art_widget_flight.xml`
+- `app/src/main/res/drawable/art_widget_wallpaper.xml`
+- `app/src/main/res/drawable/bg_action.xml`
+- `app/src/main/res/drawable/bg_admin_stat_icon.xml`
+- `app/src/main/res/drawable/bg_admin_stats_summary.xml`
+- `app/src/main/res/drawable/bg_auth.xml`
+- `app/src/main/res/drawable/bg_auth_back.xml`
+- `app/src/main/res/drawable/bg_bottom_navigation.xml`
+- `app/src/main/res/drawable/bg_deck_manage_danger_icon.xml`
+- `app/src/main/res/drawable/bg_deck_manage_danger_row.xml`
+- `app/src/main/res/drawable/bg_due_hero.xml`
+- `app/src/main/res/drawable/bg_exam_hero.xml`
+- `app/src/main/res/drawable/bg_flashcard.xml`
+- `app/src/main/res/drawable/bg_goal_choice.xml`
+- `app/src/main/res/drawable/bg_header_primary.xml`
+- `app/src/main/res/drawable/bg_home_deck_progress.xml`
+- `app/src/main/res/drawable/bg_home_goal.xml`
+- `app/src/main/res/drawable/bg_home_speaker.xml`
+- `app/src/main/res/drawable/bg_home_word.xml`
+- `app/src/main/res/drawable/bg_learning_picker_dialog.xml`
+- `app/src/main/res/drawable/bg_learning_picker_row.xml`
+- `app/src/main/res/drawable/bg_learning_picker_row_selected.xml`
+- `app/src/main/res/drawable/bg_mint.xml`
+- `app/src/main/res/drawable/bg_notification_badge.xml`
+- `app/src/main/res/drawable/bg_peach.xml`
+- `app/src/main/res/drawable/bg_pill_error.xml`
+- `app/src/main/res/drawable/bg_pill_primary.xml`
+- `app/src/main/res/drawable/bg_rose.xml`
+- `app/src/main/res/drawable/bg_source_selected.xml`
+- `app/src/main/res/drawable/bg_stats_hero.xml`
+- `app/src/main/res/drawable/bg_stats_tab.xml`
+- `app/src/main/res/drawable/bg_stats_tabs.xml`
+- `app/src/main/res/drawable/bg_streak_overview.xml`
+- `app/src/main/res/drawable/bg_surface.xml`
+- `app/src/main/res/drawable/bg_tint.xml`
+- `app/src/main/res/drawable/bg_widget_color_option.xml`
+- `app/src/main/res/drawable/bg_widget_size_option.xml`
+- `app/src/main/res/drawable/bg_widget_sizes.xml`
+- `app/src/main/res/drawable/bg_widget_stats.xml`
+- `app/src/main/res/drawable/bg_widget_stats_night.xml`
+- `app/src/main/res/drawable/bg_word_card.xml`
+- `app/src/main/res/drawable/bg_word_selected.xml`
+- `app/src/main/res/drawable/bg_word_status_learning.xml`
+- `app/src/main/res/drawable/bg_word_status_mastered.xml`
+- `app/src/main/res/drawable/bg_word_status_new.xml`
+- `app/src/main/res/drawable/bg_word_widget_card.xml`
+- `app/src/main/res/drawable/bg_word_widget_dot.xml`
+- `app/src/main/res/drawable/bg_word_widget_icon_blue.xml`
+- `app/src/main/res/drawable/bg_word_widget_ipa_pill.xml`
+- `app/src/main/res/drawable/bg_word_widget_mint.xml`
+- `app/src/main/res/drawable/bg_word_widget_night.xml`
+- `app/src/main/res/drawable/bg_word_widget_panel.xml`
+- `app/src/main/res/drawable/bg_word_widget_progress.xml`
+- `app/src/main/res/drawable/bg_word_widget_streak_pill.xml`
+- `app/src/main/res/drawable/ic_account.xml`
+- `app/src/main/res/drawable/ic_admin_stats.xml`
+- `app/src/main/res/drawable/ic_admin_users.xml`
+- `app/src/main/res/drawable/ic_app_logo.xml`
+- `app/src/main/res/drawable/ic_arrow_back.xml`
+- `app/src/main/res/drawable/ic_assignment.xml`
+- `app/src/main/res/drawable/ic_book.xml`
+- `app/src/main/res/drawable/ic_brand_book.xml`
+- `app/src/main/res/drawable/ic_brand_tile.xml`
+- `app/src/main/res/drawable/ic_calendar.xml`
+- `app/src/main/res/drawable/ic_camera.xml`
+- `app/src/main/res/drawable/ic_card_next.xml`
+- `app/src/main/res/drawable/ic_catalog_add.xml`
+- `app/src/main/res/drawable/ic_catalog_dropdown.xml`
+- `app/src/main/res/drawable/ic_catalog_search.xml`
+- `app/src/main/res/drawable/ic_catalog_upload.xml`
+- `app/src/main/res/drawable/ic_chart.xml`
+- `app/src/main/res/drawable/ic_checkbox_checked.xml`
+- `app/src/main/res/drawable/ic_checkbox_unchecked.xml`
+- `app/src/main/res/drawable/ic_chevron_right.xml`
+- `app/src/main/res/drawable/ic_default_avatar.xml`
+- `app/src/main/res/drawable/ic_delete.xml`
+- `app/src/main/res/drawable/ic_edit.xml`
+- `app/src/main/res/drawable/ic_email.xml`
+- `app/src/main/res/drawable/ic_exam_history.xml`
+- `app/src/main/res/drawable/ic_fire.xml`
+- `app/src/main/res/drawable/ic_flashcard.xml`
+- `app/src/main/res/drawable/ic_folder.xml`
+- `app/src/main/res/drawable/ic_home_resume.xml`
+- `app/src/main/res/drawable/ic_info.xml`
+- `app/src/main/res/drawable/ic_launcher_background.xml`
+- `app/src/main/res/drawable/ic_launcher_foreground.xml`
+- `app/src/main/res/drawable/ic_launcher_monochrome.xml`
+- `app/src/main/res/drawable/ic_lock.xml`
+- `app/src/main/res/drawable/ic_logout.xml`
+- `app/src/main/res/drawable/ic_nav_home.xml`
+- `app/src/main/res/drawable/ic_nav_practice.xml`
+- `app/src/main/res/drawable/ic_nav_profile.xml`
+- `app/src/main/res/drawable/ic_nav_study.xml`
+- `app/src/main/res/drawable/ic_notifications.xml`
+- `app/src/main/res/drawable/ic_person.xml`
+- `app/src/main/res/drawable/ic_practice_en_vi.xml`
+- `app/src/main/res/drawable/ic_practice_fill.xml`
+- `app/src/main/res/drawable/ic_practice_listen.xml`
+- `app/src/main/res/drawable/ic_practice_match.xml`
+- `app/src/main/res/drawable/ic_practice_vi_en.xml`
+- `app/src/main/res/drawable/ic_shuffle.xml`
+- `app/src/main/res/drawable/ic_star.xml`
+- `app/src/main/res/drawable/ic_star_outline.xml`
+- `app/src/main/res/drawable/ic_stats_goal_line.xml`
+- `app/src/main/res/drawable/ic_streak_complete.xml`
+- `app/src/main/res/drawable/ic_streak_day.xml`
+- `app/src/main/res/drawable/ic_streak_today.xml`
+- `app/src/main/res/drawable/ic_target.xml`
+- `app/src/main/res/drawable/ic_trophy.xml`
+- `app/src/main/res/drawable/ic_username.xml`
+- `app/src/main/res/drawable/ic_volume_up.xml`
+- `app/src/main/res/drawable/ic_warning.xml`
+- `app/src/main/res/drawable/ic_widget_color_mint.xml`
+- `app/src/main/res/drawable/ic_widget_color_night.xml`
+- `app/src/main/res/drawable/ic_widget_color_paper.xml`
+- `app/src/main/res/drawable/ic_widget_flame.xml`
+- `app/src/main/res/drawable/ic_widget_kept.xml`
+- `app/src/main/res/drawable/ic_widgets.xml`
+- `app/src/main/res/layout/activity_admin_catalog_csv.xml`
+- `app/src/main/res/layout/activity_admin_home.xml`
+- `app/src/main/res/layout/activity_admin_profile.xml`
+- `app/src/main/res/layout/activity_admin_stats.xml`
+- `app/src/main/res/layout/activity_admin_topic_words.xml`
+- `app/src/main/res/layout/activity_admin_user_detail.xml`
+- `app/src/main/res/layout/activity_admin_users.xml`
+- `app/src/main/res/layout/activity_admin_word_editor.xml`
+- `app/src/main/res/layout/activity_change_password.xml`
+- `app/src/main/res/layout/activity_daily_goal.xml`
+- `app/src/main/res/layout/activity_daily_vocabulary.xml`
+- `app/src/main/res/layout/activity_edit_full_name.xml`
+- `app/src/main/res/layout/activity_edit_profile.xml`
+- `app/src/main/res/layout/activity_favorites.xml`
+- `app/src/main/res/layout/activity_flashcard.xml`
+- `app/src/main/res/layout/activity_forgot_password.xml`
+- `app/src/main/res/layout/activity_learning_hub.xml`
+- `app/src/main/res/layout/activity_learning_notifications.xml`
+- `app/src/main/res/layout/activity_learning_shell.xml`
+- `app/src/main/res/layout/activity_leech_words.xml`
+- `app/src/main/res/layout/activity_login.xml`
+- `app/src/main/res/layout/activity_main.xml`
+- `app/src/main/res/layout/activity_practice.xml`
+- `app/src/main/res/layout/activity_practice_modes.xml`
+- `app/src/main/res/layout/activity_practice_session.xml`
+- `app/src/main/res/layout/activity_profile.xml`
+- `app/src/main/res/layout/activity_register.xml`
+- `app/src/main/res/layout/activity_study.xml`
+- `app/src/main/res/layout/activity_topics.xml`
+- `app/src/main/res/layout/activity_user_home.xml`
+- `app/src/main/res/layout/activity_vocabulary_csv.xml`
+- `app/src/main/res/layout/activity_vocabulary_deck.xml`
+- `app/src/main/res/layout/activity_vocabulary_deck_editor.xml`
+- `app/src/main/res/layout/activity_vocabulary_decks.xml`
+- `app/src/main/res/layout/activity_vocabulary_review.xml`
+- `app/src/main/res/layout/activity_vocabulary_sources.xml`
+- `app/src/main/res/layout/activity_vocabulary_word_detail.xml`
+- `app/src/main/res/layout/activity_vocabulary_word_editor.xml`
+- `app/src/main/res/layout/activity_vocabulary_word_picker.xml`
+- `app/src/main/res/layout/content_personal_stats.xml`
+- `app/src/main/res/layout/content_streak.xml`
+- `app/src/main/res/layout/content_widget_settings.xml`
+- `app/src/main/res/layout/dialog_app_confirm.xml`
+- `app/src/main/res/layout/dialog_app_list.xml`
+- `app/src/main/res/layout/dialog_app_text_input.xml`
+- `app/src/main/res/layout/dialog_catalog_editor.xml`
+- `app/src/main/res/layout/dialog_deck_manage.xml`
+- `app/src/main/res/layout/dialog_exam_leave.xml`
+- `app/src/main/res/layout/dialog_exam_question_list.xml`
+- `app/src/main/res/layout/dialog_exam_resume.xml`
+- `app/src/main/res/layout/dialog_exam_retry.xml`
+- `app/src/main/res/layout/dialog_exam_submit.xml`
+- `app/src/main/res/layout/dialog_flashcard_filter.xml`
+- `app/src/main/res/layout/dialog_learning_pick_words.xml`
+- `app/src/main/res/layout/dialog_practice_source.xml`
+- `app/src/main/res/layout/include_admin_catalog_list.xml`
+- `app/src/main/res/layout/include_auth_brand.xml`
+- `app/src/main/res/layout/include_bottom_nav_admin.xml`
+- `app/src/main/res/layout/include_bottom_nav_user.xml`
+- `app/src/main/res/layout/include_favorite_filters.xml`
+- `app/src/main/res/layout/include_speech_actions.xml`
+- `app/src/main/res/layout/include_user_header_avatar.xml`
+- `app/src/main/res/layout/include_vocabulary_list_content.xml`
+- `app/src/main/res/layout/include_word_filters.xml`
+- `app/src/main/res/layout/include_word_summary.xml`
+- `app/src/main/res/layout/item_admin_user.xml`
+- `app/src/main/res/layout/item_admin_word.xml`
+- `app/src/main/res/layout/item_catalog.xml`
+- `app/src/main/res/layout/item_exam_answer_review.xml`
+- `app/src/main/res/layout/item_exam_review_field.xml`
+- `app/src/main/res/layout/item_exam_setup_card.xml`
+- `app/src/main/res/layout/item_example_pair.xml`
+- `app/src/main/res/layout/item_flashcard_filter.xml`
+- `app/src/main/res/layout/item_learning_action.xml`
+- `app/src/main/res/layout/item_learning_button.xml`
+- `app/src/main/res/layout/item_learning_picker_word.xml`
+- `app/src/main/res/layout/item_learning_primary_button.xml`
+- `app/src/main/res/layout/item_learning_section.xml`
+- `app/src/main/res/layout/item_learning_text.xml`
+- `app/src/main/res/layout/item_match_card.xml`
+- `app/src/main/res/layout/item_notification.xml`
+- `app/src/main/res/layout/item_saved_word.xml`
+- `app/src/main/res/layout/item_selectable_text.xml`
+- `app/src/main/res/layout/item_source_choice.xml`
+- `app/src/main/res/layout/item_source_header.xml`
+- `app/src/main/res/layout/item_study_quick_action.xml`
+- `app/src/main/res/layout/item_topic_progress.xml`
+- `app/src/main/res/layout/item_vocabulary_word.xml`
+- `app/src/main/res/layout/view_goal_celebration.xml`
+- `app/src/main/res/layout/widget_word_details.xml`
+- `app/src/main/res/layout/widget_word_of_day.xml`
+- `app/src/main/res/layout/widget_word_of_day_large.xml`
+- `app/src/main/res/layout/widget_word_of_day_loading.xml`
+- `app/src/main/res/layout/widget_word_of_day_medium.xml`
+- `app/src/main/res/menu/menu_bottom_nav_admin.xml`
+- `app/src/main/res/menu/menu_bottom_nav_user.xml`
+- `app/src/main/res/mipmap-anydpi-v24/ic_launcher.xml`
+- `app/src/main/res/mipmap-anydpi-v24/ic_launcher_round.xml`
+- `app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`
+- `app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml`
+- `app/src/main/res/values/admin.xml`
+- `app/src/main/res/values/admin_preview.xml`
+- `app/src/main/res/values/auth.xml`
+- `app/src/main/res/values/colors.xml`
+- `app/src/main/res/values/exam.xml`
+- `app/src/main/res/values/favorites.xml`
+- `app/src/main/res/values/home_dashboard.xml`
+- `app/src/main/res/values/navigation.xml`
+- `app/src/main/res/values/personal_stats.xml`
+- `app/src/main/res/values/practice.xml`
+- `app/src/main/res/values/streak.xml`
+- `app/src/main/res/values/strings.xml`
+- `app/src/main/res/values/study_shortcuts.xml`
+- `app/src/main/res/values/themes.xml`
+- `app/src/main/res/values/topics.xml`
+- `app/src/main/res/values/ui.xml`
+- `app/src/main/res/values/vocabulary.xml`
+- `app/src/main/res/values/widget.xml`
+- `app/src/main/res/values-night/themes.xml`
+- `app/src/main/res/values-v28/home_dashboard.xml`
+- `app/src/main/res/xml/backup_rules.xml`
+- `app/src/main/res/xml/data_extraction_rules.xml`
+- `app/src/main/res/xml/word_widget_info.xml`
+- `app/src/test/java/com/example/englishvocabularyapp/ExampleUnitTest.java`
+- `app/src/test/java/com/example/englishvocabularyapp/ui/user/ExamPolicyTest.java`

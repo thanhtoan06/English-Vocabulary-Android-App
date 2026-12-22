@@ -109,12 +109,12 @@ public class VocabularySourcesActivity extends AppCompatActivity {
                     binding.header.getPaddingRight(), binding.header.getPaddingBottom());
             return insets;
         });
-        binding.tvTitle.setText(examWordLimit > 0 ? getString(R.string.sang_pick_exam_words) : practice
+        binding.tvTitle.setText(examWordLimit > 0 ? getString(R.string.exam_pick_exam_words) : practice
                 ? (practiceMode != null ? getString(practiceMode.title) : getString(R.string.vocabulary_choose_practice_source))
                 : getString(R.string.vocabulary_study_by_flashcard));
         binding.btnBack.setOnClickListener(view -> finish());
         binding.btnStart.setOnClickListener(view -> startSelected());
-        if (examWordLimit > 0) binding.btnStart.setText(R.string.sang_apply_exam_words);
+        if (examWordLimit > 0) binding.btnStart.setText(R.string.exam_apply_exam_words);
         binding.btnClearSelection.setOnClickListener(view -> {
             selectedKeys.clear();
             chosenWords.clear();
@@ -308,8 +308,8 @@ public class VocabularySourcesActivity extends AppCompatActivity {
         binding.btnStart.setEnabled(examWordLimit > 0 ? count <= examWordLimit : count > 0);
         binding.btnClearSelection.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
         binding.tvSelectionTitle.setText(examWordLimit > 0
-                ? getString(R.string.sang_target_progress, count, examWordLimit) : count == 0
-                ? getString(R.string.sang_source_no_words) : getString(R.string.sang_source_count, count));
+                ? getString(R.string.exam_target_progress, count, examWordLimit) : count == 0
+                ? getString(R.string.exam_source_no_words) : getString(R.string.exam_source_count, count));
         binding.tvSelectionCount.setVisibility(View.GONE);
     }
 
@@ -467,7 +467,7 @@ public class VocabularySourcesActivity extends AppCompatActivity {
             int chosen = VocabularyWordSelection.count(row.words, chosenWords);
             boolean checked = selectedKeys.contains(row.key);
             item.tvSourceTitle.setText(row.title);
-            item.tvSourceMeta.setText(getString(R.string.sang_source_row_count, chosen, row.words.size()));
+            item.tvSourceMeta.setText(getString(R.string.exam_source_row_count, chosen, row.words.size()));
             item.sourceIcon.setImageResource(row.icon);
             item.sourceIcon.setBackgroundResource(row.iconBackground);
             item.sourceIcon.setColorFilter(getColor(row.iconTint));

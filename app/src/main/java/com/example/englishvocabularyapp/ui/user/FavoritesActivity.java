@@ -1,6 +1,5 @@
 package com.example.englishvocabularyapp.ui.user;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;

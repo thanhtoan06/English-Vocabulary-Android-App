@@ -127,7 +127,7 @@
                             android:layout_height="wrap_content"
                             android:textColor="@color/text_secondary"
                             android:textSize="16sp"
-                            tools:text="/ədˈven.tʃər/" />
+                            tools:text="Word details" />
 
                         <TextView
                             android:id="@+id/tvPartOfSpeech"
@@ -324,7 +324,7 @@
                             android:textColor="@color/primary"
                             android:textSize="13sp"
                             android:textStyle="bold"
-                            tools:text="Ôn lại sau 3 ngày" />
+                            tools:text="-" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

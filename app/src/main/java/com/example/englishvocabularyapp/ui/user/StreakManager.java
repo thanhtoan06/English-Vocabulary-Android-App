@@ -1,5 +1,7 @@
 package com.example.englishvocabularyapp.ui.user;
 
+import com.example.englishvocabularyapp.ui.components.ExamCelebration;
+
 import android.app.Activity;
 import android.content.Context;
 import android.os.Handler;
@@ -166,7 +168,7 @@ final class StreakManager {
                                 long now = Calendar.getInstance(ZONE).getTimeInMillis();
                                 String todayKey = StudyClock.date(now);
                                 Result result = calculate(daily, metDates, goal, now);
-                                SangWordWidget.saveStats(activity, uid, todayKey,
+                                WordOfDayWidget.saveStats(activity, uid, todayKey,
                                         daily.getOrDefault(todayKey, 0.0), goal,
                                         result.currentStreak, result.todayCompleted);
 
@@ -241,7 +243,7 @@ final class StreakManager {
                 Gravity.TOP
         );
         content.addView(banner, params);
-        SangCelebration.play(content);
+        ExamCelebration.play(content);
 
         View icon = banner.findViewById(R.id.ivCelebrationIcon);
         banner.setAlpha(0f);

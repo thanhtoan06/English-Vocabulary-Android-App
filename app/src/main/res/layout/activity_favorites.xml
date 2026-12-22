@@ -51,7 +51,7 @@
         android:lineSpacingExtra="3dp"
         android:textColor="@color/text_secondary"
         android:textSize="15sp"
-        tools:text="4 / 8 từ" />
+        tools:text="-" />
 
     <include
         layout="@layout/include_favorite_filters"

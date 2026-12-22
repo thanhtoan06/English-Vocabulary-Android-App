@@ -42,7 +42,7 @@ final class AppListDialog {
             option.setTextColor(0xFF191D39);
             option.setGravity(Gravity.CENTER_VERTICAL);
             option.setMinimumHeight(dp(activity, 48));
-            option.setBackgroundResource(R.drawable.bg_sang_picker_row);
+            option.setBackgroundResource(R.drawable.bg_learning_picker_row);
             option.setPadding(dp(activity, 14), dp(activity, 10),
                     dp(activity, 14), dp(activity, 10));
             option.setClickable(true);
@@ -88,7 +88,7 @@ final class AppListDialog {
             row.setMinimumHeight(dp(activity, 48));
             row.setPadding(dp(activity, 12), dp(activity, 6),
                     dp(activity, 12), dp(activity, 6));
-            row.setBackgroundResource(R.drawable.bg_sang_picker_row);
+            row.setBackgroundResource(R.drawable.bg_learning_picker_row);
             row.setClickable(true);
             row.setFocusable(true);
 

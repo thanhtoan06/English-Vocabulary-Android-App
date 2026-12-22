@@ -7,7 +7,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/sang_widget_name"
+        android:text="@string/word_widget_name"
         android:textColor="@color/text_primary"
         android:textSize="21sp"
         android:textStyle="bold" />
@@ -133,7 +133,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:text="@string/sang_widget_add"
+        android:text="@string/word_widget_add"
         android:textColor="@color/white"
         app:backgroundTint="@color/header_background"
         app:icon="@drawable/ic_widgets"
@@ -153,10 +153,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:background="@drawable/bg_sang_widget_panel"
+        android:background="@drawable/bg_word_widget_panel"
         android:lineSpacingExtra="3dp"
         android:padding="16dp"
-        android:text="@string/sang_widget_manual_steps"
+        android:text="@string/word_widget_manual_steps"
         android:textColor="@color/text_secondary"
         android:textSize="14sp" />
 </LinearLayout>

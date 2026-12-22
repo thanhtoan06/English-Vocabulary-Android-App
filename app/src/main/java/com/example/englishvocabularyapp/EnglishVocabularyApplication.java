@@ -7,7 +7,7 @@ import android.os.Bundle;
 import com.example.englishvocabularyapp.ui.analytics.DailyActivityAnalytics;
 import com.example.englishvocabularyapp.ui.user.LearningData;
 import com.example.englishvocabularyapp.ui.user.NotificationSyncScheduler;
-import com.example.englishvocabularyapp.ui.user.SangReminderReceiver;
+import com.example.englishvocabularyapp.ui.user.StudyReminderReceiver;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.google.firebase.auth.FirebaseAuth;
 
@@ -21,7 +21,7 @@ public final class EnglishVocabularyApplication extends Application {
             String uid = auth.getUid();
             LearningData.checkAccount(uid);
             NotificationSyncScheduler.updateForAccount(this, uid);
-            SangReminderReceiver.syncFromCloud(this, uid);
+            StudyReminderReceiver.syncFromCloud(this, uid);
         });
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override
