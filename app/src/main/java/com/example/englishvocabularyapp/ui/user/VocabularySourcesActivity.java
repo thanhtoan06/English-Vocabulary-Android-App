@@ -281,7 +281,7 @@ public class VocabularySourcesActivity extends AppCompatActivity {
     private void toggle(Row row) {
         if (row == null || !row.isSource()) return;
         int limit = examWordLimit;
-        VocabularyWordSelection.showWords(this, row.title, row.words, chosenWords, limit, selection -> {
+        VocabularyWordSelection.showWords(this, row.title, row.words, chosenWords, limit, store, selection -> {
             for (Word word : row.words) chosenWords.remove(word.id);
             chosenWords.addAll(selection);
             int inRow = VocabularyWordSelection.count(row.words, chosenWords);
@@ -369,7 +369,9 @@ public class VocabularySourcesActivity extends AppCompatActivity {
                 sourceName = key.substring("difficult:topic:".length());
             }
         }
-        FlashcardSessionLauncher.launch(this, store, words, sourceType, sourceName);
+        // The words were explicitly chosen on this screen, so do not ask for a
+        // second selection by study status before starting the flashcards.
+        FlashcardSessionLauncher.launch(this, store, words, sourceType, sourceName, false);
     }
 
     /** Một dòng trong danh sách: tiêu đề nhóm (key == null) hoặc một nguồn từ vựng. */
