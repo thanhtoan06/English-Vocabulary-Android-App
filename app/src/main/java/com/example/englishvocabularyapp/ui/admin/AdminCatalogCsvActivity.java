@@ -151,10 +151,8 @@ public class AdminCatalogCsvActivity extends AppCompatActivity {
                 rows.add(item.word + " — " + WordContent.summary(item.meaning));
             }
         });
-        StringBuilder summary = new StringBuilder();
-        summary.append("Sẽ thêm ").append(words).append(" từ vào ").append(addedByTopic.size())
-                .append(" chủ đề (").append(topics).append(" chủ đề mới).");
-        binding.tvDescription.setText(summary.toString());
+        binding.tvDescription.setText(getString(R.string.admin_catalog_import_preview,
+                words, addedByTopic.size(), topics));
         binding.listPreview.setVisibility(rows.isEmpty() ? View.GONE : View.VISIBLE);
         binding.btnConfirm.setVisibility(rows.isEmpty() ? View.GONE : View.VISIBLE);
         binding.listPreview.setAdapter(new ArrayAdapter<>(this, R.layout.item_selectable_text, rows));

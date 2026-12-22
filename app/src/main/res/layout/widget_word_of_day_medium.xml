@@ -1,4 +1,5 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/widgetWordCard"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -38,15 +39,16 @@
 
         <TextView
             android:id="@+id/widgetStreak"
-            style="@style/DailyWidgetText.Streak" />
+            style="@style/DailyWidgetText.Streak"
+            tools:text="Trạng thái chuỗi" />
 
         <TextView
             android:id="@+id/widgetStreakDetail"
             style="@style/DailyWidgetText"
             android:layout_width="wrap_content"
             android:layout_marginTop="1dp"
-            android:text="@string/widget_sample_streak"
             android:textColor="@color/text_secondary"
-            android:textSize="11sp" />
+            android:textSize="11sp"
+            tools:text="— ngày" />
     </LinearLayout>
 </LinearLayout>

@@ -15,7 +15,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Một câu hỏi luyện tập. Lớp này tách riêng khỏi giao diện để bài Kiểm tra thử (Sang) dùng lại được:
+ * Một câu hỏi luyện tập. Lớp này tách riêng khỏi giao diện để bài Kiểm tra thử dùng lại được:
  * PracticeQuestion.create(type, word, pool, store, random).
  */
 final class PracticeQuestion {

@@ -103,7 +103,7 @@ final class AdminOverviewStats {
             Long recorded = activityByDate.get(date);
             long activeAccounts = Math.min(recorded == null ? 0 : recorded, accounts);
             float percentage = accounts == 0 ? 0 : activeAccounts * 100f / accounts;
-            points.add(new DailyActivityChartView.Point(date, percentage, activeAccounts));
+            points.add(new DailyActivityChartView.Point(date, percentage));
             day.add(Calendar.DAY_OF_YEAR, 1);
         }
         return Collections.unmodifiableList(points);

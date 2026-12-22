@@ -23,23 +23,47 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.EnglishVocabularyApp">
-        <activity android:name=".ui.user.ExamsActivity" android:exported="false" />
-        <activity android:name=".ui.user.VocabularyExamActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".ui.user.ExamHistoryActivity" android:exported="false" />
-        <activity android:name=".ui.user.LearningProgressActivity" android:exported="false" />
-        <activity android:name=".ui.user.StreakActivity" android:exported="false" />
-        <activity android:name=".ui.user.LearningNotificationsActivity" android:exported="false" />
-        <activity android:name=".ui.user.WordWidgetSettingsActivity" android:exported="false" />
-        <receiver android:name=".ui.user.SangReminderReceiver" android:exported="false">
+        <activity
+            android:name=".ui.user.ExamsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.VocabularyExamActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.user.ExamHistoryActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.LearningProgressActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.StreakActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.LearningNotificationsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.user.WordWidgetSettingsActivity"
+            android:exported="false" />
+        <receiver
+            android:name=".ui.user.LearningReminderReceiver"
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
-        <receiver android:name=".ui.user.SangWordWidget" android:exported="false" android:label="@string/word_widget_name">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/word_widget_info" />
+        <receiver
+            android:name=".ui.user.WordOfDayWidgetReceiver"
+            android:exported="false"
+            android:label="@string/word_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/word_widget_info" />
         </receiver>
         <activity
             android:name=".ui.admin.AdminHomeActivity"
@@ -168,13 +192,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <activity-alias android:name=".ui.user.SangExamActivity" android:targetActivity=".ui.user.VocabularyExamActivity" android:exported="false" />
-        <activity-alias android:name=".ui.user.SangExamHistoryActivity" android:targetActivity=".ui.user.ExamHistoryActivity" android:exported="false" />
-        <activity-alias android:name=".ui.user.SangHubActivity" android:targetActivity=".ui.user.ExamsActivity" android:exported="false" />
-        <activity-alias android:name=".ui.user.SangNotificationsActivity" android:targetActivity=".ui.user.LearningNotificationsActivity" android:exported="false" />
-        <activity-alias android:name=".ui.user.SangProgressActivity" android:targetActivity=".ui.user.LearningProgressActivity" android:exported="false" />
-        <activity-alias android:name=".ui.user.SangWidgetSettingsActivity" android:targetActivity=".ui.user.WordWidgetSettingsActivity" android:exported="false" />
     </application>
 
 </manifest>

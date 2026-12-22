@@ -6,9 +6,27 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="14dp">
     <LinearLayout
-        android:id="@+id/sectionSectionContent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp" />
+        android:padding="16dp">
+
+        <android.widget.TextView
+            xmlns:tools="http://schemas.android.com/tools"
+            android:id="@+id/noticeTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            android:textColor="@color/text_primary"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            tools:text="Tiêu đề thông báo" />
+
+        <include
+            android:id="@+id/noticeMessage"
+            layout="@layout/item_learning_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

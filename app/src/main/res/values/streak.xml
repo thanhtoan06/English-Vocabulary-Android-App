@@ -3,10 +3,13 @@
     <color name="streak_day_text">#562300</color>
     <color name="streak_future">#8992AB</color>
 
+    <string name="streak_title">Chuỗi học tập</string>
+    <string name="streak_select_month">Chọn tháng</string>
     <string name="streak_current">Chuỗi hiện tại</string>
     <string name="streak_duration">%1$d ngày</string>
     <string name="streak_record">Kỷ lục · %1$d ngày</string>
     <string name="streak_complete">Đã đạt mục tiêu hôm nay</string>
+    <string name="streak_celebration_days">Chuỗi %1$d ngày liên tiếp</string>
     <string name="streak_continue">Học thêm %1$d phút để giữ chuỗi hôm nay</string>
     <string name="streak_start">Học thêm %1$d phút để bắt đầu chuỗi</string>
     <string name="streak_month">Tháng %1$d, %2$d</string>
@@ -15,4 +18,17 @@
     <string name="streak_next">Tháng sau</string>
     <string name="streak_met">Đạt mục tiêu</string>
     <string name="streak_today">Hôm nay</string>
+
+    <string name="streak_goal_celebration">Hoàn thành mục tiêu hôm nay!</string>
+    <string name="streak_keep_going">Giữ vững phong độ học mỗi ngày nhé</string>
+    <string name="streak_loading">Đang tải lịch sử học tập…</string>
+    <string name="streak_unavailable">Chưa thể hiển thị chuỗi</string>
+    <string name="streak_retry">Thử lại</string>
+    <string name="streak_profile_load_error">Không thể tải mục tiêu học tập. Hãy kiểm tra kết nối rồi thử lại.</string>
+    <string name="streak_stats_load_error">Không thể tải lịch sử học tập. Hãy kiểm tra kết nối rồi thử lại.</string>
+    <string name="streak_choose_month">Chọn</string>
+    <string name="streak_picker_month_label">Tháng %1$d</string>
+    <string name="streak_a11y_goal_days_start">. Đạt mục tiêu vào ngày %1$d</string>
+    <string name="streak_a11y_goal_days_separator">, %1$d</string>
+    <string name="streak_a11y_today">. Hôm nay là ngày %1$d</string>
 </resources>

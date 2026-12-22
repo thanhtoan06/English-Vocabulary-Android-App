@@ -14,26 +14,24 @@ import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.catalog.CatalogRepository;
 import com.example.englishvocabularyapp.catalog.LearningCatalog;
 import com.example.englishvocabularyapp.catalog.WordContent;
-import com.example.englishvocabularyapp.databinding.ContentWidgetSettingsBinding;
+import com.example.englishvocabularyapp.databinding.ActivityWordWidgetSettingsBinding;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 
 public class WordWidgetSettingsActivity extends LearningSectionActivity {
     private AppWidgetManager manager;
-    private ContentWidgetSettingsBinding binding;
+    private ActivityWordWidgetSettingsBinding binding;
     private LearningCatalog catalog;
     private String uid;
     private boolean loading;
-
-    @Override int activeTab() { return R.id.nav_profile; }
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         uid = FirebaseManager.getInstance().getCurrentUid();
         if (uid == null) { finish(); return; }
         manager = AppWidgetManager.getInstance(this);
-        screen(getString(R.string.widget_title));
+        screen(getString(R.string.widget_title), R.layout.activity_word_widget_settings);
+        binding = ActivityWordWidgetSettingsBinding.bind(findViewById(R.id.sectionRoot));
 
-        binding = ContentWidgetSettingsBinding.inflate(getLayoutInflater(), body, true);
         binding.widgetThemes.check(WordOfDayWidget.palette(this).option);
         binding.widgetThemes.setOnCheckedChangeListener((group, checkedId) -> {
             WordOfDayWidget.selectPalette(this, checkedId);

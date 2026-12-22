@@ -9,4 +9,4 @@
     android:paddingBottom="8dp"
     android:textColor="@color/text_secondary"
     android:textSize="16sp"
-    tools:text="Text content" />
+    tools:text="Nội dung văn bản" />

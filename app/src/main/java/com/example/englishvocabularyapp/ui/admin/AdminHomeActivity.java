@@ -22,7 +22,6 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.englishvocabularyapp.R;
-import com.example.englishvocabularyapp.catalog.CatalogImport;
 import com.example.englishvocabularyapp.catalog.CatalogRepository;
 import com.example.englishvocabularyapp.catalog.CatalogRepository.Snapshot;
 import com.example.englishvocabularyapp.catalog.LearningCatalog;
@@ -45,8 +44,11 @@ import java.util.Map;
 public class AdminHomeActivity extends AppCompatActivity {
     public static final String EXTRA_ADMIN_SECTION = "extra_admin_section";
 
-    private final ActivityResultLauncher<String[]> picker = registerForActivityResult(
-            new ActivityResultContracts.OpenDocument(), this::preview);
+    // Keep the original registration order for results pending across activity recreation.
+    {
+        registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::preview);
+    }
+
     private final ActivityResultLauncher<Intent> csvLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK) {
@@ -98,7 +100,7 @@ public class AdminHomeActivity extends AppCompatActivity {
                     header.getPaddingRight(), header.getPaddingBottom());
             boolean typing = insets.isVisible(WindowInsetsCompat.Type.ime());
             binding.actions.setVisibility(typing ? View.GONE : View.VISIBLE);
-            binding.catalogList.count.setVisibility(typing ? View.GONE : View.VISIBLE);
+            binding.count.setVisibility(typing ? View.GONE : View.VISIBLE);
             binding.headerBar.setVisibility(typing ? View.GONE : View.VISIBLE);
             v.setPadding(bars.left, typing ? bars.top : 0, bars.right, bars.bottom);
             return insets;
@@ -153,8 +155,8 @@ public class AdminHomeActivity extends AppCompatActivity {
                 display();
             }
         });
-        binding.catalogList.rows.setEmptyView(binding.catalogList.empty);
-        binding.catalogList.filter.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+        binding.rows.setEmptyView(binding.empty);
+        binding.filter.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 filterId = position == 0 ? null : topicIds.get(position - 1);
@@ -334,8 +336,8 @@ public class AdminHomeActivity extends AppCompatActivity {
         }
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, options);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        binding.catalogList.filter.setAdapter(adapter);
-        binding.catalogList.filter.setSelection(topicIds.indexOf(filterId) + 1);
+        binding.filter.setAdapter(adapter);
+        binding.filter.setSelection(topicIds.indexOf(filterId) + 1);
         status(null, false);
         display();
     }
@@ -352,7 +354,7 @@ public class AdminHomeActivity extends AppCompatActivity {
         }
         LearningCatalog data = snapshot.catalog;
         boolean words = showWords;
-        binding.catalogList.filterContainer.setVisibility(words ? View.VISIBLE : View.GONE);
+        binding.filterContainer.setVisibility(words ? View.VISIBLE : View.GONE);
         binding.searchBox.setHint(words ? R.string.catalog_search_word : R.string.catalog_search_topic);
         binding.btnAdd.setText(words ? R.string.catalog_add_word : R.string.catalog_add_topic);
         String query = LearningCatalog.searchKey(binding.search.getText().toString());
@@ -368,18 +370,18 @@ public class AdminHomeActivity extends AppCompatActivity {
                 matches.add(id);
             }
         }
-        String unit = words ? "từ vựng" : "chủ đề";
+        String unit = getString(words ? R.string.catalog_unit_words : R.string.catalog_unit_topics);
         boolean filtered = !query.isEmpty() || (words && filterId != null);
-        binding.catalogList.count.setText(filtered && matches.size() != all.size()
-                ? matches.size() + " / " + all.size() + " " + unit
+        binding.count.setText(filtered && matches.size() != all.size()
+                ? getString(R.string.catalog_filtered_count, matches.size(), all.size(), unit)
                 : getString(R.string.catalog_total_count, all.size(), unit));
-        binding.catalogList.emptyText.setText(!query.isEmpty() ? R.string.catalog_empty_search
+        binding.emptyText.setText(!query.isEmpty() ? R.string.catalog_empty_search
                 : words ? R.string.catalog_empty_words : R.string.catalog_empty_topics);
         if (catalogAdapter != null) catalogAdapter.close();
         catalogAdapter = new AdminCatalogAdapter(this, data, counts, matches, words,
                 this::edit, id -> confirmDeleteCatalogEntry(id, words));
-        binding.catalogList.rows.setAdapter(catalogAdapter);
-        binding.catalogList.rows.setOnItemClickListener((parent, view, position, id) -> {
+        binding.rows.setAdapter(catalogAdapter);
+        binding.rows.setOnItemClickListener((parent, view, position, id) -> {
             String key = matches.get(position);
             if (words) {
                 Entry entry = data.words.get(key);
@@ -459,21 +461,6 @@ public class AdminHomeActivity extends AppCompatActivity {
                 .setOnClickListener(view -> save(next, confirm, null));
     }
 
-    private void chooseFile() {
-        hideKeyboard();
-        new MaterialAlertDialogBuilder(this)
-                .setTitle("Nhập CSV hoặc JSON")
-                .setMessage("Chọn tệp UTF-8 tối đa 2 MB. CSV cần dòng đầu theo thứ tự dưới đây. "
-                        + "JSON dùng mảng đối tượng có cùng tên trường. Nghĩa và ví dụ có thể dùng mảng chuỗi. Với CSV, tách nhiều mục bằng ||.\n\n"
-                        + CatalogImport.HEADER + "\n\nChủ đề chưa có sẽ được tạo khi lưu.")
-                .setNegativeButton(R.string.catalog_cancel, null)
-                .setPositiveButton("Chọn tệp", (dialog, which) -> picker.launch(new String[]{
-                        "text/*", "application/json", "application/vnd.ms-excel",
-                        "application/csv", "application/octet-stream"
-                }))
-                .show();
-    }
-
     private void preview(Uri file) {
         if (file == null) {
             return;
@@ -483,7 +470,7 @@ public class AdminHomeActivity extends AppCompatActivity {
             return;
         }
         pendingFile = null;
-        status("Đang kiểm tra tệp…", true);
+        status(getString(R.string.admin_csv_checking), true);
         repository.preview(file, snapshot).addOnCompleteListener(task -> {
             if (isFinishing() || isDestroyed()) {
                 return;
@@ -492,29 +479,18 @@ public class AdminHomeActivity extends AppCompatActivity {
             if (!task.isSuccessful()) {
                 Exception failure = task.getException();
                 String message = failure instanceof IOException || failure instanceof IllegalArgumentException
-                        ? failure.getMessage() : "Không đọc được tệp. Vui lòng chọn lại.";
+                        ? failure.getMessage() : getString(R.string.admin_csv_read_error_message);
                 new MaterialAlertDialogBuilder(this)
-                        .setTitle("Chưa nhập dữ liệu")
+                        .setTitle(R.string.admin_csv_read_error_title)
                         .setMessage(message)
                         .setPositiveButton(android.R.string.ok, null)
                         .show();
                 return;
             }
             LearningCatalog next = task.getResult();
-            int words = next.words.size() - snapshot.catalog.words.size();
-            int topics = next.topics.size() - snapshot.catalog.topics.size();
-            Map<String, Integer> added = new java.util.LinkedHashMap<>();
-            next.words.forEach((id, item) -> {
-                if (!snapshot.catalog.words.containsKey(id)) {
-                    added.merge(item.topicId, 1, Integer::sum);
-                }
-            });
-            StringBuilder summary = new StringBuilder("Thêm " + words + " từ vào " + added.size()
-                    + " chủ đề, trong đó có " + topics + " chủ đề mới.\n");
-            added.forEach((id, count) -> summary.append("\n").append(next.topics.get(id))
-                    .append("  ·  ").append(count).append(" từ"));
+            CharSequence summary = CatalogImportSummary.describe(this, snapshot.catalog, next);
             AlertDialog confirm = new MaterialAlertDialogBuilder(this)
-                    .setTitle("Xác nhận nhập")
+                    .setTitle(R.string.admin_csv_confirm_import_title)
                     .setMessage(summary)
                     .setNegativeButton(R.string.catalog_cancel, null)
                     .setPositiveButton(R.string.catalog_save, null)
@@ -528,7 +504,7 @@ public class AdminHomeActivity extends AppCompatActivity {
             return;
         }
         dialog.dismiss();
-        status("Đang lưu kho từ…", true);
+        status(getString(R.string.admin_catalog_saving), true);
         repository.save(snapshot, next).addOnCompleteListener(task -> {
             if (isFinishing() || isDestroyed()) {
                 return;
@@ -542,7 +518,7 @@ public class AdminHomeActivity extends AppCompatActivity {
                 }
                 binding.search.setText("");
                 bindCatalog(task.getResult());
-                Toast.makeText(this, "Đã lưu kho từ", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.admin_catalog_saved, Toast.LENGTH_SHORT).show();
                 return;
             }
             Exception failure = task.getException();
@@ -563,22 +539,22 @@ public class AdminHomeActivity extends AppCompatActivity {
                 ? ((FirebaseFirestoreException) failure).getCode() : Code.UNKNOWN;
     }
 
-    private static String error(Exception failure) {
+    private String error(Exception failure) {
         if (failure instanceof IOException || failure instanceof IllegalArgumentException) {
             return failure.getMessage();
         }
         switch (code(failure)) {
             case PERMISSION_DENIED:
             case UNAUTHENTICATED:
-                return "Không có quyền quản lý kho từ. Kiểm tra tài khoản Admin và quyền Firestore.";
+                return getString(R.string.admin_catalog_permission_error);
             case FAILED_PRECONDITION:
             case ABORTED:
-                return "Kho từ đã thay đổi. Vui lòng tải lại trước khi tiếp tục.";
+                return getString(R.string.admin_catalog_changed_error);
             case UNAVAILABLE:
             case DEADLINE_EXCEEDED:
-                return "Không kết nối được Firestore. Kiểm tra mạng rồi thử lại.";
+                return getString(R.string.admin_catalog_connection_error);
             default:
-                return "Không thể truy cập kho từ. Vui lòng thử lại.";
+                return getString(R.string.admin_catalog_generic_error);
         }
     }
 }

@@ -1,5 +1,0 @@
-package com.example.englishvocabularyapp.ui.user;
-
-/** Keeps the component identity registered by earlier app versions. */
-public final class SangWordWidget extends WordOfDayWidget {
-}

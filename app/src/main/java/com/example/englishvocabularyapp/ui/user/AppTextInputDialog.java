@@ -38,7 +38,7 @@ public final class AppTextInputDialog {
         root.findViewById(R.id.appTextConfirm).setOnClickListener(v -> {
             String value = input.getText() == null ? "" : input.getText().toString().trim();
             if (value.isEmpty()) {
-                layout.setError("Vui lòng nhập tên.");
+                layout.setError(activity.getString(R.string.dialog_name_required));
                 return;
             }
             layout.setError(null);

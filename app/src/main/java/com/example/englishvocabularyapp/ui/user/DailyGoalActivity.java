@@ -80,7 +80,7 @@ public class DailyGoalActivity extends AppCompatActivity {
                     }
                     if (savedInstanceState == null) renderCurrentGoal();
                 } else {
-                    Toast.makeText(this, "Không tải được mục tiêu hiện tại", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, R.string.daily_goal_load_error, Toast.LENGTH_LONG).show();
                 }
                 binding.btnSaveGoal.setEnabled(true);
                 for (int i = 0; i < binding.rgDailyGoal.getChildCount(); i++) {
@@ -94,7 +94,7 @@ public class DailyGoalActivity extends AppCompatActivity {
     }
 
     private void renderCurrentGoal() {
-        binding.tvCurrentGoal.setText(currentGoal + " phút / ngày");
+        binding.tvCurrentGoal.setText(getString(R.string.profile_daily_goal_value, currentGoal));
         if (currentGoal == 5) {
             binding.rgDailyGoal.check(R.id.rbGoal5);
         } else if (currentGoal == 30) {
@@ -114,14 +114,14 @@ public class DailyGoalActivity extends AppCompatActivity {
         }
 
         if (selectedGoal == currentGoal) {
-            Toast.makeText(this, "Mục tiêu học tập không có thay đổi", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.daily_goal_unchanged, Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
 
         String uid = firebaseManager.getCurrentUid();
         if (uid == null) {
-            Toast.makeText(this, "Phiên đăng nhập không hợp lệ", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.daily_goal_session_invalid, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -153,12 +153,12 @@ public class DailyGoalActivity extends AppCompatActivity {
                 })
                 .addOnSuccessListener(unused -> {
                     setLoading(false);
-                    Toast.makeText(this, "Đã cập nhật mục tiêu " + finalGoal + " phút/ngày!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.daily_goal_updated, finalGoal), Toast.LENGTH_SHORT).show();
                     finish();
                 })
                 .addOnFailureListener(e -> {
                     setLoading(false);
-                    Toast.makeText(this, "Cập nhật mục tiêu thất bại: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.daily_goal_update_error, e.getMessage()), Toast.LENGTH_SHORT).show();
                 });
     }
 

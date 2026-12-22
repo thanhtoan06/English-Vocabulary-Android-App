@@ -84,7 +84,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 android:max="100"
-                android:progress="10"
+                android:progress="0"
                 app:indicatorColor="@color/primary"
                 app:trackColor="@color/primary_light"
                 app:trackCornerRadius="4dp"
@@ -147,7 +147,7 @@
                         android:textColor="@color/primary_dark"
                         android:textSize="32sp"
                         android:textStyle="bold"
-                        tools:text="carrot" />
+                        tools:text="Từ vựng" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -183,7 +183,7 @@
                         android:layout_marginTop="10dp"
                         android:textColor="@color/text_secondary"
                         android:textSize="15sp"
-                        tools:text="Word details" />
+                        tools:text="Chi tiết từ vựng" />
 
                     <TextView
                         android:id="@+id/tvCardMeaning"
@@ -193,7 +193,7 @@
                         android:textColor="@color/text_primary"
                         android:textSize="24sp"
                         android:textStyle="bold"
-                        tools:text="cà rốt" />
+                        tools:text="Nghĩa tiếng Việt" />
 
                     <View
                         android:id="@+id/cardDivider"
@@ -225,7 +225,7 @@
                             android:layout_marginTop="6dp"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
-                            tools:text="Cut the carrot into small pieces." />
+                            tools:text="Câu ví dụ tiếng Anh" />
 
                         <TextView
                             android:id="@+id/tvCardExampleVi"
@@ -234,7 +234,7 @@
                             android:layout_marginTop="3dp"
                             android:textColor="@color/text_secondary"
                             android:textSize="15sp"
-                            tools:text="Hãy cắt cà rốt thành miếng nhỏ." />
+                            tools:text="Bản dịch tiếng Việt" />
                     </LinearLayout>
                 </LinearLayout>
             </FrameLayout>

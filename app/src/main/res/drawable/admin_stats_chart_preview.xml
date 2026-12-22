@@ -15,18 +15,15 @@
         android:strokeColor="#E8EDF6"
         android:strokeWidth="1" />
     <path
-        android:fillColor="#1A4845CE"
-        android:pathData="M42,115 L86,100 L130,106 L174,70 L218,82 L262,48 L310,58 L310,160 L42,160 Z" />
-    <path
         android:fillColor="#00000000"
-        android:pathData="M42,115 L86,100 L130,106 L174,70 L218,82 L262,48 L310,58"
+        android:pathData="M42,90 L310,90"
         android:strokeColor="#4845CE"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeWidth="3" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M42,110a5,5 0,1 0,0 10a5,5 0,1 0,0 -10M86,95a5,5 0,1 0,0 10a5,5 0,1 0,0 -10M130,101a5,5 0,1 0,0 10a5,5 0,1 0,0 -10M174,65a5,5 0,1 0,0 10a5,5 0,1 0,0 -10M218,77a5,5 0,1 0,0 10a5,5 0,1 0,0 -10M262,43a5,5 0,1 0,0 10a5,5 0,1 0,0 -10M310,53a5,5 0,1 0,0 10a5,5 0,1 0,0 -10"
+        android:pathData="M42,85a5,5 0,1 0,0 10a5,5 0,1 0,0 -10M86,85a5,5 0,1 0,0 10a5,5 0,1 0,0 -10M130,85a5,5 0,1 0,0 10a5,5 0,1 0,0 -10M174,85a5,5 0,1 0,0 10a5,5 0,1 0,0 -10M218,85a5,5 0,1 0,0 10a5,5 0,1 0,0 -10M262,85a5,5 0,1 0,0 10a5,5 0,1 0,0 -10M310,85a5,5 0,1 0,0 10a5,5 0,1 0,0 -10"
         android:strokeColor="#4845CE"
         android:strokeWidth="2" />
 </vector>

@@ -111,7 +111,7 @@
                             android:gravity="center"
                             android:textColor="@color/text_secondary"
                             android:textSize="14sp"
-                            tools:text="@admin" />
+                            tools:text="Tên đăng nhập quản trị viên" />
 
                         <TextView
                             android:id="@+id/profileRole"
@@ -184,7 +184,7 @@
                                     android:layout_marginTop="3dp"
                                     android:textColor="@color/text_primary"
                                     android:textSize="15sp"
-                                    tools:text="admin@example.com" />
+                                    tools:text="Email quản trị viên" />
                             </LinearLayout>
                         </LinearLayout>
 
@@ -239,6 +239,7 @@
 
                 <TextView
                     android:id="@+id/profileError"
+                    tools:text="Thông báo lỗi hồ sơ"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"

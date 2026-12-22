@@ -55,7 +55,7 @@ public final class AppConfirmDialog {
         titleView.setText(title);
         messageView.setText(message);
         cancelButton.setVisibility(View.GONE);
-        actionButton.setText("Đóng");
+        actionButton.setText(R.string.dialog_close);
         actionButton.setBackgroundTintList(
                 android.content.res.ColorStateList.valueOf(0xFF3453C6));
         icon.setImageResource(R.drawable.ic_app_logo);

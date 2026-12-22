@@ -7,6 +7,7 @@ import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Shader;
 import android.graphics.Typeface;
+import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.View;
 
@@ -18,34 +19,43 @@ public final class LearningWeekChart extends View {
     private static final String[] DAYS = {"T2", "T3", "T4", "T5", "T6", "T7", "CN"};
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final DashPathEffect dashes = new DashPathEffect(new float[]{dp(5), dp(5)}, 0);
-    private final double[] minutes;
+    private double[] minutes = new double[7];
     private final String[] amounts = new String[7];
-    private final int goal;
-    private final int today;
-    private final double scale;
+    private int goal;
+    private int today = -1;
+    private double scale = 1;
     private Shader blue;
     private Shader green;
 
+    public LearningWeekChart(Context context, AttributeSet attrs) {
+        super(context, attrs);
+        java.util.Arrays.fill(amounts, "—");
+        paint.setTextAlign(Paint.Align.CENTER);
+        setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
+    }
+
     // A negative today identifies a past week.
-    public LearningWeekChart(Context context, double[] minutes, int goal, int today) {
-        super(context);
+    public void bind(double[] minutes, int goal, int today) {
         this.minutes = minutes.clone();
         this.goal = goal;
         this.today = today;
         double peak = Math.max(1, goal);
-        StringBuilder description = new StringBuilder("Thời gian học theo ngày. ");
+        StringBuilder description = new StringBuilder(getContext().getString(
+                R.string.week_chart_accessibility_summary));
         for (int i = 0; i < DAYS.length; i++) {
             boolean future = today >= 0 && i > today;
             double value = minutes[i];
             if (!future) peak = Math.max(value, peak);
             amounts[i] = future ? "–" : value > 0 && value < 1 ? "<1"
                     : String.format(Locale.getDefault(), "%.0f", value);
-            description.append(DAYS[i]).append(future ? " chưa đến. " : " " + amounts[i] + " phút. ");
+            description.append(future
+                    ? getContext().getString(R.string.week_chart_accessibility_future, DAYS[i])
+                    : getContext().getString(
+                            R.string.week_chart_accessibility_value, DAYS[i], amounts[i]));
         }
         scale = peak * 1.06;
-        paint.setTextAlign(Paint.Align.CENTER);
         setContentDescription(description);
-        setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
+        invalidate();
     }
 
     private float dp(float amount) {

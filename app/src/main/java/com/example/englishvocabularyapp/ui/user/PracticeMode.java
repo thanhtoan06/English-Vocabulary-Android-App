@@ -2,7 +2,7 @@ package com.example.englishvocabularyapp.ui.user;
 
 import com.example.englishvocabularyapp.R;
 
-/** 5 dạng bài luyện tập phản xạ (Phần III - Trinh). */
+/** The supported question modes for a practice session. */
 enum PracticeMode {
     EN_VI(R.string.practice_mode_en_vi),
     VI_EN(R.string.practice_mode_vi_en),
@@ -14,6 +14,19 @@ enum PracticeMode {
 
     PracticeMode(int title) {
         this.title = title;
+    }
+
+    PracticeQuestion.Type questionType() {
+        switch (this) {
+            case VI_EN:
+                return PracticeQuestion.Type.VI_EN;
+            case FILL:
+                return PracticeQuestion.Type.FILL;
+            case LISTEN:
+                return PracticeQuestion.Type.LISTEN;
+            default:
+                return PracticeQuestion.Type.EN_VI;
+        }
     }
 
     static PracticeMode from(String name) {

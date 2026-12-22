@@ -5,6 +5,7 @@ import android.content.Intent;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.ui.user.VocabularyStore.Word;
 
 import java.util.ArrayList;
@@ -40,7 +41,8 @@ final class FlashcardSessionLauncher {
         }
 
         VocabularyWordSelection.showWords((AppCompatActivity) context,
-                "Chọn từ muốn học", words, new LinkedHashSet<>(), 0, store, selection -> {
+                context.getString(R.string.vocabulary_pick_words_title),
+                words, new LinkedHashSet<>(), 0, store, selection -> {
                     List<Word> chosen = new ArrayList<>();
                     for (Word word : words) {
                         if (selection.contains(word.id)) chosen.add(word);

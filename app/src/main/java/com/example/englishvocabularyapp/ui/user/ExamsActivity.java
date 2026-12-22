@@ -11,7 +11,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.example.englishvocabularyapp.R;
-import com.example.englishvocabularyapp.databinding.ActivityLearningHubBinding;
+import com.example.englishvocabularyapp.databinding.ActivityExamsBinding;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 
 import org.json.JSONArray;
@@ -19,7 +19,7 @@ import org.json.JSONObject;
 
 public class ExamsActivity extends AppCompatActivity {
 
-    private ActivityLearningHubBinding binding;
+    private ActivityExamsBinding binding;
     private String uid;
 
     @Override
@@ -33,7 +33,7 @@ public class ExamsActivity extends AppCompatActivity {
         WindowCompat.enableEdgeToEdge(getWindow());
         new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView())
                 .setAppearanceLightStatusBars(false);
-        binding = ActivityLearningHubBinding.inflate(getLayoutInflater());
+        binding = ActivityExamsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         UserHeaderAvatar.bind(this);
 
@@ -78,12 +78,12 @@ public class ExamsActivity extends AppCompatActivity {
     private final Runnable refreshStats = this::updateExamStats;
 
     private void updateExamStats() {
-        JSONArray history = VocabularyExamActivity.history(this, uid);
+        JSONArray history = ExamHistory.load(this, uid);
         int total = history.length();
         binding.tvExamCount.setText(String.valueOf(total));
         if (total == 0) {
-            binding.tvExamLatest.setText("—");
-            binding.tvExamBest.setText("—");
+            binding.tvExamLatest.setText(R.string.placeholder_value);
+            binding.tvExamBest.setText(R.string.placeholder_value);
             return;
         }
         int passed = 0;

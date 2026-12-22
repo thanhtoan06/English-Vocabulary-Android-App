@@ -158,12 +158,10 @@ public final class DailyActivityChartView extends View {
     static final class Point {
         final String date;
         final float percentage;
-        final long activeAccounts;
 
-        Point(String date, float percentage, long activeAccounts) {
+        Point(String date, float percentage) {
             this.date = date;
             this.percentage = percentage;
-            this.activeAccounts = activeAccounts;
         }
     }
 }

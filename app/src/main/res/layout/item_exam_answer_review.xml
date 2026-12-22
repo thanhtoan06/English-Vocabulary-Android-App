@@ -11,7 +11,6 @@
     app:cardElevation="0dp"
     app:strokeWidth="1dp">
     <LinearLayout
-        android:id="@+id/reviewContent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
@@ -32,7 +31,7 @@
                 android:textColor="@color/text_primary"
                 android:textSize="14.5sp"
                 android:textStyle="bold"
-                tools:text="Question number" />
+                tools:text="Số thứ tự câu hỏi" />
             <android.widget.TextView
                 android:id="@+id/reviewStatus"
                 android:layout_width="wrap_content"
@@ -43,7 +42,7 @@
                 android:paddingBottom="4dp"
                 android:textSize="11.5sp"
                 android:textStyle="bold"
-                tools:text="Answer status" />
+                tools:text="Trạng thái câu trả lời" />
         </LinearLayout>
         <android.widget.TextView
             android:id="@+id/reviewInstruction"
@@ -52,7 +51,7 @@
             android:layout_marginTop="6dp"
             android:textColor="@color/text_secondary"
             android:textSize="12sp"
-            tools:text="Question instruction" />
+            tools:text="Hướng dẫn câu hỏi" />
         <android.widget.TextView
             android:id="@+id/reviewPrompt"
             android:layout_width="match_parent"
@@ -65,6 +64,60 @@
             android:textColor="@color/text_primary"
             android:textSize="15sp"
             android:textStyle="bold"
-            tools:text="Question content" />
+            tools:text="Nội dung câu hỏi" />
+
+        <LinearLayout
+            android:id="@+id/reviewYourAnswer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="vertical">
+
+            <android.widget.TextView
+                android:id="@+id/reviewYourAnswerLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_secondary"
+                android:textSize="11.5sp"
+                android:textStyle="bold"
+                tools:text="Nhãn câu trả lời" />
+
+            <android.widget.TextView
+                android:id="@+id/reviewYourAnswerValue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="Nội dung câu trả lời" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/reviewCorrectAnswer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <android.widget.TextView
+                android:id="@+id/reviewCorrectAnswerLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_secondary"
+                android:textSize="11.5sp"
+                android:textStyle="bold"
+                tools:text="Nhãn đáp án đúng" />
+
+            <android.widget.TextView
+                android:id="@+id/reviewCorrectAnswerValue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="Nội dung đáp án đúng" />
+        </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

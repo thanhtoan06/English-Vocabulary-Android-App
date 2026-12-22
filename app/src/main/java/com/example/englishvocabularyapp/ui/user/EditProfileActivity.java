@@ -107,12 +107,12 @@ public class EditProfileActivity extends AppCompatActivity {
                 .addOnSuccessListener(doc -> {
                     setLoading(false);
                     if (!doc.exists()) {
-                        Toast.makeText(this, "Không tìm thấy hồ sơ người dùng", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.profile_not_found, Toast.LENGTH_SHORT).show();
                         return;
                     }
                     User user = doc.toObject(User.class);
                     if (user == null) {
-                        Toast.makeText(this, "Lỗi đọc dữ liệu hồ sơ", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.profile_read_error, Toast.LENGTH_SHORT).show();
                         return;
                     }
 
@@ -131,7 +131,7 @@ public class EditProfileActivity extends AppCompatActivity {
                 })
                 .addOnFailureListener(e -> {
                     setLoading(false);
-                    Toast.makeText(this, "Không thể tải thông tin: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.edit_profile_load_error, e.getMessage()), Toast.LENGTH_SHORT).show();
                 });
     }
 
@@ -154,16 +154,16 @@ public class EditProfileActivity extends AppCompatActivity {
                             if (previewBitmap != null) {
                                 binding.ivEditAvatar.setImageBitmap(previewBitmap);
                             }
-                            Toast.makeText(this, "Cập nhật ảnh đại diện thành công!", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, R.string.profile_avatar_update_success, Toast.LENGTH_SHORT).show();
                         })
                         .addOnFailureListener(e -> {
                             setLoading(false);
-                            Toast.makeText(this, "Cập nhật ảnh đại diện thất bại: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, getString(R.string.profile_avatar_update_error, e.getMessage()), Toast.LENGTH_SHORT).show();
                         }));
             } catch (Exception e) {
                 runOnUiThread(() -> {
                     setLoading(false);
-                    Toast.makeText(this, "Không thể xử lý ảnh: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.profile_avatar_process_error, e.getMessage()), Toast.LENGTH_SHORT).show();
                 });
             }
         });
@@ -178,10 +178,10 @@ public class EditProfileActivity extends AppCompatActivity {
     }
 
     private void confirmLogout() {
-        AppConfirmDialog.show(this, "Đăng xuất",
-                "Bạn có chắc chắn muốn đăng xuất khỏi tài khoản này?", "Đăng xuất", () -> {
+        AppConfirmDialog.show(this, getString(R.string.profile_logout_title),
+                getString(R.string.profile_logout_confirmation), getString(R.string.profile_logout_title), () -> {
                     firebaseManager.getAuth().signOut();
-                    Toast.makeText(this, "Đã đăng xuất tài khoản", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.profile_signed_out, Toast.LENGTH_SHORT).show();
                     Intent intent = new Intent(this, LoginActivity.class);
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(intent);

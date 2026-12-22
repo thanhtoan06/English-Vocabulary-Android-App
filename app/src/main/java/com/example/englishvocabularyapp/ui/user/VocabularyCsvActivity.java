@@ -113,6 +113,7 @@ public class VocabularyCsvActivity extends AppCompatActivity {
             try (InputStream stream = getContentResolver().openInputStream(uri)) {
                 if (stream == null) throw new IOException(getString(R.string.vocabulary_csv_open_failed));
                 List<Word> rows = VocabularyCsv.read(
+                        this,
                         new InputStreamReader(stream, StandardCharsets.UTF_8.newDecoder()));
                 onActive(() -> showPreview(rows));
             } catch (IOException | SecurityException error) {

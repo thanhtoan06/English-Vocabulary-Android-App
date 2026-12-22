@@ -2,6 +2,7 @@ package com.example.englishvocabularyapp.ui.user;
 
 import android.content.Context;
 
+import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.catalog.CatalogRepository;
 import com.example.englishvocabularyapp.catalog.LearningCatalog;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
@@ -200,10 +201,10 @@ final class NotificationInbox {
         if (data == null || !data.isSynced(LearningData.NOTIFICATIONS)) return false;
         String today = StudyClock.date(System.currentTimeMillis());
         String id = "goal:" + today;
-        String msg = "Bạn đã duy trì chuỗi " + Math.max(1, streakDays)
-                + " ngày liên tiếp. Giữ vững phong độ nhé!";
+        String msg = context.getString(R.string.notification_goal_message, Math.max(1, streakDays));
         Map<String, Map<String, Object>> changes = new HashMap<>();
-        Item created = putUpsert(data, changes, id, TYPE_GOAL, "Hoàn thành mục tiêu hôm nay!", msg, true);
+        Item created = putUpsert(data, changes, id, TYPE_GOAL,
+                context.getString(R.string.notification_goal_title), msg, true);
         if (!changes.isEmpty()) data.write(changes);
         if (created != null) SystemNotifier.notifyItem(context, created);
         return true;
@@ -225,9 +226,10 @@ final class NotificationInbox {
                 if (store.overdueDays(word) > 0) overdue++;
             }
             String msg = overdue > 0
-                    ? "Bạn có " + due.size() + " từ cần ôn (" + overdue + " từ quá hạn). Ôn ngay để nhớ lâu hơn."
-                    : "Bạn có " + due.size() + " từ đến hạn ôn tập hôm nay.";
-            Item created = putUpsert(data, changes, dueId, TYPE_DUE, "Đến hạn ôn tập hôm nay", msg, true);
+                    ? context.getString(R.string.notification_due_overdue_message, due.size(), overdue)
+                    : context.getString(R.string.notification_due_message, due.size());
+            Item created = putUpsert(data, changes, dueId, TYPE_DUE,
+                    context.getString(R.string.notification_due_title), msg, true);
             if (created != null) newlyCreated.add(created);
         } else {
             Map<String, Object> existing = data.get(dueKey);
@@ -238,8 +240,8 @@ final class NotificationInbox {
 
         if (!store.dailyWords(store.dayIndex()).isEmpty()) {
             Item created = putUpsert(data, changes, "wotd:" + today, TYPE_WOTD,
-                    "Từ vựng của ngày đã sẵn sàng",
-                    "Khám phá bộ từ mới hôm nay để mở rộng vốn từ.",
+                    context.getString(R.string.notification_wotd_title),
+                    context.getString(R.string.notification_wotd_message),
                     false);
             if (created != null) newlyCreated.add(created);
         }
@@ -260,8 +262,8 @@ final class NotificationInbox {
                         String topicId = topic.getKey();
                         if (news.contains(topicId)) {
                             Item created = putUpsert(data, changes, "topic:" + topicId, TYPE_TOPIC,
-                                    "Chủ đề mới: " + topic.getValue(),
-                                    "Chủ đề vừa được thêm vào kho từ vựng. Chạm để khám phá ngay.",
+                                    context.getString(R.string.notification_new_topic_title, topic.getValue()),
+                                    context.getString(R.string.notification_new_topic_message),
                                     false);
                             if (created != null) newlyCreated.add(created);
                             news.remove(topicId);
@@ -289,13 +291,13 @@ final class NotificationInbox {
                     boolean consumedAny = false;
                     for (Map.Entry<String, Integer> countEntry : newWordCounts.entrySet()) {
                         String topicId = countEntry.getKey();
-                        String topicName = catalog.topics.getOrDefault(topicId, "Chủ đề");
+                        String topicName = catalog.topics.getOrDefault(topicId,
+                                context.getString(R.string.notification_topic_fallback));
                         int count = countEntry.getValue();
                         Item created = putUpsert(data, changes,
                                 "topic-update:" + topicId, TYPE_TOPIC,
-                                "Chủ đề đã cập nhật: " + topicName,
-                                "Chủ đề vừa được thêm " + count + " từ mới"
-                                        + ". Chạm để khám phá ngay.",
+                                context.getString(R.string.notification_updated_topic_title, topicName),
+                                context.getString(R.string.notification_updated_topic_message, count),
                                 false);
                         if (created != null) newlyCreated.add(created);
                         consumedAny = true;
@@ -374,12 +376,15 @@ final class NotificationInbox {
         if (!changes.isEmpty()) data.write(changes);
     }
 
-    static String formatTime(long timestamp) {
+    static String formatTime(Context context, long timestamp) {
         long diff = Math.max(0L, System.currentTimeMillis() - timestamp);
-        if (diff < 60_000L) return "Vừa xong";
-        if (diff < 3_600_000L) return (diff / 60_000L) + " phút trước";
+        if (diff < 60_000L) return context.getString(R.string.notification_time_just_now);
+        if (diff < 3_600_000L) {
+            return context.getString(R.string.notification_time_minutes_ago, diff / 60_000L);
+        }
         if (diff < 86_400_000L && StudyClock.dayOf(timestamp) == StudyClock.today()) {
-            return new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(timestamp)) + " · Hôm nay";
+            String time = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(timestamp));
+            return context.getString(R.string.notification_time_today, time);
         }
         return new SimpleDateFormat("dd/MM/yyyy · HH:mm", Locale.getDefault()).format(new Date(timestamp));
     }

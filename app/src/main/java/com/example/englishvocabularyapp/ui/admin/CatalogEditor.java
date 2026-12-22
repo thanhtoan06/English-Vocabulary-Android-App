@@ -69,11 +69,13 @@ final class CatalogEditor {
         LearningCatalog next = catalog.copy();
         next.deleteTopic(id);
         int count = catalog.words.size() - next.words.size();
-        String message = "Xóa chủ đề “" + catalog.topics.get(id) + "”"
-                + (count == 0 ? "" : " và toàn bộ " + count + " từ trong chủ đề")
-                + "? Thao tác này không thể hoàn tác.";
+        String message = count == 0
+                ? activity.getString(R.string.catalog_topic_delete_empty_message, catalog.topics.get(id))
+                : activity.getString(R.string.catalog_topic_delete_words_message,
+                        catalog.topics.get(id), count);
         com.example.englishvocabularyapp.ui.user.AppConfirmDialog.show(activity,
-                "Xóa chủ đề", message, activity.getString(R.string.catalog_delete),
+                activity.getString(R.string.catalog_topic_delete_title), message,
+                activity.getString(R.string.catalog_delete),
                 () -> saveHandler.save(next, editor, null));
     }
 }

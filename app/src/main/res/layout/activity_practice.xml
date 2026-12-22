@@ -88,7 +88,7 @@
                             android:paddingTop="3dp"
                             android:paddingEnd="10dp"
                             android:paddingBottom="3dp"
-                            android:text="PHẢN XẠ TỪ VỰNG"
+                            android:text="@string/practice_banner"
                             android:textColor="@color/secondary"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -219,12 +219,66 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <include
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardReviewHistory"
-                layout="@layout/item_learning_action"
+                style="@style/AppCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp" />
+                android:layout_marginTop="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:stateListAnimator="@animator/press_feedback">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:padding="16dp">
+
+                    <ImageView
+                        android:id="@+id/sectionActionIcon"
+                        android:src="@drawable/ic_calendar"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_tint"
+                        android:importantForAccessibility="no"
+                        android:padding="10dp"
+                        app:tint="@color/primary" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView
+                            android:id="@+id/sectionActionTitle"
+                            android:text="@string/review_history_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/text_primary"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+                        <TextView
+                            android:id="@+id/sectionActionDetail"
+                            android:text="@string/practice_review_history_description"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="@color/text_hint" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </ScrollView>
 

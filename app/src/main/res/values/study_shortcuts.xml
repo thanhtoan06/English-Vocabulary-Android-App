@@ -13,4 +13,6 @@
     <string name="study_search_title">Tìm từ trong kho</string>
     <string name="study_search_subtitle">Tra từ tiếng Anh hoặc nghĩa tiếng Việt</string>
     <string name="study_search_empty">Không tìm thấy từ phù hợp</string>
+
+    <string name="study_banner">THẺ GHI NHỚ</string>
 </resources>

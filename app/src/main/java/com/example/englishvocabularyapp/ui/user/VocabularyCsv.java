@@ -1,5 +1,8 @@
 package com.example.englishvocabularyapp.ui.user;
 
+import android.content.Context;
+
+import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.catalog.CsvFields;
 import com.example.englishvocabularyapp.catalog.WordContent;
 
@@ -13,58 +16,45 @@ import java.util.List;
 final class VocabularyCsv {
     static final int MAX_ROWS = 5000;
     private static final int MAX_LINE_LENGTH = 16384;
-    private static final String SHORT_HEADER = "topic,word,meaning";
-    private static final String FULL_HEADER = SHORT_HEADER + ",ipa,part_of_speech,example_en,example_vi";
+    private static final String FULL_HEADER = "topic,word,meaning,ipa,part_of_speech,example_en,example_vi";
 
     private VocabularyCsv() {
     }
 
-    static List<VocabularyStore.Word> read(Reader input) throws IOException {
-        return parse(input, false);
-    }
-
-    static List<VocabularyStore.Word> readLegacy(Reader input) throws IOException {
-        return parse(input, true);
-    }
-
-    private static List<VocabularyStore.Word> parse(Reader input, boolean legacy) throws IOException {
+    static List<VocabularyStore.Word> read(Context context, Reader input) throws IOException {
         BufferedReader reader = new BufferedReader(input);
-        String header = readLine(reader);
+        String header = readLine(context, reader);
         String columns = header == null ? "" : header.replace("\uFEFF", "");
-        boolean extended = FULL_HEADER.equals(columns);
-        if (!extended && !(legacy && SHORT_HEADER.equals(columns))) {
-            throw new IOException("CSV cần đủ 7 cột theo thứ tự\n" + FULL_HEADER);
+        if (!FULL_HEADER.equals(columns)) {
+            throw new IOException(context.getString(R.string.vocabulary_csv_header_error, FULL_HEADER));
         }
         List<VocabularyStore.Word> words = new ArrayList<>();
         String line;
         int lineNumber = 1;
-        while ((line = readLine(reader)) != null) {
+        while ((line = readLine(context, reader)) != null) {
             lineNumber++;
             if (lineNumber > MAX_ROWS * 2 + 1) {
-                throw new IOException("Tệp chứa quá nhiều dòng.");
+                throw new IOException(context.getString(R.string.vocabulary_csv_too_many_lines));
             }
             if (line.trim().isEmpty()) {
                 continue;
             }
             if (words.size() == MAX_ROWS) {
-                throw new IOException("Mỗi tệp được tối đa " + MAX_ROWS + " từ.");
+                throw new IOException(context.getString(R.string.vocabulary_csv_max_rows, MAX_ROWS));
             }
             List<String> fields = CsvFields.parse(line, lineNumber);
-            if (fields.size() != (extended ? 7 : 3)
+            if (fields.size() != 7
                     || fields.get(0).isEmpty() || fields.get(1).isEmpty() || fields.get(2).isEmpty()) {
-                throw invalidRow(lineNumber);
-            }
-            if (legacy) {
-                words.add(new VocabularyStore.Word(fields.get(0), fields.get(1), fields.get(2),
-                        extended ? fields.get(3) : "", extended ? fields.get(4) : "",
-                        extended ? fields.get(5) : "", extended ? fields.get(6) : ""));
-                continue;
+                throw invalidRow(context, lineNumber);
             }
             if (fields.get(4).isEmpty()) {
-                throw new IOException("Dòng " + lineNumber + " thiếu loại từ.");
+                throw new IOException(context.getString(
+                        R.string.vocabulary_csv_missing_part_of_speech, lineNumber));
             }
             for (String field : fields) {
-                if (field.length() > 4096) throw new IOException("Dòng " + lineNumber + " có trường quá dài.");
+                if (field.length() > 4096) {
+                    throw new IOException(context.getString(R.string.vocabulary_csv_field_too_long, lineNumber));
+                }
             }
             try {
                 String en = WordContent.encode(fields.get(5));
@@ -72,18 +62,19 @@ final class VocabularyCsv {
                 String meaning = WordContent.encode(fields.get(2));
                 WordContent.validateExamples(en, vi);
                 if (en.length() > 4096 || vi.length() > 4096 || meaning.length() > 4096) {
-                    throw new IllegalArgumentException("Nội dung quá dài.");
+                    throw new IllegalArgumentException(context.getString(R.string.vocabulary_csv_content_too_long));
                 }
                 words.add(new VocabularyStore.Word(fields.get(0), fields.get(1), meaning,
                         fields.get(3), "—".equals(fields.get(4)) ? "" : fields.get(4), en, vi));
             } catch (IllegalArgumentException error) {
-                throw new IOException("Dòng " + lineNumber + " · " + error.getMessage(), error);
+                throw new IOException(context.getString(
+                        R.string.vocabulary_csv_line_error, lineNumber, error.getMessage()), error);
             }
         }
         return words;
     }
 
-    private static String readLine(BufferedReader reader) throws IOException {
+    private static String readLine(Context context, BufferedReader reader) throws IOException {
         StringBuilder line = new StringBuilder();
         int next;
         while ((next = reader.read()) != -1) {
@@ -91,7 +82,7 @@ final class VocabularyCsv {
                 break;
             }
             if (line.length() == MAX_LINE_LENGTH) {
-                throw new IOException("Một dòng CSV dài quá " + MAX_LINE_LENGTH + " ký tự.");
+                throw new IOException(context.getString(R.string.vocabulary_csv_line_limit, MAX_LINE_LENGTH));
             }
             line.append((char) next);
         }
@@ -101,8 +92,8 @@ final class VocabularyCsv {
         return line.toString().replaceFirst("\\r$", "");
     }
 
-    private static IOException invalidRow(int lineNumber) {
-        return new IOException("Dòng " + lineNumber + " sai định dạng hoặc thiếu chủ đề, từ, nghĩa.");
+    private static IOException invalidRow(Context context, int lineNumber) {
+        return new IOException(context.getString(R.string.vocabulary_csv_invalid_row, lineNumber));
     }
 
     static void write(Writer output, List<VocabularyStore.Word> words) throws IOException {

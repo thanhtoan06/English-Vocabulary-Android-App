@@ -107,7 +107,7 @@
                             android:paddingEnd="16dp"
                             android:paddingBottom="15dp"
                             android:textSize="15sp"
-                            tools:text="Chủ đề mẫu" />
+                            tools:text="Tên chủ đề" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout

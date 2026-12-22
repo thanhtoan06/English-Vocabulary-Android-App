@@ -4,6 +4,8 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
@@ -16,7 +18,6 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.catalog.CatalogRepository;
 import com.example.englishvocabularyapp.databinding.ActivityStudyBinding;
-import com.example.englishvocabularyapp.databinding.ItemStudyQuickActionBinding;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.google.firebase.firestore.ListenerRegistration;
 
@@ -84,58 +85,68 @@ public class StudyActivity extends AppCompatActivity {
         binding.cardFavorites.setOnClickListener(v ->
                 startActivity(new Intent(this, FavoritesActivity.class)));
 
-        setupShortcut(binding.studyResume, R.string.study_resume_title, R.string.study_resume_new,
+        setupShortcut(binding.studyResume, R.id.studyResumeTitle, R.id.studyResumeSubtitle,
+                R.id.studyResumeIcon, R.string.study_resume_title, R.string.study_resume_new,
                 R.drawable.ic_flashcard, R.drawable.bg_tint, R.color.primary);
-        setupShortcut(binding.studyDue, R.string.study_due_title, R.string.study_due_empty,
+        setupShortcut(binding.studyDue, R.id.studyDueTitle, R.id.studyDueSubtitle,
+                R.id.studyDueIcon, R.string.study_due_title, R.string.study_due_empty,
                 R.drawable.ic_calendar, R.drawable.bg_mint, R.color.secondary);
-        setupShortcut(binding.studyDifficult, R.string.study_difficult_title, R.string.study_difficult_empty,
+        setupShortcut(binding.studyDifficult, R.id.studyDifficultTitle, R.id.studyDifficultSubtitle,
+                R.id.studyDifficultIcon, R.string.study_difficult_title, R.string.study_difficult_empty,
                 R.drawable.ic_fire, R.drawable.bg_peach, R.color.warning);
-        setupShortcut(binding.studySearch, R.string.study_search_title, R.string.study_search_subtitle,
+        setupShortcut(binding.studySearch, R.id.studySearchTitle, R.id.studySearchSubtitle,
+                R.id.studySearchIcon, R.string.study_search_title, R.string.study_search_subtitle,
                 R.drawable.ic_catalog_search, R.drawable.bg_tint, R.color.primary);
 
-        binding.studyResume.getRoot().setOnClickListener(v -> {
+        binding.studyResume.setOnClickListener(v -> {
             Intent destination = store != null && !store.lastWords().isEmpty()
                     ? new Intent(this, FlashcardActivity.class)
                     : VocabularySourcesActivity.intent(this, false);
             startActivity(destination);
         });
-        binding.studyDue.getRoot().setOnClickListener(v ->
+        binding.studyDue.setOnClickListener(v ->
                 startActivity(VocabularyReviewActivity.intent(this, VocabularyReviewActivity.MODE_DUE)));
-        binding.studyDifficult.getRoot().setOnClickListener(v -> {
+        binding.studyDifficult.setOnClickListener(v -> {
             if (store == null) return;
             FlashcardSessionLauncher.launch(this, store, store.difficultWords(store.allWords()),
                     VocabularyStore.SOURCE_MIXED, getString(R.string.study_difficult_title));
         });
-        binding.studySearch.getRoot().setOnClickListener(v -> startActivity(TopicsActivity.searchIntent(this)));
+        binding.studySearch.setOnClickListener(v -> startActivity(TopicsActivity.searchIntent(this)));
     }
 
-    private void setupShortcut(ItemStudyQuickActionBinding shortcut, int title, int description,
-                               int icon, int iconBackground, int iconColor) {
-        shortcut.actionTitle.setText(title);
-        shortcut.actionSubtitle.setText(description);
-        shortcut.actionIcon.setImageResource(icon);
-        shortcut.actionIcon.setBackgroundResource(iconBackground);
-        shortcut.actionIcon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this, iconColor)));
+    private void setupShortcut(View shortcut, int titleViewId, int subtitleViewId, int iconViewId,
+                               int title, int description, int icon, int iconBackground, int iconColor) {
+        TextView titleView = shortcut.findViewById(titleViewId);
+        TextView subtitleView = shortcut.findViewById(subtitleViewId);
+        ImageView iconView = shortcut.findViewById(iconViewId);
+        titleView.setText(title);
+        subtitleView.setText(description);
+        iconView.setImageResource(icon);
+        iconView.setBackgroundResource(iconBackground);
+        iconView.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this, iconColor)));
     }
 
     private void renderShortcuts(List<VocabularyStore.Word> catalogWords) {
         List<VocabularyStore.Word> session = store.lastWords();
+        TextView resumeSubtitle = binding.studyResume.findViewById(R.id.studyResumeSubtitle);
         if (session.isEmpty()) {
-            binding.studyResume.actionSubtitle.setText(R.string.study_resume_new);
+            resumeSubtitle.setText(R.string.study_resume_new);
         } else {
             int position = Math.min(store.lastIndex(), session.size() - 1);
-            binding.studyResume.actionSubtitle.setText(getString(
+            resumeSubtitle.setText(getString(
                     R.string.study_resume_position, position + 1, session.size(), session.get(position).english));
         }
 
         int due = store.dueWords().size();
-        binding.studyDue.actionSubtitle.setText(due == 0
+        TextView dueSubtitle = binding.studyDue.findViewById(R.id.studyDueSubtitle);
+        dueSubtitle.setText(due == 0
                 ? getString(R.string.study_due_empty) : getString(R.string.study_due_ready, due));
 
         int difficult = store.difficultWords(catalogWords).size();
-        binding.studyDifficult.actionSubtitle.setText(difficult == 0
+        TextView difficultSubtitle = binding.studyDifficult.findViewById(R.id.studyDifficultSubtitle);
+        difficultSubtitle.setText(difficult == 0
                 ? getString(R.string.study_difficult_empty) : getString(R.string.study_difficult_ready, difficult));
-        binding.studyDifficult.getRoot().setEnabled(difficult > 0);
+        binding.studyDifficult.setEnabled(difficult > 0);
     }
 
     private void renderCounts() {

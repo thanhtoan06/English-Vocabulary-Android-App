@@ -66,36 +66,36 @@ public class ChangePasswordActivity extends AppCompatActivity {
         String confirmPassword = getText(binding.etConfirmNewPassword);
 
         if (TextUtils.isEmpty(oldPassword)) {
-            binding.tilOldPassword.setError("Vui lòng nhập mật khẩu hiện tại");
-            Toast.makeText(this, "Vui lòng nhập mật khẩu hiện tại", Toast.LENGTH_SHORT).show();
+            binding.tilOldPassword.setError(getString(R.string.change_password_current_required));
+            Toast.makeText(this, R.string.change_password_current_required, Toast.LENGTH_SHORT).show();
             binding.etOldPassword.requestFocus();
             return;
         }
 
         if (newPassword.length() < 6) {
-            binding.tilNewPassword.setError("Mật khẩu mới phải có ít nhất 6 ký tự");
-            Toast.makeText(this, "Mật khẩu mới phải có ít nhất 6 ký tự", Toast.LENGTH_SHORT).show();
+            binding.tilNewPassword.setError(getString(R.string.change_password_new_minimum));
+            Toast.makeText(this, R.string.change_password_new_minimum, Toast.LENGTH_SHORT).show();
             binding.etNewPassword.requestFocus();
             return;
         }
 
         if (newPassword.equals(oldPassword)) {
-            binding.tilNewPassword.setError("Mật khẩu mới phải khác mật khẩu hiện tại");
-            Toast.makeText(this, "Mật khẩu mới phải khác mật khẩu hiện tại", Toast.LENGTH_SHORT).show();
+            binding.tilNewPassword.setError(getString(R.string.change_password_must_differ));
+            Toast.makeText(this, R.string.change_password_must_differ, Toast.LENGTH_SHORT).show();
             binding.etNewPassword.requestFocus();
             return;
         }
 
         if (!newPassword.equals(confirmPassword)) {
-            binding.tilConfirmNewPassword.setError("Xác nhận mật khẩu mới không trùng khớp");
-            Toast.makeText(this, "Xác nhận mật khẩu mới không trùng khớp", Toast.LENGTH_SHORT).show();
+            binding.tilConfirmNewPassword.setError(getString(R.string.change_password_confirmation_mismatch));
+            Toast.makeText(this, R.string.change_password_confirmation_mismatch, Toast.LENGTH_SHORT).show();
             binding.etConfirmNewPassword.requestFocus();
             return;
         }
 
         FirebaseUser firebaseUser = firebaseManager.getCurrentUser();
         if (firebaseUser == null || TextUtils.isEmpty(firebaseUser.getEmail())) {
-            Toast.makeText(this, "Phiên đăng nhập không hợp lệ", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.change_password_session_invalid, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -106,21 +106,21 @@ public class ChangePasswordActivity extends AppCompatActivity {
                 .addOnSuccessListener(unused -> firebaseUser.updatePassword(newPassword)
                         .addOnSuccessListener(unusedUpdate -> {
                             setLoading(false);
-                            Toast.makeText(this, "Đổi mật khẩu thành công!", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, R.string.change_password_success, Toast.LENGTH_SHORT).show();
                             finish();
                         })
                         .addOnFailureListener(e -> {
                             setLoading(false);
-                            Toast.makeText(this, "Đổi mật khẩu thất bại: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, getString(R.string.change_password_update_error, e.getMessage()), Toast.LENGTH_SHORT).show();
                         }))
                 .addOnFailureListener(e -> {
                     setLoading(false);
                     if (e instanceof FirebaseAuthInvalidCredentialsException) {
-                        binding.tilOldPassword.setError("Mật khẩu hiện tại không chính xác");
-                        Toast.makeText(this, "Mật khẩu hiện tại không chính xác", Toast.LENGTH_SHORT).show();
+                        binding.tilOldPassword.setError(getString(R.string.change_password_current_incorrect));
+                        Toast.makeText(this, R.string.change_password_current_incorrect, Toast.LENGTH_SHORT).show();
                         binding.etOldPassword.requestFocus();
                     } else {
-                        Toast.makeText(this, "Xác thực mật khẩu thất bại: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, getString(R.string.change_password_reauthentication_error, e.getMessage()), Toast.LENGTH_SHORT).show();
                     }
                 });
     }

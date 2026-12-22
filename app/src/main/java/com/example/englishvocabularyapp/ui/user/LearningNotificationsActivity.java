@@ -13,7 +13,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -71,8 +70,6 @@ public class LearningNotificationsActivity extends LearningSectionActivity {
     static Intent settingsIntent(Context context) {
         return new Intent(context, LearningNotificationsActivity.class).putExtra(PROFILE_SETTINGS, true);
     }
-
-    @Override int activeTab() { return profileSettings ? R.id.nav_profile : R.id.nav_home; }
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -148,8 +145,8 @@ public class LearningNotificationsActivity extends LearningSectionActivity {
             if (!showUnreadOnly || !item.read) visible.add(item);
         }
 
-        ui.chipAll.setText("Tất cả (" + all.size() + ")");
-        ui.chipUnread.setText("Chưa xem (" + unreadTotal + ")");
+        ui.chipAll.setText(getString(R.string.notification_all_count, all.size()));
+        ui.chipUnread.setText(getString(R.string.notification_unread_count, unreadTotal));
         ui.tvMarkAllRead.setVisibility(unreadTotal > 0 ? View.VISIBLE : View.GONE);
         ui.btnClearAll.setVisibility(all.isEmpty() ? View.GONE : View.VISIBLE);
 
@@ -169,20 +166,20 @@ public class LearningNotificationsActivity extends LearningSectionActivity {
             applyTypeIcon(icon, item.type);
             title.setText(item.title);
             message.setText(item.message);
-            time.setText(NotificationInbox.formatTime(item.timestamp));
+            time.setText(NotificationInbox.formatTime(this, item.timestamp));
 
             if (item.read) {
                 card.setCardBackgroundColor(ContextCompat.getColor(this, R.color.surface));
                 card.setStrokeColor(ContextCompat.getColor(this, R.color.border));
                 dot.setVisibility(View.GONE);
                 title.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
-                toggleRead.setText("Đánh dấu chưa xem");
+                toggleRead.setText(R.string.notification_mark_unread);
             } else {
                 card.setCardBackgroundColor(0xFFF3F6FF);
                 card.setStrokeColor(0xFFC9D4FF);
                 dot.setVisibility(View.VISIBLE);
                 title.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
-                toggleRead.setText("Đánh dấu đã xem");
+                toggleRead.setText(R.string.notification_mark_read);
             }
 
             toggleRead.setOnClickListener(v -> {
@@ -209,10 +206,10 @@ public class LearningNotificationsActivity extends LearningSectionActivity {
         boolean isEmpty = visible.isEmpty();
         ui.layoutEmpty.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
         if (isEmpty) {
-            ui.tvEmptyTitle.setText(showUnreadOnly ? "Không còn thông báo chưa xem" : "Chưa có thông báo nào");
+            ui.tvEmptyTitle.setText(showUnreadOnly
+                    ? R.string.notification_empty_unread_title : R.string.notification_empty_title);
             ui.tvEmptySubtitle.setText(showUnreadOnly
-                    ? "Bạn đã xem hết tất cả thông báo rồi."
-                    : "Thông báo ôn tập, mục tiêu, chuỗi học và chủ đề mới sẽ xuất hiện tại đây.");
+                    ? R.string.notification_empty_unread_detail : R.string.notification_empty_detail);
         }
     }
 
@@ -261,30 +258,30 @@ public class LearningNotificationsActivity extends LearningSectionActivity {
     }
 
     private void confirmClearAll() {
-        AppConfirmDialog.show(this, "Xóa tất cả thông báo?",
-                "Toàn bộ thông báo trong hộp thư sẽ bị xóa.", "Xóa", () -> {
+        AppConfirmDialog.show(this, getString(R.string.notification_clear_all_confirm_title),
+                getString(R.string.notification_clear_all_confirm_message),
+                getString(R.string.catalog_delete), () -> {
                     NotificationInbox.deleteAll(this, uid);
                     renderInbox();
                 });
     }
 
     private void setupReminderSettings() {
-        screen(getString(R.string.reminders_title));
-        LinearLayout reminders = section(getString(R.string.study_reminder_schedule), R.color.peach, R.drawable.art_target);
-        enabled = new MaterialSwitch(this);
-        enabled.setText(R.string.study_reminder_daily);
+        screen(getString(R.string.reminders_title), R.layout.activity_learning_reminder_settings);
+        ViewCompat.setAccessibilityHeading(body.findViewById(R.id.reminderHeading), true);
+        enabled = body.findViewById(R.id.reminderEnabled);
         enabled.setMinHeight(dp(48));
         enabled.setChecked(false);
         enabled.setEnabled(false);
-        reminders.addView(enabled, new LinearLayout.LayoutParams(-1, -2));
-        clock = badge(reminders, "", R.drawable.bg_surface, R.color.warning);
-        status = text(reminders, "");
-        editTimeButton = button(reminders, getString(R.string.study_reminder_edit_time), true, this::chooseTime);
+        clock = body.findViewById(R.id.reminderTime);
+        status = body.findViewById(R.id.reminderStatus);
+        editTimeButton = body.findViewById(R.id.editReminderTime);
+        permissionSettings = body.findViewById(R.id.notificationPermissionSettings);
+        exactAlarmSettings = body.findViewById(R.id.exactAlarmSettings);
         editTimeButton.setEnabled(false);
-        permissionSettings = button(reminders, getString(R.string.study_reminder_open_permissions),
-                false, this::openNotificationSettings);
-        exactAlarmSettings = button(reminders, "Cho phép nhắc đúng giờ",
-                false, this::openExactAlarmSettings);
+        editTimeButton.setOnClickListener(view -> chooseTime());
+        permissionSettings.setOnClickListener(view -> openNotificationSettings());
+        exactAlarmSettings.setOnClickListener(view -> openExactAlarmSettings());
         enabled.setOnCheckedChangeListener((view, on) -> {
             if (bindingSwitch) return;
             if (!on || StudyReminderReceiver.canDeliver(this)) {
@@ -386,7 +383,7 @@ public class LearningNotificationsActivity extends LearningSectionActivity {
         if (!allowed) {
             status.setText(R.string.study_reminder_blocked);
         } else if (enabled.isChecked() && !exactAllowed) {
-            status.setText("Đã bật; Android có thể trì hoãn giờ nhắc.");
+            status.setText(R.string.study_reminder_may_be_delayed);
         } else {
             status.setText(enabled.isChecked()
                     ? R.string.study_reminder_on : R.string.study_reminder_off);

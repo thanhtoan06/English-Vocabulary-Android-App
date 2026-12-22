@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/goalCelebrationOverlay"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -57,7 +58,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Hoàn thành mục tiêu hôm nay!"
+                    android:text="@string/streak_goal_celebration"
                     android:textColor="@color/primary_dark"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -72,16 +73,16 @@
                     android:paddingTop="3dp"
                     android:paddingEnd="10dp"
                     android:paddingBottom="3dp"
-                    android:text="Chuỗi 1 ngày liên tiếp"
                     android:textColor="@color/secondary"
                     android:textSize="12sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    tools:text="Chuỗi — ngày liên tiếp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Giữ vững phong độ học mỗi ngày nhé"
+                    android:text="@string/streak_keep_going"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>

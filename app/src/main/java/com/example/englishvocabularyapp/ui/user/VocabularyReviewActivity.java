@@ -350,6 +350,14 @@ public class VocabularyReviewActivity extends AppCompatActivity {
                             if (wordId instanceof String) historyWordIds.add((String) wordId);
                         }
                     }
+                    Object rawPracticeWords = document.get("practiceWords");
+                    if (rawPracticeWords instanceof Map) {
+                        for (Object value : ((Map<?, ?>) rawPracticeWords).values()) {
+                            if (!(value instanceof Map)) continue;
+                            Object wordId = ((Map<?, ?>) value).get("wordId");
+                            if (wordId instanceof String) historyWordIds.add((String) wordId);
+                        }
+                    }
                     historyLoading = false;
                     renderHistoryDate();
                 })
@@ -374,7 +382,7 @@ public class VocabularyReviewActivity extends AppCompatActivity {
                         .setEnd(System.currentTimeMillis());
         MaterialDatePicker<Long> picker =
                 MaterialDatePicker.Builder.datePicker()
-                        .setTitleText("Chọn ngày")
+                        .setTitleText(R.string.vocabulary_select_date)
                         .setSelection(selectedDate.getTimeInMillis())
                         .setCalendarConstraints(constraints.build())
                         .build();

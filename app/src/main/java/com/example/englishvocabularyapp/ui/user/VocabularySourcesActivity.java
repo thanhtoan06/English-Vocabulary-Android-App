@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -410,9 +409,6 @@ public class VocabularySourcesActivity extends AppCompatActivity {
     }
 
     private final class SourceAdapter extends BaseAdapter {
-        private static final int TYPE_HEADER = 0;
-        private static final int TYPE_SOURCE = 1;
-
         @Override
         public int getCount() {
             return rows.size();
@@ -430,12 +426,12 @@ public class VocabularySourcesActivity extends AppCompatActivity {
 
         @Override
         public int getViewTypeCount() {
-            return 2;
+            return 1;
         }
 
         @Override
         public int getItemViewType(int position) {
-            return rows.get(position).isSource() ? TYPE_SOURCE : TYPE_HEADER;
+            return 0;
         }
 
         @Override
@@ -451,14 +447,6 @@ public class VocabularySourcesActivity extends AppCompatActivity {
         @Override
         public View getView(int position, View convertView, ViewGroup parent) {
             Row row = rows.get(position);
-            if (!row.isSource()) {
-                TextView header = convertView instanceof TextView
-                        ? (TextView) convertView
-                        : (TextView) getLayoutInflater().inflate(
-                                R.layout.item_source_header, parent, false);
-                header.setText(row.title);
-                return header;
-            }
             ItemSourceChoiceBinding item;
             if (convertView == null) {
                 item = ItemSourceChoiceBinding.inflate(getLayoutInflater(), parent, false);
@@ -466,6 +454,15 @@ public class VocabularySourcesActivity extends AppCompatActivity {
             } else {
                 item = (ItemSourceChoiceBinding) convertView.getTag();
             }
+            if (!row.isSource()) {
+                item.sourceHeaderTitle.setText(row.title);
+                item.sourceHeaderTitle.setVisibility(View.VISIBLE);
+                item.sourceContent.setVisibility(View.GONE);
+                ViewCompat.setStateDescription(item.getRoot(), null);
+                return item.getRoot();
+            }
+            item.sourceHeaderTitle.setVisibility(View.GONE);
+            item.sourceContent.setVisibility(View.VISIBLE);
             int chosen = VocabularyWordSelection.count(row.words, chosenWords);
             boolean checked = selectedKeys.contains(row.key);
             item.tvSourceTitle.setText(row.title);

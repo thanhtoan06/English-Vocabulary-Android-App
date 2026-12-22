@@ -57,8 +57,8 @@ final class VocabularyWordSelection {
             int remaining = target > 0 ? Math.max(0, target - selected.size()) : Integer.MAX_VALUE;
             int available = words.size() - inDeck;
             count.setText(target > 0
-                    ? selected.size() + "/" + target + " từ"
-                    : inDeck + "/" + words.size() + " từ");
+                    ? activity.getString(R.string.exam_word_selection_count, selected.size(), target)
+                    : activity.getString(R.string.exam_word_selection_count, inDeck, words.size()));
             boolean isFull = target > 0 && selected.size() >= target;
             count.setBackgroundResource(isFull
                     ? R.drawable.bg_word_widget_ipa_pill : R.drawable.bg_word_widget_icon_blue);
@@ -68,8 +68,9 @@ final class VocabularyWordSelection {
             randomButton.setEnabled(available > 0 && remaining > 0);
             randomButton.setAlpha(randomButton.isEnabled() ? 1f : 0.45f);
             randomButton.setText(target > 0
-                    ? "Ngẫu nhiên (" + Math.min(available, remaining) + ")"
-                    : "Ngẫu nhiên");
+                    ? activity.getString(R.string.exam_word_selection_random_count,
+                    Math.min(available, remaining))
+                    : activity.getString(R.string.exam_word_selection_random));
             MaterialButton[] statusButtons = {notStudiedButton, learningButton, masteredButton};
             StudyStatus[] statuses = {StudyStatus.NOT_STUDIED, StudyStatus.LEARNING, StudyStatus.MASTERED};
             for (int i = 0; i < statuses.length; i++) {

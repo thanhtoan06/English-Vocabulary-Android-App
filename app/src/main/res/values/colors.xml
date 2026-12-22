@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-<color name="white">#FFFFFFFF</color>
+    <color name="white">#FFFFFFFF</color>
 
     <color name="header_background">#3453C6</color>
     <color name="header_text">#E1E8FF</color>
@@ -37,12 +37,12 @@
     <color name="rose">#FFE9EF</color>
     <color name="mint">#DCF8EF</color>
 
-<color name="stats_border">@color/border</color>
+    <color name="stats_border">@color/border</color>
     <color name="stats_text">@color/text_primary</color>
     <color name="stats_muted">@color/text_secondary</color>
     <color name="stats_cyan">@color/secondary</color>
     <color name="stats_violet">@color/primary</color>
-<color name="stats_warning">@color/warning</color>
+    <color name="stats_warning">@color/warning</color>
     <color name="stats_cell_empty">@color/surface_variant</color>
     <color name="stats_cell_low">#D9E3F8</color>
     <color name="stats_cell_mid">#9693E8</color>

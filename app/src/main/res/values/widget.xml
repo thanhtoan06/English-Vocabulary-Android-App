@@ -23,10 +23,6 @@
     <string name="widget_hint_large">Chạm vào từ để học. Chạm vào thanh tiến độ để xem thống kê hôm nay.</string>
     <string name="widget_hint_medium">Chạm vào từ để học. Khi đã giữ chuỗi, chạm vào ngọn lửa để xem lịch.</string>
     <string name="widget_hint_small">Chạm vào từ để xem danh sách từ vựng hôm nay.</string>
-    <string name="widget_sample_word">snow</string>
-    <string name="widget_sample_ipa">/snoʊ/</string>
-    <string name="widget_sample_meaning">tuyết</string>
-
     <style name="DailyWidgetText" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -41,20 +37,17 @@
         <item name="android:fontFamily">sans-serif-black</item>
         <item name="android:letterSpacing">-0.025</item>
         <item name="android:textSize">34sp</item>
-        <item name="android:text">@string/widget_sample_word</item>
     </style>
 
     <style name="DailyWidgetText.Ipa">
         <item name="android:textColor">#DAE8FF</item>
         <item name="android:textSize">14sp</item>
-        <item name="android:text">@string/widget_sample_ipa</item>
     </style>
 
     <style name="DailyWidgetText.Meaning">
         <item name="android:layout_marginTop">2dp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textSize">15sp</item>
-        <item name="android:text">@string/widget_sample_meaning</item>
     </style>
 
     <style name="DailyWidgetText.Streak">
@@ -80,8 +73,6 @@
         <item name="android:textStyle">bold</item>
     </style>
 
-    <string name="widget_sample_streak">1 ngày</string>
-    <string name="widget_sample_minutes">3 / 5 phút</string>
     <style name="WidgetColorOption" parent="WidgetSizeOption">
         <item name="android:drawablePadding">4dp</item>
         <item name="android:paddingStart">10dp</item>
