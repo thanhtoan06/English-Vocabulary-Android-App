@@ -485,6 +485,18 @@
                     android:text="@string/next_card" />
             </LinearLayout>
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="bottom"
+                android:orientation="vertical">
+
+                <include
+                    android:id="@+id/definitionPanel"
+                    layout="@layout/include_flashcard_definition" />
+            </LinearLayout>
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnReviewMissed"
                 style="@style/AppButton.Outline"

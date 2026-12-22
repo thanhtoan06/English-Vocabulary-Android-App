@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="flashcard_definition_title">Diễn giải tiếng Anh</string>
+    <string name="flashcard_definition_loading">Đang tải diễn giải…</string>
+    <string name="flashcard_definition_empty">Chưa có diễn giải tiếng Anh cho từ này.</string>
+    <string name="flashcard_definition_error">Chưa tải được diễn giải. Kiểm tra kết nối và thử lại.</string>
+    <string name="flashcard_definition_retry">Thử lại</string>
+    <string name="flashcard_definition_source">Nguồn · Free Dictionary API / Wiktionary</string>
+    <string name="flashcard_save_word">Lưu từ</string>
+    <string name="flashcard_word_saved">Đã lưu</string>
+    <string name="home_saved_flashcards">Học từ đã lưu</string>
+    <string name="home_saved_flashcards_count">%1$d từ trong danh sách yêu thích</string>
+    <string name="home_saved_flashcards_empty">Lưu từ khi học Flashcard để ôn lại tại đây.</string>
+    <string name="home_saved_flashcards_start">Học ngay</string>
+</resources>

@@ -30,6 +30,7 @@ public class FlashcardActivity extends AppCompatActivity {
     private VocabularyStore store;
     private StudyClock clock;
     private WordSpeaker speaker;
+    private DictionaryDefinitionClient definitions;
     private List<Word> words;
     private int index;
     private boolean flipped;
@@ -76,6 +77,8 @@ public class FlashcardActivity extends AppCompatActivity {
         controller.setAppearanceLightStatusBars(false);
         controller.setAppearanceLightNavigationBars(true);
         setContentView(binding.getRoot());
+        definitions = new DictionaryDefinitionClient(this);
+        binding.definitionPanel.saveDefinitionWord.setOnClickListener(view -> saveCurrentWord());
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout());
@@ -144,6 +147,7 @@ public class FlashcardActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (definitions != null) definitions.close();
         if (cardFlip != null) cardFlip.cancel();
         if (speaker != null) speaker.close();
         super.onDestroy();
@@ -175,6 +179,33 @@ public class FlashcardActivity extends AppCompatActivity {
         binding.btnReviewMissed.setVisibility(View.GONE);
         binding.btnShuffle.setVisibility(words.size() > 1 ? View.VISIBLE : View.GONE);
         renderCardFace(word);
+        loadDefinition(word);
+    }
+
+    private void loadDefinition(Word word) {
+        binding.definitionPanel.getRoot().setVisibility(View.VISIBLE);
+        binding.definitionPanel.definitionText.setText(R.string.flashcard_definition_loading);
+        binding.definitionPanel.definitionSource.setVisibility(View.GONE);
+        binding.definitionPanel.retryDefinition.setVisibility(View.GONE);
+        binding.definitionPanel.retryDefinition.setOnClickListener(view -> loadDefinition(words.get(index)));
+        definitions.load(word.english, word.partOfSpeech, (text, unavailable) -> {
+            if (summaryVisible || !words.get(index).id.equals(word.id)) return;
+            if (!text.isEmpty()) {
+                binding.definitionPanel.definitionText.setText(text);
+                binding.definitionPanel.definitionSource.setVisibility(View.VISIBLE);
+            } else {
+                binding.definitionPanel.definitionText.setText(unavailable
+                        ? R.string.flashcard_definition_error : R.string.flashcard_definition_empty);
+            }
+            binding.definitionPanel.retryDefinition.setVisibility(text.isEmpty() ? View.VISIBLE : View.GONE);
+        });
+    }
+
+    private void saveCurrentWord() {
+        if (summaryVisible || store == null || index < 0 || index >= words.size()) return;
+        Word word = words.get(index);
+        store.setSaved(VocabularyStore.FAVORITES, word, true);
+        updateFavoriteIcon(word);
     }
 
     private void flipCard() {
@@ -245,6 +276,9 @@ public class FlashcardActivity extends AppCompatActivity {
         binding.btnFavorite.setColorFilter(getColor(saved ? R.color.warning : R.color.text_hint));
         binding.btnFavorite.setContentDescription(getString(
                 saved ? R.string.remove_saved_word : R.string.save_word));
+        binding.definitionPanel.saveDefinitionWord.setText(saved
+                ? R.string.flashcard_word_saved : R.string.flashcard_save_word);
+        binding.definitionPanel.saveDefinitionWord.setEnabled(!saved);
     }
 
     private void rateCard(int days) {
@@ -284,6 +318,8 @@ public class FlashcardActivity extends AppCompatActivity {
         }
         int missed = forgot + hard;
         binding.tvTitle.setText(R.string.flashcard_finished);
+        definitions.cancel();
+        binding.definitionPanel.getRoot().setVisibility(View.GONE);
         binding.tvDescription.setText(R.string.flashcard_finished_description);
         binding.progressFlashcard.setProgressCompat(100, true);
         binding.cardSurface.setVisibility(View.GONE);

@@ -502,6 +502,10 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <include
+                android:id="@+id/savedFlashcards"
+                layout="@layout/include_home_saved_flashcards" />
+
             <LinearLayout style="@style/HomeSectionRow">
                 <TextView
                     style="@style/HomeSectionTitle"

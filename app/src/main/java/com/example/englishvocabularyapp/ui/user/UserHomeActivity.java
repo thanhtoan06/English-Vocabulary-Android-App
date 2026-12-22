@@ -111,6 +111,13 @@ public class UserHomeActivity extends AppCompatActivity {
             }
         });
 
+        binding.savedFlashcards.startSavedFlashcards.setOnClickListener(v -> {
+            if (vocabularyStore == null) return;
+            FlashcardSessionLauncher.launch(this, vocabularyStore,
+                    vocabularyStore.savedWords(VocabularyStore.FAVORITES),
+                    VocabularyStore.SOURCE_FAVORITES, "");
+        });
+
         binding.cardWordOfTheDay.setOnClickListener(v ->
                 startActivity(DailyVocabularyActivity.intent(this)));
         binding.btnWotdSpeak.setOnClickListener(v -> {
@@ -168,6 +175,11 @@ public class UserHomeActivity extends AppCompatActivity {
             vocabularyStore.reload();
         }
         binding.tvStatMastered.setText(String.valueOf(vocabularyStore.reviewed(true).size()));
+        int savedCount = vocabularyStore.savedWords(VocabularyStore.FAVORITES).size();
+        binding.savedFlashcards.savedFlashcardsCount.setText(savedCount == 0
+                ? getString(R.string.home_saved_flashcards_empty)
+                : getString(R.string.home_saved_flashcards_count, savedCount));
+        binding.savedFlashcards.startSavedFlashcards.setEnabled(savedCount > 0);
         binding.tvStatTodayWords.setText(String.valueOf(vocabularyStore.reviewed(false).size()));
         updateTodayAccuracy();
         List<VocabularyStore.Word> dueWords = vocabularyStore.dueWords();
