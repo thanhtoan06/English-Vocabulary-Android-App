@@ -18,6 +18,7 @@ import androidx.appcompat.app.AlertDialog;
 import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.catalog.LearningCatalog;
 import com.example.englishvocabularyapp.ui.user.VocabularyStore.Word;
+import com.example.englishvocabularyapp.ui.user.VocabularyStore.StudyStatus;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
@@ -33,7 +34,8 @@ final class VocabularyWordSelection {
     private VocabularyWordSelection() {}
 
     static void showWords(androidx.appcompat.app.AppCompatActivity activity, String title,
-            List<Word> words, Set<String> initial, int target, Consumer<Set<String>> onApply) {
+            List<Word> words, Set<String> initial, int target, VocabularyStore store,
+            Consumer<Set<String>> onApply) {
         Set<String> selected = new LinkedHashSet<>(initial);
         View root = activity.getLayoutInflater().inflate(R.layout.dialog_learning_pick_words, null);
         TextView titleView = root.findViewById(R.id.sectionPickerTitle);
@@ -43,6 +45,9 @@ final class VocabularyWordSelection {
         TextView count = root.findViewById(R.id.sectionPickerCount);
         View all = root.findViewById(R.id.sectionPickerAll);
         MaterialButton randomButton = root.findViewById(R.id.sectionPickerRandom);
+        MaterialButton notStudiedButton = root.findViewById(R.id.sectionPickerNotStudied);
+        MaterialButton learningButton = root.findViewById(R.id.sectionPickerLearning);
+        MaterialButton masteredButton = root.findViewById(R.id.sectionPickerMastered);
         View cancelButton = root.findViewById(R.id.sectionPickerCancel);
         View doneButton = root.findViewById(R.id.sectionPickerDone);
         randomButton.setVisibility(View.VISIBLE);
@@ -65,6 +70,17 @@ final class VocabularyWordSelection {
             randomButton.setText(target > 0
                     ? "Ngẫu nhiên (" + Math.min(available, remaining) + ")"
                     : "Ngẫu nhiên");
+            MaterialButton[] statusButtons = {notStudiedButton, learningButton, masteredButton};
+            StudyStatus[] statuses = {StudyStatus.NOT_STUDIED, StudyStatus.LEARNING, StudyStatus.MASTERED};
+            for (int i = 0; i < statuses.length; i++) {
+                int statusAvailable = 0;
+                for (Word word : words) {
+                    if (store.studyStatus(word) == statuses[i] && !selected.contains(word.id)) statusAvailable++;
+                }
+                boolean canSelect = statusAvailable > 0 && statusAvailable <= remaining;
+                statusButtons[i].setEnabled(canSelect);
+                statusButtons[i].setAlpha(canSelect ? 1f : 0.45f);
+            }
         };
 
         ArrayAdapter<Word> adapter = new ArrayAdapter<Word>(activity,
@@ -93,6 +109,19 @@ final class VocabularyWordSelection {
         };
         list.setAdapter(adapter);
         list.setEmptyView(root.findViewById(R.id.sectionPickerEmpty));
+        Runnable refreshList = () -> {
+            String query = LearningCatalog.searchKey(search.getText() == null
+                    ? "" : search.getText().toString());
+            List<Word> found = new ArrayList<>();
+            for (Word word : words) {
+                if (!LearningCatalog.searchKey(word.english + " " + word.summary()).contains(query)) continue;
+                found.add(word);
+            }
+            adapter.clear();
+            adapter.addAll(found);
+            adapter.notifyDataSetChanged();
+            updateCount.run();
+        };
         list.setOnItemClickListener((parent, row, position, id) -> {
             Word word = adapter.getItem(position);
             if (word == null) return;
@@ -152,24 +181,26 @@ final class VocabularyWordSelection {
             AppListDialog.show(activity, activity.getString(R.string.exam_pick_random),
                     labels.toArray(new String[0]), index -> addRandom.accept(quantities.get(index)));
         });
+        MaterialButton[] statusButtons = {notStudiedButton, learningButton, masteredButton};
+        StudyStatus[] statuses = {StudyStatus.NOT_STUDIED, StudyStatus.LEARNING, StudyStatus.MASTERED};
+        for (int i = 0; i < statuses.length; i++) {
+            StudyStatus status = statuses[i];
+            statusButtons[i].setOnClickListener(view -> {
+                for (Word word : words) {
+                    if (store.studyStatus(word) == status) selected.add(word.id);
+                }
+                adapter.notifyDataSetChanged();
+                updateCount.run();
+            });
+        }
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence text, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence text, int start, int before, int count) {
-                String query = LearningCatalog.searchKey(text.toString());
-                List<Word> found = new ArrayList<>();
-                for (Word word : words) {
-                    if (LearningCatalog.searchKey(word.english + " " + word.summary()).contains(query)) {
-                        found.add(word);
-                    }
-                }
-                adapter.setNotifyOnChange(false);
-                adapter.clear();
-                adapter.addAll(found);
-                adapter.notifyDataSetChanged();
+                refreshList.run();
             }
             @Override public void afterTextChanged(Editable text) {}
         });
-        updateCount.run();
+        refreshList.run();
 
         AlertDialog dialog = new MaterialAlertDialogBuilder(activity)
                 .setView(root)
