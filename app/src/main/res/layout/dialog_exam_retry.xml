@@ -30,7 +30,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:text="Làm lại bài kiểm tra?"
+            android:text="@string/exam_retry_prompt"
             android:textColor="#191D39"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -41,7 +41,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:lineSpacingExtra="2dp"
-        android:text="Bài làm lại sẽ bắt đầu lại từ câu 1 với đúng các câu hỏi của bài này."
+        android:text="@string/exam_retry_message"
         android:textColor="#4B546E"
         android:textSize="13.5sp" />
 
@@ -60,7 +60,7 @@
             android:layout_weight="1"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="Hủy"
+            android:text="@string/exam_retry_cancel"
             android:textColor="#585F79"
             android:textSize="13.5sp"
             android:textStyle="bold"
@@ -76,7 +76,7 @@
             android:layout_weight="1"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="Làm lại"
+            android:text="@string/exam_retry"
             android:textColor="@color/white"
             android:textSize="14sp"
             android:textStyle="bold"

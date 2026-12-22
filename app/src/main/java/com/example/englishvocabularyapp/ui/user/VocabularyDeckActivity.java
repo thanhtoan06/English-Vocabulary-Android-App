@@ -258,7 +258,7 @@ public class VocabularyDeckActivity extends AppCompatActivity {
     private void showManageOptions() {
         android.view.View content = getLayoutInflater().inflate(R.layout.dialog_deck_manage, null);
         ((TextView) content.findViewById(R.id.deckManageSubtitle)).setText(deckName);
-        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setView(content)
                 .create();
         content.findViewById(R.id.deckManageEdit).setOnClickListener(view -> {

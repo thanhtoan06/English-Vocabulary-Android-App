@@ -26,6 +26,7 @@ final class AppListDialog {
         View root = activity.getLayoutInflater().inflate(R.layout.dialog_app_list, null);
         TextView titleView = root.findViewById(R.id.appDialogTitle);
         LinearLayout optionsView = root.findViewById(R.id.appDialogOptions);
+        optionsView.removeAllViews();
         titleView.setText(title);
 
         AlertDialog dialog = new MaterialAlertDialogBuilder(activity)
@@ -73,6 +74,7 @@ final class AppListDialog {
         View root = activity.getLayoutInflater().inflate(R.layout.dialog_app_list, null);
         TextView titleView = root.findViewById(R.id.appDialogTitle);
         LinearLayout optionsView = root.findViewById(R.id.appDialogOptions);
+        optionsView.removeAllViews();
         titleView.setText(title);
 
         AlertDialog dialog = new MaterialAlertDialogBuilder(activity)
@@ -117,23 +119,12 @@ final class AppListDialog {
             optionsView.addView(row, params);
         }
 
-        TextView confirm = new TextView(activity);
-        confirm.setText("Xác nhận");
-        confirm.setTextSize(14);
-        confirm.setTypeface(null, android.graphics.Typeface.BOLD);
-        confirm.setTextColor(0xFFFFFFFF);
-        confirm.setGravity(Gravity.CENTER);
-        confirm.setBackgroundResource(R.drawable.bg_action);
-        confirm.setMinHeight(dp(activity, 46));
-        confirm.setClickable(true);
-        confirm.setFocusable(true);
+        TextView confirm = root.findViewById(R.id.appDialogConfirm);
+        confirm.setVisibility(View.VISIBLE);
         confirm.setOnClickListener(v -> {
             dialog.dismiss();
             listener.confirmed(checked);
         });
-        LinearLayout.LayoutParams confirmParams = new LinearLayout.LayoutParams(-1, -2);
-        confirmParams.topMargin = dp(activity, 10);
-        optionsView.addView(confirm, confirmParams);
 
         dialog.setOnShowListener(shown -> {
             if (dialog.getWindow() != null) {

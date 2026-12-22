@@ -56,7 +56,7 @@ public class MainActivity extends AppCompatActivity {
                     if (user == null || user.isLocked()) {
                         firebaseManager.getAuth().signOut();
                         if (user != null && user.isLocked()) {
-                            Toast.makeText(this, "Tài khoản của bạn đã bị khóa bởi quản trị viên", Toast.LENGTH_LONG).show();
+                            Toast.makeText(this, R.string.auth_account_locked, Toast.LENGTH_LONG).show();
                         }
                         navigateTo(LoginActivity.class);
                         return;
@@ -69,7 +69,7 @@ public class MainActivity extends AppCompatActivity {
                     }
                 })
                 .addOnFailureListener(e -> {
-                    Toast.makeText(this, "Không thể kết nối máy chủ, vui lòng đăng nhập lại", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.login_connection_failed, Toast.LENGTH_SHORT).show();
                     navigateTo(LoginActivity.class);
                 });
     }

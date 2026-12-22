@@ -182,7 +182,8 @@ public class AdminStatsActivity extends AppCompatActivity {
                         .setEnd(today().getTimeInMillis());
         MaterialDatePicker<Long> picker =
                 MaterialDatePicker.Builder.datePicker()
-                        .setTitleText(startDate ? "Chọn ngày bắt đầu" : "Chọn ngày kết thúc")
+                        .setTitleText(startDate ? R.string.admin_stats_start_date_picker_title
+                                : R.string.admin_stats_end_date_picker_title)
                         .setSelection(selected.getTimeInMillis())
                         .setCalendarConstraints(constraints.build())
                         .build();

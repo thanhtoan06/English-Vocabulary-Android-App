@@ -55,8 +55,8 @@ public class ForgotPasswordActivity extends AppCompatActivity {
                 : "";
 
         if (TextUtils.isEmpty(email) || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            binding.tilEmail.setError("Vui lòng nhập đúng định dạng email đã đăng ký");
-            Toast.makeText(this, "Định dạng email không hợp lệ", Toast.LENGTH_SHORT).show();
+            binding.tilEmail.setError(getString(R.string.auth_email_format_error));
+            Toast.makeText(this, R.string.auth_email_invalid, Toast.LENGTH_SHORT).show();
             binding.etEmail.requestFocus();
             return;
         }
@@ -67,14 +67,15 @@ public class ForgotPasswordActivity extends AppCompatActivity {
                     setLoading(false);
                     Toast.makeText(
                             this,
-                            "Đã gửi liên kết đặt lại mật khẩu về " + email + ". Vui lòng kiểm tra hộp thư!",
+                            getString(R.string.reset_email_sent, email),
                             Toast.LENGTH_LONG
                     ).show();
                     finish();
                 })
                 .addOnFailureListener(e -> {
                     setLoading(false);
-                    Toast.makeText(this, "Không thể gửi email: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.reset_email_send_error, e.getMessage()),
+                            Toast.LENGTH_SHORT).show();
                 });
     }
 

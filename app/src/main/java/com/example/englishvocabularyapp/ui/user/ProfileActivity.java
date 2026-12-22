@@ -99,16 +99,16 @@ public class ProfileActivity extends AppCompatActivity {
                     }
 
                     binding.tvProfileName.setText(user.getFullName());
-                    binding.tvProfileUsername.setText("@" + user.getUsername());
+                    binding.tvProfileUsername.setText(getString(R.string.profile_username, user.getUsername()));
                     binding.tvProfileEmail.setText(user.getEmail());
-                    binding.tvCurrentStreak.setText(user.getCurrentStreak() + " ngày");
-                    binding.tvLongestStreak.setText(user.getLongestStreak() + " ngày");
+                    binding.tvCurrentStreak.setText(getString(R.string.profile_streak_days, user.getCurrentStreak()));
+                    binding.tvLongestStreak.setText(getString(R.string.profile_streak_days, user.getLongestStreak()));
 
                     if (user.getCreatedAt() > 0) {
                         String joinedDate = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
                                 .format(new Date(user.getCreatedAt()));
                         binding.rowJoinedDate.setVisibility(View.VISIBLE);
-                        binding.tvJoinedDate.setText("Ngày tham gia: " + joinedDate);
+                        binding.tvJoinedDate.setText(getString(R.string.profile_joined_date, joinedDate));
                     } else {
                         binding.rowJoinedDate.setVisibility(View.GONE);
                     }
@@ -124,16 +124,16 @@ public class ProfileActivity extends AppCompatActivity {
                     currentDailyGoal = (goal == 5 || goal == 15 || goal == 30)
                             ? goal
                             : Constants.DEFAULT_DAILY_GOAL_MINUTES;
-                    binding.tvDailyGoalValue.setText(currentDailyGoal + " phút / ngày");
+                    binding.tvDailyGoalValue.setText(getString(R.string.profile_daily_goal_value, currentDailyGoal));
                 })
                 .addOnFailureListener(e -> {
                     binding.progressBar.setVisibility(View.GONE);
-                    Toast.makeText(this, "Không thể tải hồ sơ: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.profile_load_error, e.getMessage()), Toast.LENGTH_SHORT).show();
                 });
     }
 
     private void showAppInfoDialog() {
         AppConfirmDialog.showInfo(this, getString(R.string.app_name),
-                "Phiên bản: 1.0\n\nHọc từ vựng tiếng Anh bằng thẻ ghi nhớ và ôn tập theo lịch.");
+                getString(R.string.profile_app_info));
     }
 }

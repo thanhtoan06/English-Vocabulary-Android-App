@@ -1,7 +1,6 @@
 package com.example.englishvocabularyapp.ui.user;
 
 import android.graphics.drawable.GradientDrawable;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.example.englishvocabularyapp.R;
@@ -85,7 +84,6 @@ final class ExamAnswerReview {
                 .inflate(R.layout.item_exam_answer_review, screen.body, false);
         card.setRadius(screen.dp(18));
         card.setStrokeColor(correct ? 0xFFCFEAE0 : skipped ? 0xFFE2E8F4 : 0xFFF4D3D9);
-        LinearLayout content = card.findViewById(R.id.reviewContent);
         TextView questionNumber = card.findViewById(R.id.reviewNumber);
         questionNumber.setText(screen.getString(R.string.exam_review_question_number, number));
 
@@ -104,27 +102,22 @@ final class ExamAnswerReview {
         promptBox.setText(question);
         promptBox.setBackground(pill(screen, 0xFFF7F9FC, 0xFFE8EDF5, 12));
 
-        addField(screen, content, screen.getString(R.string.exam_review_your_answer),
-                skipped ? screen.getString(R.string.exam_review_no_answer) : answer, accent);
+        TextView yourAnswerLabel = card.findViewById(R.id.reviewYourAnswerLabel);
+        yourAnswerLabel.setText(R.string.exam_review_your_answer);
+        TextView yourAnswerValue = card.findViewById(R.id.reviewYourAnswerValue);
+        yourAnswerValue.setText(skipped ? screen.getString(R.string.exam_review_no_answer) : answer);
+        yourAnswerValue.setTextColor(accent);
 
         if (!correct && !correctAnswer.isEmpty()) {
-            addField(screen, content, screen.getString(R.string.exam_review_correct_answer),
-                    correctAnswer, 0xFF087960);
+            card.findViewById(R.id.reviewCorrectAnswer).setVisibility(android.view.View.VISIBLE);
+            TextView correctAnswerLabel = card.findViewById(R.id.reviewCorrectAnswerLabel);
+            correctAnswerLabel.setText(R.string.exam_review_correct_answer);
+            TextView correctAnswerValue = card.findViewById(R.id.reviewCorrectAnswerValue);
+            correctAnswerValue.setText(correctAnswer);
+            correctAnswerValue.setTextColor(0xFF087960);
         }
 
         screen.body.addView(card);
-    }
-
-    private static void addField(LearningSectionActivity screen, LinearLayout parent,
-            String label, String value, int valueColor) {
-        LinearLayout row = (LinearLayout) screen.getLayoutInflater()
-                .inflate(R.layout.item_exam_review_field, parent, false);
-        TextView caption = row.findViewById(R.id.reviewFieldLabel);
-        caption.setText(label);
-        TextView content = row.findViewById(R.id.reviewFieldValue);
-        content.setText(value);
-        content.setTextColor(valueColor);
-        parent.addView(row);
     }
 
     private static GradientDrawable pill(LearningSectionActivity screen, int fill, int stroke, int radiusDp) {

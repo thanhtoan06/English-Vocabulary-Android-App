@@ -70,7 +70,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Kiểm tra các từ này" />
+            android:text="@string/leech_exam_action" />
     </LinearLayout>
 
     <LinearLayout
@@ -104,6 +104,7 @@
 
     <ListView
         android:id="@+id/listLeech"
+        tools:listitem="@layout/item_vocabulary_word"
         style="@style/VocabularyList"
         android:layout_width="match_parent"
         android:layout_height="0dp"

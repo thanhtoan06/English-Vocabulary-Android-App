@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Phần III (Trinh): Luyện tập phản xạ + Sổ tay từ hay sai -->
 <resources>
     <string name="practice_choose_mode">Chọn dạng bài luyện tập</string>
     <string name="practice_modes_subtitle">Chọn 1 dạng bài, sau đó chọn bộ từ bạn muốn luyện tập</string>
@@ -44,6 +43,8 @@
     <string name="practice_check">Kiểm tra</string>
     <string name="practice_type_answer">Hãy nhập đáp án trước khi kiểm tra.</string>
     <string name="practice_correct_answer">Đáp án: %1$s</string>
+    <string name="practice_feedback_correct">Đáp án đúng</string>
+    <string name="practice_feedback_review">Cần xem lại</string>
     <string name="practice_next">Tiếp tục</string>
     <string name="practice_next_round">Vòng tiếp theo</string>
     <string name="practice_finish">Xem kết quả</string>
@@ -65,4 +66,11 @@
     <string name="leech_remove">Xóa khỏi sổ tay</string>
     <string name="leech_badge">%1$d từ</string>
     <string name="leech_badge_default">0 từ</string>
+
+    <string name="leech_exam_action">Kiểm tra các từ này</string>
+    <string name="practice_banner">PHẢN XẠ TỪ VỰNG</string>
+    <string name="practice_pick_source_hint">Chọn nguồn từ để bắt đầu luyện tập</string>
+    <string name="practice_current_source_hint">Luyện ngay với danh sách đã chọn</string>
+    <string name="practice_manual_source_hint">Mở bộ từ hoặc chủ đề để chọn thủ công</string>
+    <string name="practice_random_source_hint">Bắt đầu ngay với các từ ngẫu nhiên</string>
 </resources>

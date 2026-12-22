@@ -25,7 +25,7 @@ import com.google.firebase.firestore.ListenerRegistration;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Phần III (Trinh): Sổ tay từ hay sai (Leech Words). */
+/** Displays words that the learner frequently answers incorrectly. */
 public class LeechWordsActivity extends AppCompatActivity {
     private ActivityLeechWordsBinding binding;
     private VocabularyStore store;
@@ -78,7 +78,7 @@ public class LeechWordsActivity extends AppCompatActivity {
                 row.wordSummary.wordTitle.setText(
                         WordContent.wordLabel(word.english, word.partOfSpeech));
                 row.wordSummary.wordMeaning.setText(word.summary());
-                boolean hasStatus = VocabularyWordAdapter.bindStatus(
+                VocabularyWordAdapter.bindStatus(
                         LeechWordsActivity.this, row.wordSummary.wordStatus, store, word);
                 row.wordSummary.wordMeta.setText(
                         getString(R.string.leech_wrong_count, (int) entry.wrongCount));

@@ -26,8 +26,9 @@ public final class StreakCalendarView extends View {
     public StreakCalendarView(Context context, AttributeSet attrs) {
         super(context, attrs);
         paint.setTextAlign(Paint.Align.CENTER);
+        if (isInEditMode()) monthLength = 28;
         for (int day = 1; day < labels.length; day++) {
-            labels[day] = Integer.toString(day);
+            labels[day] = isInEditMode() ? "—" : Integer.toString(day);
         }
     }
 
@@ -47,13 +48,13 @@ public final class StreakCalendarView extends View {
             if (key.equals(todayKey)) today = day;
             completed[day] = completedDates.contains(key);
             if (completed[day]) {
-                if (count == 0) description.append(". Đạt mục tiêu vào ngày ");
-                else description.append(", ");
-                description.append(day);
+                description.append(getContext().getString(count == 0
+                        ? R.string.streak_a11y_goal_days_start
+                        : R.string.streak_a11y_goal_days_separator, day));
                 count++;
             }
         }
-        if (today > 0) description.append(". Hôm nay là ngày ").append(today);
+        if (today > 0) description.append(getContext().getString(R.string.streak_a11y_today, today));
         setContentDescription(description);
         requestLayout();
         invalidate();

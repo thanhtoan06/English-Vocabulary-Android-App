@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/sectionRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:orientation="vertical"
+    tools:context=".ui.user.WordWidgetSettingsActivity">
+
+    <LinearLayout
+        android:id="@+id/sectionHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_header_primary"
+        android:gravity="center_vertical"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingTop="@dimen/header_padding"
+        android:paddingEnd="@dimen/screen_margin"
+        android:paddingBottom="@dimen/header_padding">
+
+        <ImageButton
+            android:id="@+id/sectionBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/topics_back"
+            android:src="@drawable/ic_arrow_back"
+            android:stateListAnimator="@animator/press_feedback"
+            app:tint="@color/white" />
+
+        <TextView
+            android:id="@+id/sectionTitle"
+            style="@style/AppHeaderTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            tools:text="@string/widget_title" />
+
+        <include
+            layout="@layout/include_user_header_avatar"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/sectionScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/sectionBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_margin">
+
+            <LinearLayout
+                android:id="@+id/widgetSettingsContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/word_widget_name"
+                    android:textColor="@color/text_primary"
+                    android:textSize="21sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:lineSpacingExtra="2dp"
+                    android:text="@string/widget_preview_hint"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp" />
+
+                <RadioGroup
+                    android:id="@+id/widgetSizes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_widget_sizes"
+                    android:checkedButton="@+id/sizeLarge"
+                    android:orientation="horizontal"
+                    android:padding="4dp">
+
+                    <RadioButton
+                        android:id="@+id/sizeSmall"
+                        style="@style/WidgetSizeOption"
+                        android:text="@string/widget_size_small" />
+
+                    <RadioButton
+                        android:id="@+id/sizeMedium"
+                        style="@style/WidgetSizeOption"
+                        android:text="@string/widget_size_medium" />
+
+                    <RadioButton
+                        android:id="@id/sizeLarge"
+                        style="@style/WidgetSizeOption"
+                        android:text="@string/widget_size_large" />
+                </RadioGroup>
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/AppCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="244dp"
+                    android:layout_marginTop="12dp"
+                    android:clipToOutline="true"
+                    app:cardCornerRadius="24dp"
+                    app:strokeWidth="0dp">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/art_widget_wallpaper" />
+
+                    <FrameLayout
+                        android:id="@+id/widgetPreview"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp">
+
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="180dp"
+                            android:layout_gravity="center"
+                            android:visibility="gone"
+                            tools:visibility="visible">
+
+                            <include layout="@layout/widget_word_of_day_large" />
+                        </FrameLayout>
+                    </FrameLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    android:id="@+id/previewHint"
+                    tools:text="@string/widget_hint_large"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:lineSpacingExtra="2dp"
+                    android:minLines="2"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/widget_theme_title"
+                    android:textColor="@color/text_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <RadioGroup
+                    android:id="@+id/widgetThemes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/themePaper"
+                        style="@style/WidgetColorOption"
+                        android:drawableStart="@drawable/ic_widget_color_paper"
+                        android:text="@string/widget_theme_paper" />
+
+                    <RadioButton
+                        android:id="@+id/themeMint"
+                        style="@style/WidgetColorOption"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginEnd="8dp"
+                        android:drawableStart="@drawable/ic_widget_color_mint"
+                        android:text="@string/widget_theme_mint" />
+
+                    <RadioButton
+                        android:id="@+id/themeNight"
+                        style="@style/WidgetColorOption"
+                        android:drawableStart="@drawable/ic_widget_color_night"
+                        android:text="@string/widget_theme_night" />
+                </RadioGroup>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/widget_theme_hint"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/addWidget"
+                    style="@style/AppButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/word_widget_add"
+                    android:textColor="@color/white"
+                    app:backgroundTint="@color/header_background"
+                    app:icon="@drawable/ic_widgets"
+                    app:iconGravity="textStart" />
+
+                <TextView
+                    android:id="@+id/installed"
+                    tools:text="Trạng thái cài đặt tiện ích"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/manualSteps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_word_widget_panel"
+                    android:lineSpacingExtra="3dp"
+                    android:padding="16dp"
+                    android:text="@string/word_widget_manual_steps"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <include
+        android:id="@+id/bottomNav"
+        layout="@layout/include_bottom_nav_user"
+        android:visibility="gone" />
+</LinearLayout>

@@ -2,9 +2,6 @@ package com.example.englishvocabularyapp.ui.user;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
-import android.widget.ImageView;
-import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
@@ -89,12 +86,7 @@ public class PracticeActivity extends AppCompatActivity {
         binding.cardLeechWords.setOnClickListener(v ->
                 startActivity(new Intent(this, LeechWordsActivity.class)));
 
-        View history = findViewById(R.id.cardReviewHistory);
-        ((ImageView) history.findViewById(R.id.sectionActionIcon)).setImageResource(R.drawable.ic_calendar);
-        ((TextView) history.findViewById(R.id.sectionActionTitle)).setText(R.string.review_history_title);
-        ((TextView) history.findViewById(R.id.sectionActionDetail)).setText(R.string.practice_review_history_description);
-        history.setOnClickListener(v ->
+        binding.cardReviewHistory.setOnClickListener(v ->
                 startActivity(VocabularyReviewActivity.intent(this, VocabularyReviewActivity.MODE_HISTORY)));
     }
-
 }

@@ -1,4 +1,8 @@
 <resources>
+    <string name="personal_title">Thống kê cá nhân</string>
+    <string name="personal_select_month_year">Chọn tháng và năm</string>
+    <string name="personal_week_goal">Mục tiêu mỗi ngày · %1$d phút</string>
+    <string name="personal_accuracy_caption">Trong %1$s câu luyện tập và kiểm tra</string>
     <string name="personal_total_time">Tổng thời gian học</string>
     <string name="personal_goal_today">Mục tiêu hôm nay</string>
     <string name="personal_streak">Chuỗi hiện tại</string>
@@ -9,6 +13,9 @@
     <string name="personal_week">Tuần</string>
     <string name="personal_month">Tháng</string>
     <string name="personal_accuracy">Độ chính xác</string>
+    <string name="week_chart_accessibility_summary">Thời gian học theo ngày. </string>
+    <string name="week_chart_accessibility_future">%1$s chưa đến. </string>
+    <string name="week_chart_accessibility_value">%1$s %2$s phút. </string>
 
     <style name="ReportTab" parent="">
         <item name="android:layout_width">0dp</item>
@@ -52,4 +59,175 @@
         <item name="autoSizeMaxTextSize">21sp</item>
         <item name="autoSizeStepGranularity">1sp</item>
     </style>
+
+    <string name="personal_week_total">Tổng tuần</string>
+    <string name="personal_week_average">TB 7 ngày</string>
+    <string name="personal_active_days">Ngày học</string>
+    <string name="personal_month_total">Tổng tháng</string>
+    <string name="personal_accuracy_overall">Độ chính xác tổng thể</string>
+    <string name="personal_empty">Chưa học</string>
+    <string name="personal_low">Ít</string>
+    <string name="personal_mid">Khá</string>
+    <string name="personal_picker_month">THÁNG</string>
+    <string name="personal_picker_year">NĂM</string>
+    <string name="personal_retry">Thử lại</string>
+    <string name="personal_en_vi">Anh → Việt</string>
+    <string name="personal_vi_en">Việt → Anh</string>
+    <string name="personal_fill">Điền từ</string>
+    <string name="personal_listen">Nghe chọn từ</string>
+    <string name="personal_match">Nối từ và nghĩa</string>
+    <string name="personal_study_days">Đã học %1$s ngày</string>
+    <string name="personal_no_study_data">Chưa có dữ liệu</string>
+    <string name="personal_loading_study_time">Đang tải thời gian học…</string>
+    <string name="personal_goal_days">%1$s ngày đạt mục tiêu</string>
+    <string name="personal_syncing_results">Đang đồng bộ kết quả học tập…</string>
+    <string name="personal_using_device_data">Đang dùng dữ liệu trên thiết bị. Kết quả sẽ cập nhật khi có mạng.</string>
+    <string name="personal_goal_unavailable_notice">Chưa tải được mục tiêu cá nhân. Bạn vẫn có thể xem thời gian học.</string>
+    <string name="personal_study_load_error">Chưa tải được thời gian học. Kiểm tra kết nối rồi thử lại.</string>
+    <string name="personal_study_loading">Đang tải lịch sử học tập…</string>
+    <string name="personal_week_empty_current">Tuần này bạn chưa ghi nhận thời gian học.</string>
+    <string name="personal_week_empty_other">Không có thời gian học trong tuần này.</string>
+    <string name="personal_month_unit">tháng</string>
+    <string name="personal_week_unit">tuần</string>
+    <string name="personal_day_not_arrived">Chưa đến ngày</string>
+    <string name="personal_not_studied">Chưa học</string>
+    <string name="personal_day_info">%1$s  ·  %2$s</string>
+    <string name="personal_day_info_goal">%1$s  ·  %2$s  ·  Đạt mục tiêu</string>
+    <string name="personal_view_period_before">Xem %1$s trước</string>
+    <string name="personal_view_period_after">Xem %1$s sau</string>
+    <string name="personal_accuracy_syncing">Đang đồng bộ kết quả…</string>
+    <string name="personal_accuracy_empty">Hoàn thành một lượt luyện tập hoặc bài kiểm tra để xem độ chính xác.</string>
+    <string name="personal_correct_count">%1$s câu đúng</string>
+    <string name="personal_accuracy_mode_detail">%1$s / %2$s câu đúng</string>
+    <string name="personal_accuracy_no_data">Chưa có dữ liệu</string>
+    <string name="personal_duration_under_minute">&lt; 1 phút</string>
+    <string name="personal_duration_minutes">%1$d phút</string>
+    <string name="personal_duration_hours">%1$d giờ %2$02d phút</string>
+    <string name="personal_duration_compact_under_minute">&lt; 1p</string>
+    <string name="personal_duration_compact_minutes">%1$dp</string>
+    <string name="personal_duration_compact_hours">%1$dg %2$dp</string>
+    <string name="personal_cancel">Hủy</string>
+    <string name="personal_view">Xem</string>
+    <string name="personal_month_label">Tháng %1$d</string>
+    <string name="personal_heatmap_month_description">Hoạt động tháng %1$d năm %2$d.</string>
+    <string name="personal_heatmap_day_description">Ngày %1$d, %2$.0f phút</string>
+    <string name="personal_heatmap_goal_description">, đạt mục tiêu</string>
+
+    <style name="ReportButton" parent="">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:src">@drawable/ic_chevron_right</item>
+        <item name="android:tint">@color/header_background</item>
+    </style>
+
+    <style name="ReportSummary" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingLeft">3dp</item>
+        <item name="android:paddingRight">3dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+    </style>
+
+    <style name="ReportColumn" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <style name="ReportNumber" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="ReportLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:textColor">@color/stats_muted</item>
+        <item name="android:textSize">11.5sp</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="ReportLegend" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:drawablePadding">4dp</item>
+        <item name="android:textColor">@color/stats_muted</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="ReportModeRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+    </style>
+
+    <style name="ReportModeIcon" parent="">
+        <item name="android:layout_width">32dp</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <style name="ReportModeColumn" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingLeft">12dp</item>
+    </style>
+
+    <style name="ReportModeTitle" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/stats_text</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="ReportModePercent" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="ReportModeProgress" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">6dp</item>
+        <item name="android:layout_marginTop">7dp</item>
+        <item name="android:layout_marginBottom">5dp</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:saveEnabled">false</item>
+        <item name="trackThickness">6dp</item>
+        <item name="trackCornerRadius">3dp</item>
+        <item name="trackColor">@color/stats_border</item>
+    </style>
+
+    <style name="ReportModeDetail" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/stats_muted</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
 </resources>

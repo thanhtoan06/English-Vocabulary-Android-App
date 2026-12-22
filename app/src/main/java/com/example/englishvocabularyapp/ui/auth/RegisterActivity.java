@@ -13,6 +13,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.englishvocabularyapp.R;
 import com.example.englishvocabularyapp.databinding.ActivityRegisterBinding;
 import com.example.englishvocabularyapp.models.User;
 import com.example.englishvocabularyapp.utils.Constants;
@@ -83,36 +84,36 @@ public class RegisterActivity extends AppCompatActivity {
             String confirmPassword
     ) {
         if (TextUtils.isEmpty(fullName) || fullName.length() < 2 || fullName.length() > 120) {
-            binding.tilFullName.setError("Vui lòng nhập họ tên hợp lệ (2–120 ký tự)");
-            Toast.makeText(this, "Vui lòng nhập họ tên hợp lệ", Toast.LENGTH_SHORT).show();
+            binding.tilFullName.setError(getString(R.string.register_full_name_error));
+            Toast.makeText(this, R.string.register_full_name_invalid, Toast.LENGTH_SHORT).show();
             binding.etFullName.requestFocus();
             return false;
         }
 
         if (!username.matches("^[a-z0-9_]{3,20}$")) {
-            binding.tilUsername.setError("Tên đăng nhập gồm 3–20 ký tự (chữ thường, số hoặc _)");
-            Toast.makeText(this, "Tên đăng nhập không hợp lệ", Toast.LENGTH_SHORT).show();
+            binding.tilUsername.setError(getString(R.string.register_username_error));
+            Toast.makeText(this, R.string.register_username_invalid, Toast.LENGTH_SHORT).show();
             binding.etUsername.requestFocus();
             return false;
         }
 
         if (TextUtils.isEmpty(email) || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            binding.tilEmail.setError("Định dạng email không hợp lệ");
-            Toast.makeText(this, "Định dạng email không hợp lệ", Toast.LENGTH_SHORT).show();
+            binding.tilEmail.setError(getString(R.string.auth_email_invalid));
+            Toast.makeText(this, R.string.auth_email_invalid, Toast.LENGTH_SHORT).show();
             binding.etEmail.requestFocus();
             return false;
         }
 
         if (password.length() < 6) {
-            binding.tilPassword.setError("Mật khẩu phải có ít nhất 6 ký tự");
-            Toast.makeText(this, "Mật khẩu phải có ít nhất 6 ký tự", Toast.LENGTH_SHORT).show();
+            binding.tilPassword.setError(getString(R.string.auth_password_minimum));
+            Toast.makeText(this, R.string.auth_password_minimum, Toast.LENGTH_SHORT).show();
             binding.etPassword.requestFocus();
             return false;
         }
 
         if (!password.equals(confirmPassword)) {
-            binding.tilConfirmPassword.setError("Mật khẩu xác nhận không trùng khớp");
-            Toast.makeText(this, "Mật khẩu xác nhận không trùng khớp", Toast.LENGTH_SHORT).show();
+            binding.tilConfirmPassword.setError(getString(R.string.auth_password_confirmation_mismatch));
+            Toast.makeText(this, R.string.auth_password_confirmation_mismatch, Toast.LENGTH_SHORT).show();
             binding.etConfirmPassword.requestFocus();
             return false;
         }
@@ -134,17 +135,17 @@ public class RegisterActivity extends AppCompatActivity {
                 .addOnSuccessListener(tasks -> {
                     if (!emailTask.isSuccessful() || !usernameTask.isSuccessful()) {
                         setLoading(false);
-                        Toast.makeText(this, "Không thể kiểm tra dữ liệu, vui lòng thử lại",
+                        Toast.makeText(this, R.string.register_duplicate_check_error,
                                 Toast.LENGTH_SHORT).show();
                         return;
                     }
                     if (emailTask.getResult() != null && !emailTask.getResult().isEmpty()) {
-                        binding.tilEmail.setError("Email này đã được sử dụng");
+                        binding.tilEmail.setError(getString(R.string.register_email_in_use));
                         setLoading(false);
                         return;
                     }
                     if (usernameTask.getResult() != null && !usernameTask.getResult().isEmpty()) {
-                        binding.tilUsername.setError("Tên đăng nhập đã tồn tại");
+                        binding.tilUsername.setError(getString(R.string.register_username_in_use));
                         setLoading(false);
                         return;
                     }
@@ -152,7 +153,8 @@ public class RegisterActivity extends AppCompatActivity {
                 })
                 .addOnFailureListener(error -> {
                     setLoading(false);
-                    Toast.makeText(this, "Lỗi kết nối: " + error.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.auth_connection_error, error.getMessage()),
+                            Toast.LENGTH_SHORT).show();
                 });
     }
 
@@ -165,14 +167,14 @@ public class RegisterActivity extends AppCompatActivity {
                     Runnable showFailure = () -> {
                         signOut(account);
                         setLoading(false);
-                        Toast.makeText(this, "Không thể lưu hồ sơ: " + error.getMessage(),
+                        Toast.makeText(this, getString(R.string.register_profile_save_error, error.getMessage()),
                                 Toast.LENGTH_LONG).show();
                     };
                     if (created) {
                         account.delete().addOnCompleteListener(task -> {
                             showFailure.run();
                             if (!task.isSuccessful()) {
-                                Toast.makeText(this, "Không thể hủy tài khoản tạm.",
+                                Toast.makeText(this, R.string.register_temporary_account_cancel_error,
                                         Toast.LENGTH_LONG).show();
                             }
                         });
@@ -191,7 +193,7 @@ public class RegisterActivity extends AppCompatActivity {
     private void registered(FirebaseUser account, String email) {
         signOut(account);
         setLoading(false);
-        Toast.makeText(this, "Đăng ký tài khoản thành công!", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.register_success, Toast.LENGTH_SHORT).show();
         setResult(RESULT_OK, new Intent().putExtra(EXTRA_REGISTERED_EMAIL, email));
         finish();
     }
@@ -219,7 +221,7 @@ public class RegisterActivity extends AppCompatActivity {
 
     private void emailInUse() {
         setLoading(false);
-        binding.tilEmail.setError("Email này đã tồn tại trên hệ thống");
+        binding.tilEmail.setError(getString(R.string.register_email_already_exists));
         binding.etEmail.requestFocus();
     }
 
@@ -234,7 +236,7 @@ public class RegisterActivity extends AppCompatActivity {
                     FirebaseUser firebaseUser = authResult.getUser();
                     if (firebaseUser == null) {
                         setLoading(false);
-                        Toast.makeText(this, "Tạo tài khoản thất bại", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.register_account_create_error, Toast.LENGTH_SHORT).show();
                         return;
                     }
 
@@ -245,7 +247,8 @@ public class RegisterActivity extends AppCompatActivity {
                     if (e instanceof FirebaseAuthUserCollisionException) {
                         retryProfile(fullName, username, email, password);
                     } else {
-                        Toast.makeText(this, "Đăng ký thất bại: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, getString(R.string.register_error, e.getMessage()),
+                                Toast.LENGTH_SHORT).show();
                     }
                 });
     }

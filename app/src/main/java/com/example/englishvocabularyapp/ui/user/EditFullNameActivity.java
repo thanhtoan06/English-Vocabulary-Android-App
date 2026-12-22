@@ -70,20 +70,20 @@ public class EditFullNameActivity extends AppCompatActivity {
                 : "";
 
         if (TextUtils.isEmpty(newName) || newName.length() < 2 || newName.length() > 120) {
-            binding.tilFullName.setError("Họ tên hiển thị cần từ 2 đến 120 ký tự");
+            binding.tilFullName.setError(getString(R.string.edit_full_name_invalid));
             binding.etFullName.requestFocus();
             return;
         }
 
         if (newName.equals(currentFullName)) {
-            Toast.makeText(this, "Họ tên hiển thị không có thay đổi", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.edit_full_name_unchanged, Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
 
         String uid = firebaseManager.getCurrentUid();
         if (uid == null) {
-            Toast.makeText(this, "Phiên đăng nhập không hợp lệ", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.edit_profile_session_invalid, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -92,12 +92,12 @@ public class EditFullNameActivity extends AppCompatActivity {
                 .update(Constants.FIELD_FULL_NAME, newName)
                 .addOnSuccessListener(unused -> {
                     setLoading(false);
-                    Toast.makeText(this, "Cập nhật họ tên thành công!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.edit_full_name_success, Toast.LENGTH_SHORT).show();
                     finish();
                 })
                 .addOnFailureListener(e -> {
                     setLoading(false);
-                    Toast.makeText(this, "Cập nhật họ tên thất bại: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.edit_full_name_error, e.getMessage()), Toast.LENGTH_SHORT).show();
                 });
     }
 

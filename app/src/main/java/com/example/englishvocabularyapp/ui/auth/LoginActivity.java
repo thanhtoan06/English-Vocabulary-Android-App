@@ -86,15 +86,15 @@ public class LoginActivity extends AppCompatActivity {
                 : "";
 
         if (TextUtils.isEmpty(identifier)) {
-            binding.tilIdentifier.setError("Vui lòng nhập email hoặc tên đăng nhập");
-            Toast.makeText(this, "Vui lòng nhập email hoặc tên đăng nhập", Toast.LENGTH_SHORT).show();
+            binding.tilIdentifier.setError(getString(R.string.auth_enter_identifier));
+            Toast.makeText(this, R.string.auth_enter_identifier, Toast.LENGTH_SHORT).show();
             binding.etIdentifier.requestFocus();
             return;
         }
 
         if (TextUtils.isEmpty(password)) {
-            binding.tilPassword.setError("Vui lòng nhập mật khẩu");
-            Toast.makeText(this, "Vui lòng nhập mật khẩu", Toast.LENGTH_SHORT).show();
+            binding.tilPassword.setError(getString(R.string.auth_enter_password));
+            Toast.makeText(this, R.string.auth_enter_password, Toast.LENGTH_SHORT).show();
             binding.etPassword.requestFocus();
             return;
         }
@@ -113,8 +113,8 @@ public class LoginActivity extends AppCompatActivity {
                 .addOnSuccessListener(querySnapshot -> {
                     if (querySnapshot.isEmpty()) {
                         setLoading(false);
-                        binding.tilIdentifier.setError("Không tìm thấy tài khoản khớp với thông tin đã nhập");
-                        Toast.makeText(this, "Tài khoản không tồn tại", Toast.LENGTH_SHORT).show();
+                        binding.tilIdentifier.setError(getString(R.string.auth_identifier_no_match));
+                        Toast.makeText(this, R.string.auth_account_not_found, Toast.LENGTH_SHORT).show();
                         binding.etIdentifier.requestFocus();
                         return;
                     }
@@ -122,12 +122,12 @@ public class LoginActivity extends AppCompatActivity {
                     User user = doc.toObject(User.class);
                     if (user == null || TextUtils.isEmpty(user.getEmail())) {
                         setLoading(false);
-                        Toast.makeText(this, "Dữ liệu tài khoản không hợp lệ", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.auth_account_data_invalid, Toast.LENGTH_SHORT).show();
                         return;
                     }
                     if (user.isLocked()) {
                         setLoading(false);
-                        Toast.makeText(this, "Tài khoản của bạn đã bị khóa bởi quản trị viên",
+                        Toast.makeText(this, R.string.auth_account_locked,
                                 Toast.LENGTH_LONG).show();
                         return;
                     }
@@ -135,7 +135,8 @@ public class LoginActivity extends AppCompatActivity {
                 })
                 .addOnFailureListener(error -> {
                     setLoading(false);
-                    Toast.makeText(this, "Lỗi kết nối: " + error.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.auth_connection_error, error.getMessage()),
+                            Toast.LENGTH_SHORT).show();
                 });
     }
 
@@ -145,7 +146,7 @@ public class LoginActivity extends AppCompatActivity {
                     FirebaseUser firebaseUser = authResult.getUser();
                     if (firebaseUser == null) {
                         setLoading(false);
-                        Toast.makeText(this, "Đăng nhập thất bại", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.auth_login_failed, Toast.LENGTH_SHORT).show();
                         return;
                     }
                     fetchRoleAndNavigate(firebaseUser.getUid());
@@ -155,19 +156,20 @@ public class LoginActivity extends AppCompatActivity {
                     if (e instanceof FirebaseAuthInvalidUserException) {
                         if ("ERROR_USER_DISABLED".equals(
                                 ((FirebaseAuthInvalidUserException) e).getErrorCode())) {
-                            Toast.makeText(this, "Tài khoản của bạn đã bị khóa bởi quản trị viên",
+                            Toast.makeText(this, R.string.auth_account_locked,
                                     Toast.LENGTH_LONG).show();
                             return;
                         }
-                        binding.tilIdentifier.setError("Tài khoản không tồn tại");
-                        Toast.makeText(this, "Tài khoản không tồn tại", Toast.LENGTH_SHORT).show();
+                        binding.tilIdentifier.setError(getString(R.string.auth_account_not_found));
+                        Toast.makeText(this, R.string.auth_account_not_found, Toast.LENGTH_SHORT).show();
                         binding.etIdentifier.requestFocus();
                     } else if (e instanceof FirebaseAuthInvalidCredentialsException) {
-                        binding.tilPassword.setError("Mật khẩu không chính xác");
-                        Toast.makeText(this, "Mật khẩu không chính xác", Toast.LENGTH_SHORT).show();
+                        binding.tilPassword.setError(getString(R.string.auth_password_incorrect));
+                        Toast.makeText(this, R.string.auth_password_incorrect, Toast.LENGTH_SHORT).show();
                         binding.etPassword.requestFocus();
                     } else {
-                        Toast.makeText(this, "Đăng nhập thất bại: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, getString(R.string.auth_sign_in_error, e.getMessage()),
+                                Toast.LENGTH_SHORT).show();
                     }
                 });
     }
@@ -178,24 +180,24 @@ public class LoginActivity extends AppCompatActivity {
                     setLoading(false);
                     if (!documentSnapshot.exists()) {
                         firebaseManager.getAuth().signOut();
-                        Toast.makeText(this, "Không tìm thấy hồ sơ người dùng", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.auth_profile_not_found, Toast.LENGTH_SHORT).show();
                         return;
                     }
 
                     User user = documentSnapshot.toObject(User.class);
                     if (user == null) {
                         firebaseManager.getAuth().signOut();
-                        Toast.makeText(this, "Lỗi đọc dữ liệu tài khoản", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.auth_account_data_read_error, Toast.LENGTH_SHORT).show();
                         return;
                     }
 
                     if (user.isLocked()) {
                         firebaseManager.getAuth().signOut();
-                        Toast.makeText(this, "Tài khoản của bạn đã bị khóa bởi quản trị viên", Toast.LENGTH_LONG).show();
+                        Toast.makeText(this, R.string.auth_account_locked, Toast.LENGTH_LONG).show();
                         return;
                     }
 
-                    Toast.makeText(this, "Đăng nhập thành công!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.auth_login_success, Toast.LENGTH_SHORT).show();
                     Class<?> destination = Constants.ROLE_ADMIN.equalsIgnoreCase(user.getRole())
                             ? AdminStatsActivity.class
                             : UserHomeActivity.class;
@@ -208,7 +210,8 @@ public class LoginActivity extends AppCompatActivity {
                 .addOnFailureListener(e -> {
                     setLoading(false);
                     firebaseManager.getAuth().signOut();
-                    Toast.makeText(this, "Không thể xác minh quyền truy cập: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.auth_access_verification_failed, e.getMessage()),
+                            Toast.LENGTH_SHORT).show();
                 });
     }
 

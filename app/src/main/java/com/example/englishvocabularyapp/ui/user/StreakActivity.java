@@ -4,11 +4,11 @@ import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.LinearLayout;
 import android.widget.NumberPicker;
+import android.widget.TextView;
 
 import com.example.englishvocabularyapp.R;
-import com.example.englishvocabularyapp.databinding.ContentStreakBinding;
+import com.example.englishvocabularyapp.databinding.ActivityStreakBinding;
 import com.example.englishvocabularyapp.utils.Constants;
 import com.example.englishvocabularyapp.utils.FirebaseManager;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -27,12 +27,7 @@ public class StreakActivity extends LearningSectionActivity {
     private StreakManager.Result streak;
     private long dataNow;
     private Calendar selectedMonth;
-    private ContentStreakBinding binding;
-
-    @Override
-    int activeTab() {
-        return R.id.nav_home;
-    }
+    private ActivityStreakBinding binding;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -42,13 +37,19 @@ public class StreakActivity extends LearningSectionActivity {
             finish();
             return;
         }
-        screen("Chuỗi học tập", true, false);
+        screen(getString(R.string.streak_title), R.layout.activity_streak);
+        binding = ActivityStreakBinding.bind(findViewById(R.id.sectionRoot));
         loadData();
     }
 
     private void loadData() {
-        body.removeAllViews();
-        text("Đang tải lịch sử học tập…").setGravity(Gravity.CENTER);
+        binding.streakContent.setVisibility(View.GONE);
+        body.findViewById(R.id.sectionNotice).setVisibility(View.GONE);
+        body.findViewById(R.id.sectionRetry).setVisibility(View.GONE);
+        TextView loading = body.findViewById(R.id.streakLoading);
+        loading.setText(R.string.streak_loading);
+        loading.setGravity(Gravity.CENTER);
+        loading.setVisibility(View.VISIBLE);
 
         FirebaseManager firebase = FirebaseManager.getInstance();
         firebase.getFirestore().collection(Constants.COLLECTION_USERS).document(uid).get()
@@ -58,7 +59,7 @@ public class StreakActivity extends LearningSectionActivity {
                         return;
                     }
                     if (!profileTask.isSuccessful()) {
-                        showError("Không thể tải mục tiêu học tập. Hãy kiểm tra kết nối rồi thử lại.");
+                        showError(getString(R.string.streak_profile_load_error));
                         return;
                     }
 
@@ -76,7 +77,7 @@ public class StreakActivity extends LearningSectionActivity {
                                     return;
                                 }
                                 if (!statsTask.isSuccessful() || statsTask.getResult() == null) {
-                                    showError("Không thể tải lịch sử học tập. Hãy kiểm tra kết nối rồi thử lại.");
+                                    showError(getString(R.string.streak_stats_load_error));
                                     return;
                                 }
 
@@ -99,12 +100,12 @@ public class StreakActivity extends LearningSectionActivity {
     }
 
     private void render(int goal, Map<String, Double> dailyMinutes, Set<String> metDates) {
-        body.removeAllViews();
+        body.findViewById(R.id.streakLoading).setVisibility(View.GONE);
         dataNow = Calendar.getInstance(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"))
                 .getTimeInMillis();
         streak = StreakManager.calculate(dailyMinutes, metDates, goal, dataNow);
 
-        binding = ContentStreakBinding.inflate(getLayoutInflater(), body, true);
+        binding.streakContent.setVisibility(View.VISIBLE);
         binding.currentStreak.setText(getString(R.string.streak_duration, streak.currentStreak));
         binding.record.setText(getString(R.string.streak_record, streak.longestStreak));
         if (streak.todayCompleted) {
@@ -160,8 +161,9 @@ public class StreakActivity extends LearningSectionActivity {
         Calendar current = Calendar.getInstance(selectedMonth.getTimeZone());
         current.setTimeInMillis(dataNow);
         int currentYear = current.get(Calendar.YEAR);
-        NumberPicker monthPicker = new NumberPicker(this);
-        NumberPicker yearPicker = new NumberPicker(this);
+        View pickers = getLayoutInflater().inflate(R.layout.dialog_streak_month, null);
+        NumberPicker monthPicker = pickers.findViewById(R.id.monthPicker);
+        NumberPicker yearPicker = pickers.findViewById(R.id.yearPicker);
         yearPicker.setMinValue(MIN_CALENDAR_YEAR);
         yearPicker.setMaxValue(currentYear);
         yearPicker.setValue(selectedMonth.get(Calendar.YEAR));
@@ -174,16 +176,11 @@ public class StreakActivity extends LearningSectionActivity {
             setMaximumMonth(monthPicker, maxMonth);
         });
 
-        LinearLayout pickers = new LinearLayout(this);
-        pickers.setGravity(Gravity.CENTER);
-        pickers.setPadding(dp(16), dp(8), dp(16), dp(8));
-        pickers.addView(monthPicker, new LinearLayout.LayoutParams(0, dp(160), 1f));
-        pickers.addView(yearPicker, new LinearLayout.LayoutParams(0, dp(160), 1f));
         new MaterialAlertDialogBuilder(this)
-                .setTitle("Chọn tháng")
+                .setTitle(R.string.streak_select_month)
                 .setView(pickers)
-                .setNegativeButton("Hủy", null)
-                .setPositiveButton("Chọn", (dialog, which) -> {
+                .setNegativeButton(R.string.personal_cancel, null)
+                .setPositiveButton(R.string.streak_choose_month, (dialog, which) -> {
                     selectedMonth.set(Calendar.YEAR, yearPicker.getValue());
                     selectedMonth.set(Calendar.MONTH, monthPicker.getValue() - 1);
                     selectedMonth.set(Calendar.DAY_OF_MONTH, 1);
@@ -197,7 +194,7 @@ public class StreakActivity extends LearningSectionActivity {
         picker.setMaxValue(12);
         String[] values = new String[12];
         for (int month = 1; month <= 12; month++) {
-            values[month - 1] = "Tháng " + month;
+            values[month - 1] = getString(R.string.streak_picker_month_label, month);
         }
         picker.setDisplayedValues(values);
         picker.setValue(selectedMonth);
@@ -210,16 +207,15 @@ public class StreakActivity extends LearningSectionActivity {
         picker.setMaxValue(maximumMonth);
         String[] values = new String[maximumMonth];
         for (int month = 1; month <= maximumMonth; month++) {
-            values[month - 1] = "Tháng " + month;
+            values[month - 1] = getString(R.string.streak_picker_month_label, month);
         }
         picker.setDisplayedValues(values);
         picker.setValue(selectedMonth);
     }
 
     private void showError(String message) {
-        body.removeAllViews();
-        LinearLayout error = section("Chưa thể hiển thị chuỗi", R.color.rose);
-        text(error, message);
-        primary("Thử lại", this::loadData);
+        body.findViewById(R.id.streakLoading).setVisibility(View.GONE);
+        showNotice(getString(R.string.streak_unavailable), message, R.color.rose);
+        showAction(R.id.sectionRetry, getString(R.string.streak_retry), this::loadData);
     }
 }

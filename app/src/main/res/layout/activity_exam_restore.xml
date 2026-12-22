@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:context=".ui.user.VocabularyExamActivity"
     android:id="@+id/sectionRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -31,6 +33,7 @@
         <TextView
             android:id="@+id/sectionTitle"
             style="@style/AppHeaderTitle"
+            tools:text="@string/exam_restore_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
@@ -57,10 +60,30 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/screen_margin" />
+            android:padding="@dimen/screen_margin">
+
+            <include
+                android:id="@+id/sectionNotice"
+                layout="@layout/item_learning_section"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+            <include
+                android:id="@+id/sectionRetry"
+                layout="@layout/item_learning_primary_button"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+            <include
+                android:id="@+id/discardRestore"
+                layout="@layout/item_learning_button"
+                android:visibility="gone"
+                tools:visibility="visible" />
+        </LinearLayout>
     </ScrollView>
 
     <include
         android:id="@+id/bottomNav"
-        layout="@layout/include_bottom_nav_user" />
+        layout="@layout/include_bottom_nav_user"
+        android:visibility="gone" />
 </LinearLayout>

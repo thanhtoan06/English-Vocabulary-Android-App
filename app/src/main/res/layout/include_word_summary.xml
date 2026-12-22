@@ -16,7 +16,7 @@
         android:textColor="@color/primary_dark"
         android:textSize="17sp"
         android:textStyle="bold"
-        tools:text="Adventure (n)" />
+        tools:text="Từ tiếng Anh (loại từ)" />
 
     <TextView
         android:id="@+id/wordMeaning"
@@ -28,7 +28,7 @@
         android:maxLines="3"
         android:textColor="@color/text_secondary"
         android:textSize="14sp"
-        tools:text="Cuộc phiêu lưu" />
+        tools:text="Nghĩa tiếng Việt" />
 
     <LinearLayout
         android:id="@+id/wordBadges"
@@ -54,7 +54,7 @@
             android:textSize="11sp"
             android:textStyle="bold"
             android:visibility="gone"
-            tools:text="@string/saved_learning" />
+            tools:text="Trạng thái lưu từ" />
 
         <TextView
             android:id="@+id/wordMeta"
@@ -73,7 +73,7 @@
             android:textSize="11sp"
             android:textStyle="bold"
             android:visibility="gone"
-            tools:text="Du lịch"
+            tools:text="Tên chủ đề"
             tools:visibility="visible" />
 
         <TextView

@@ -1,5 +1,7 @@
 <resources>
     <string name="catalog_load_failed">Không tải được kho từ trên Firebase. Kiểm tra kết nối và quyền truy cập.</string>
+    <string name="notification_channel_learning_title">Thông báo học tập</string>
+    <string name="notification_channel_learning_description">Nhắc nhở ôn tập, từ vựng mới, từ hay sai và mục tiêu hằng ngày</string>
     <string name="flashcard_word_label">TỪ VỰNG</string>
     <string name="flashcard_tap_to_flip">Chạm vào thẻ để xem nghĩa</string>
     <string name="flashcard_answer_label">NGHĨA &amp; VÍ DỤ</string>
@@ -10,7 +12,7 @@
     <string name="vocabulary_deck_edit_title">Sửa bộ từ</string>
     <string name="vocabulary_deck_editor_description">Để trống thư mục nếu muốn lưu ở ngoài.</string>
     <string name="vocabulary_deck_name_unavailable">Nhập tên bộ từ chưa được dùng</string>
-<string name="vocabulary_decks_count">%1$d thư mục · %2$d bộ từ</string>
+    <string name="vocabulary_decks_count">%1$d thư mục · %2$d bộ từ</string>
     <string name="vocabulary_deck_create_action">Tạo bộ từ</string>
     <string name="vocabulary_decks_empty">Chưa có bộ từ cá nhân. Hãy tạo bộ mới hoặc nhập CSV.</string>
     <string name="vocabulary_deck_description_and_count">%1$s · %2$d từ</string>
@@ -92,11 +94,11 @@
     <string name="word_detail_due_today">Đến hạn hôm nay</string>
     <string name="word_detail_due_in_days">Ôn lại sau %1$d ngày</string>
     <string name="word_detail_not_studied">Chưa học</string>
-<string name="home_due_overdue_chip">%1$d quá hạn</string>
+    <string name="home_due_overdue_chip">%1$d quá hạn</string>
     <string name="home_due_empty_short">Chưa có từ đến hạn. Học thẻ mới để lên lịch ôn.</string>
     <string name="home_wotd_view_all">Xem tất cả %1$d từ hôm nay</string>
     <string name="study_topics_count">%1$d chủ đề · %2$d từ vựng</string>
-<string name="study_favorites_count">%1$d từ đã lưu</string>
+    <string name="study_favorites_count">%1$d từ đã lưu</string>
     <string name="rating_forgot_days">Quên\nSau 1 ngày</string>
     <string name="rating_hard_days">Khó\nSau 3 ngày</string>
     <string name="rating_remembered_days">Nhớ\nSau 7 ngày</string>
@@ -114,10 +116,9 @@
     <string name="vocabulary_source_favorites">Sổ tay yêu thích</string>
     <string name="vocabulary_source_deck">Bộ cá nhân · %1$s</string>
     <string name="vocabulary_source_topic">Chủ đề · %1$s</string>
-<string name="vocabulary_choose_at_least_one_source">Chọn ít nhất một bộ từ.</string>
+    <string name="vocabulary_choose_at_least_one_source">Chọn ít nhất một bộ từ.</string>
     <string name="vocabulary_start">Bắt đầu</string>
 
-    <!-- Cải tiến phần II: phát âm, Flashcard, chọn nguồn từ -->
     <string name="speak_example">Đọc câu ví dụ</string>
     <string name="flashcard_shuffle">Trộn thẻ</string>
     <string name="flashcard_shuffled">Đã trộn thứ tự thẻ.</string>
@@ -130,7 +131,7 @@
     <string name="vocabulary_section_decks">Bộ từ cá nhân</string>
     <string name="vocabulary_section_topics">Chủ đề mẫu</string>
     <string name="vocabulary_source_no_topic">Chưa phân chủ đề</string>
-<string name="vocabulary_clear_selection">Bỏ chọn</string>
+    <string name="vocabulary_clear_selection">Bỏ chọn</string>
     <string name="source_state_selected">Đã chọn</string>
     <string name="source_state_unselected">Chưa chọn</string>
     <string name="deck_copy_words">Sao chép nhiều từ sang bộ khác</string>
@@ -139,10 +140,32 @@
     <string name="deck_sort_due">Ngày ôn: sớm nhất trước</string>
     <string name="deck_copy_target">Chọn bộ đích</string>
     <string name="deck_copy_select">Chọn từ cần sao chép</string>
-<string name="deck_copy_empty">Chọn ít nhất một từ.</string>
+    <string name="deck_copy_empty">Chọn ít nhất một từ.</string>
     <string name="deck_copy_no_target">Hãy tạo thêm một bộ cá nhân để sao chép vào.</string>
     <string name="deck_copy_result">Đã thêm %1$d từ; bỏ qua %2$d từ đã có.</string>
-<string name="vocabulary_difficult_section">Ôn từ khó nhớ · Quên / Khó</string>
+    <string name="vocabulary_difficult_section">Ôn từ khó nhớ · Quên / Khó</string>
     <string name="vocabulary_difficult_all">Tất cả từ khó nhớ</string>
     <string name="vocabulary_difficult_empty">Chưa có từ Quên/Khó. Hãy đánh giá thẻ sau khi lật.</string>
+
+    <string name="deck_edit_description">Đổi tên hoặc thư mục của bộ từ</string>
+    <string name="deck_transfer_description">Thêm nhanh hoặc sao lưu danh sách từ</string>
+    <string name="deck_copy_description">Chép bản sao các từ sang bộ khác</string>
+    <string name="vocabulary_csv_header_error">CSV cần đủ 7 cột theo thứ tự\n%1$s</string>
+    <string name="vocabulary_csv_too_many_lines">Tệp chứa quá nhiều dòng.</string>
+    <string name="vocabulary_csv_max_rows">Mỗi tệp được tối đa %1$d từ.</string>
+    <string name="vocabulary_csv_missing_part_of_speech">Dòng %1$d thiếu loại từ.</string>
+    <string name="vocabulary_csv_field_too_long">Dòng %1$d có trường quá dài.</string>
+    <string name="vocabulary_csv_content_too_long">Nội dung quá dài.</string>
+    <string name="vocabulary_csv_line_error">Dòng %1$d · %2$s</string>
+    <string name="vocabulary_csv_line_limit">Một dòng CSV dài quá %1$d ký tự.</string>
+    <string name="vocabulary_csv_invalid_row">Dòng %1$d sai định dạng hoặc thiếu chủ đề, từ, nghĩa.</string>
+    <string name="deck_sort_description">Thay đổi thứ tự hiển thị từ vựng</string>
+    <string name="deck_delete_description">Xóa vĩnh viễn bộ từ này</string>
+    <string name="vocabulary_search_hint">Tìm từ hoặc nghĩa</string>
+    <string name="vocabulary_select_all">Chọn hết</string>
+    <string name="vocabulary_select_random">Ngẫu nhiên</string>
+    <string name="vocabulary_status_new">Chưa học</string>
+    <string name="vocabulary_status_learning">Đang học</string>
+    <string name="vocabulary_status_mastered">Đã thuộc</string>
+    <string name="vocabulary_no_matches">Không tìm thấy từ phù hợp.</string>
 </resources>

@@ -1,9 +1,5 @@
 package com.example.englishvocabularyapp.ui.user;
 
-import static com.example.englishvocabularyapp.ui.user.LearningData.PRACTICE;
-import static com.example.englishvocabularyapp.ui.user.LearningData.fields;
-import static com.example.englishvocabularyapp.ui.user.LearningData.key;
-
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
@@ -42,16 +38,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.Set;
-import java.util.UUID;
 
-/**
- * Phần III (Trinh): màn làm bài cho 5 dạng luyện tập phản xạ.
- * Danh sách từ lấy từ VocabularyStore.practiceWords() (do màn chọn nguồn của Toản nạp sẵn).
- */
 public class PracticeSessionActivity extends AppCompatActivity {
     private static final String EXTRA_MODE = "practice_mode";
     static final int SESSION_SIZE = 20;
-    private static final int PAIRS_PER_ROUND = 5;
 
     private static final int NORMAL = 0;
     private static final int CORRECT = 1;
@@ -234,27 +224,14 @@ public class PracticeSessionActivity extends AppCompatActivity {
         binding.sectionResult.setVisibility(View.GONE);
 
         if (mode == PracticeMode.MATCH) {
-            buildRounds();
+            PracticeMatchRounds.build(sessionWords, rounds);
             showRound();
         } else {
             questions.clear();
             for (Word word : sessionWords) {
-                questions.add(PracticeQuestion.create(typeOf(mode), word, pool, store, random));
+                questions.add(PracticeQuestion.create(mode.questionType(), word, pool, store, random));
             }
             showQuestion();
-        }
-    }
-
-    private static PracticeQuestion.Type typeOf(PracticeMode mode) {
-        switch (mode) {
-            case VI_EN:
-                return PracticeQuestion.Type.VI_EN;
-            case FILL:
-                return PracticeQuestion.Type.FILL;
-            case LISTEN:
-                return PracticeQuestion.Type.LISTEN;
-            default:
-                return PracticeQuestion.Type.EN_VI;
         }
     }
 
@@ -302,7 +279,8 @@ public class PracticeSessionActivity extends AppCompatActivity {
         binding.cardExplanation.setStrokeColor(ContextCompat.getColor(this,
                 ok ? R.color.secondary : R.color.error));
 
-        binding.tvExplanationStatus.setText(ok ? "Đáp án đúng" : "Cần xem lại");
+        binding.tvExplanationStatus.setText(ok
+                ? R.string.practice_feedback_correct : R.string.practice_feedback_review);
         binding.tvExplanationStatus.setTextColor(ContextCompat.getColor(this,
                 ok ? R.color.secondary : R.color.error));
         binding.tvExplanationWord.setText(word.english);
@@ -469,7 +447,7 @@ public class PracticeSessionActivity extends AppCompatActivity {
         binding.inputAnswer.setEnabled(false);
         binding.btnCheck.setVisibility(View.GONE);
         binding.btnHint.setVisibility(View.GONE);
-        // Dùng gợi ý vẫn tính đúng. Muốn phạt: ok = ok && hintCount == 0;
+        // Dùng gợi ý vẫn tính đúng.
         showExplanation(q.word, ok);
         finishAnswer(q.word, ok);
     }
@@ -479,45 +457,6 @@ public class PracticeSessionActivity extends AppCompatActivity {
     }
 
     // ------------------------------------------------------------------ dạng 4 (nối cặp)
-
-    private void buildRounds() {
-        rounds.clear();
-        List<Word> pending = new ArrayList<>(sessionWords);
-        while (!pending.isEmpty()) {
-            List<Word> currentRound = new ArrayList<>();
-            List<Word> deferred = new ArrayList<>();
-            Set<String> meanings = new HashSet<>();
-            Set<String> englishWords = new HashSet<>();
-            for (Word word : pending) {
-                String meaning = PracticeQuestion.normalize(word.summary());
-                String english = PracticeQuestion.normalize(word.english);
-                if (currentRound.size() < PAIRS_PER_ROUND
-                        && !meanings.contains(meaning) && !englishWords.contains(english)) {
-                    currentRound.add(word);
-                    meanings.add(meaning);
-                    englishWords.add(english);
-                } else {
-                    deferred.add(word);
-                }
-            }
-            rounds.add(currentRound);
-            pending = deferred;
-        }
-        if (rounds.size() > 1 && rounds.get(rounds.size() - 1).size() == 1) {
-            List<Word> lastRound = rounds.get(rounds.size() - 1);
-            List<Word> previousRound = rounds.get(rounds.size() - 2);
-            String lastMeaning = PracticeQuestion.normalize(lastRound.get(0).summary());
-            String lastEnglish = PracticeQuestion.normalize(lastRound.get(0).english);
-            for (int i = previousRound.size() - 1; i >= 0; i--) {
-                Word candidate = previousRound.get(i);
-                if (!lastMeaning.equals(PracticeQuestion.normalize(candidate.summary()))
-                        && !lastEnglish.equals(PracticeQuestion.normalize(candidate.english))) {
-                    lastRound.add(previousRound.remove(i));
-                    break;
-                }
-            }
-        }
-    }
 
     private void showRound() {
         List<Word> words = rounds.get(round);
@@ -627,6 +566,7 @@ public class PracticeSessionActivity extends AppCompatActivity {
         binding.sectionQuiz.setVisibility(View.GONE);
         binding.sectionFill.setVisibility(View.GONE);
         binding.sectionMatch.setVisibility(View.GONE);
+        binding.cardExplanation.setVisibility(View.GONE);
         binding.btnNext.setVisibility(View.GONE);
         binding.sectionResult.setVisibility(View.VISIBLE);
         binding.progressPractice.setProgressCompat(100, true);
@@ -645,15 +585,7 @@ public class PracticeSessionActivity extends AppCompatActivity {
 
         if (!resultSaved) {
             resultSaved = true;
-            long now = System.currentTimeMillis();
-            // Lưu lịch sử mỗi phiên để Sang làm thống kê "tỷ lệ đúng theo từng chế độ".
-            store.data.put(key(PRACTICE, UUID.randomUUID().toString()), fields(
-                    "mode", mode.name(),
-                    "total", (long) total,
-                    "correct", (long) correct,
-                    "durationMs", sessionElapsedMs,
-                    "finishedAt", now,
-                    "date", StudyClock.date(now)));
+            PracticeResultHistory.save(store, mode, total, correct, sessionElapsedMs, sessionWords);
         }
     }
 

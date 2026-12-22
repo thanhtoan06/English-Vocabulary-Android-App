@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -35,13 +36,14 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Tiếp tục bài kiểm tra?"
+                android:text="@string/exam_resume_prompt"
                 android:textColor="#191D39"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/examResumeSubtitle"
+                tools:text="Đã làm —/— câu"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
@@ -55,7 +57,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:lineSpacingExtra="2dp"
-        android:text="Bạn có một bài kiểm tra chưa hoàn thành đã được lưu. Chọn tiếp tục để làm tiếp từ câu đang dở."
+        android:text="@string/exam_resume_message"
         android:textColor="#4B546E"
         android:textSize="13.5sp" />
 
@@ -82,7 +84,7 @@
         android:layout_marginTop="8dp"
         android:insetTop="0dp"
         android:insetBottom="0dp"
-        android:text="Bỏ bài cũ"
+        android:text="@string/exam_discard_saved"
         android:textColor="#BC3045"
         android:textSize="14sp"
         android:textStyle="bold"

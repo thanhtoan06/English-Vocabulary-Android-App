@@ -63,7 +63,7 @@
             android:textColor="@color/text_primary"
             android:textSize="16sp"
             android:textStyle="bold"
-            tools:text="Example sentence in English." />
+            tools:text="Câu ví dụ tiếng Anh" />
 
         <TextView
             android:id="@+id/exampleVietnamese"
@@ -73,6 +73,6 @@
             android:lineSpacingExtra="3dp"
             android:textColor="@color/text_secondary"
             android:textSize="15sp"
-            tools:text="Câu ví dụ tiếng Việt." />
+            tools:text="Bản dịch tiếng Việt" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

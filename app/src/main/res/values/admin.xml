@@ -1,5 +1,18 @@
 <resources>
     <string name="catalog_title">Nội dung học tập</string>
+    <string name="catalog_unit_words">từ vựng</string>
+    <string name="catalog_unit_topics">chủ đề</string>
+    <string name="catalog_filtered_count">%1$d / %2$d %3$s</string>
+    <string name="admin_csv_checking">Đang kiểm tra tệp…</string>
+    <string name="admin_catalog_saving">Đang lưu kho từ…</string>
+    <string name="admin_catalog_saved">Đã lưu kho từ</string>
+    <string name="admin_catalog_import_preview">Sẽ thêm %1$d từ vào %2$d chủ đề (%3$d chủ đề mới).</string>
+    <string name="admin_catalog_import_summary">Thêm %1$d từ vào %2$d chủ đề, trong đó có %3$d chủ đề mới.</string>
+    <string name="admin_catalog_import_summary_topic">%1$s  ·  %2$d từ</string>
+    <string name="admin_catalog_permission_error">Không có quyền quản lý kho từ. Kiểm tra tài khoản Admin và quyền Firestore.</string>
+    <string name="admin_catalog_changed_error">Kho từ đã thay đổi. Vui lòng tải lại trước khi tiếp tục.</string>
+    <string name="admin_catalog_connection_error">Không kết nối được Firestore. Kiểm tra mạng rồi thử lại.</string>
+    <string name="admin_catalog_generic_error">Không thể truy cập kho từ. Vui lòng thử lại.</string>
     <string name="admin_content_nav">Nội dung</string>
     <string name="admin_users_nav">Người dùng</string>
     <string name="admin_stats_nav">Thống kê</string>
@@ -17,6 +30,11 @@
     <string name="admin_stats_range_label">Khoảng thời gian thống kê</string>
     <string name="admin_stats_start_date">Từ ngày</string>
     <string name="admin_stats_end_date">Đến ngày</string>
+    <string name="admin_stats_start_date_picker_title">Chọn ngày bắt đầu</string>
+    <string name="admin_stats_end_date_picker_title">Chọn ngày kết thúc</string>
+    <string name="catalog_topic_delete_title">Xóa chủ đề</string>
+    <string name="catalog_topic_delete_empty_message">Xóa chủ đề “%1$s”? Thao tác này không thể hoàn tác.</string>
+    <string name="catalog_topic_delete_words_message">Xóa chủ đề “%1$s” và toàn bộ %2$d từ trong chủ đề? Thao tác này không thể hoàn tác.</string>
     <string name="admin_stats_start_date_value">Từ %1$s</string>
     <string name="admin_stats_end_date_value">Đến %1$s</string>
     <string name="admin_stats_date_range_error">Khoảng ngày không hợp lệ. Hãy chọn ngày kết thúc sau ngày bắt đầu và không quá 1 năm.</string>
@@ -49,7 +67,7 @@
     <string name="admin_users_search_empty">Không tìm thấy tài khoản phù hợp.</string>
     <string name="admin_users_load_error">Không tải được danh sách người học.</string>
     <string name="admin_users_access_denied">Tài khoản Admin hiện tại không có quyền xem danh sách người học.</string>
-<string name="admin_user_active">Hoạt động</string>
+    <string name="admin_user_active">Hoạt động</string>
     <string name="admin_user_locked">Đã khóa</string>
     <string name="admin_user_lock">Khóa</string>
     <string name="admin_user_unlock">Mở khóa</string>
@@ -92,18 +110,21 @@
     <string name="catalog_all_topics">Tất cả chủ đề</string>
     <string name="catalog_search_word">Tìm từ hoặc nghĩa</string>
     <string name="catalog_search_topic">Tìm chủ đề</string>
-<string name="catalog_add_topic_option">＋ Thêm chủ đề mới</string>
+    <string name="catalog_add_topic_option">＋ Thêm chủ đề mới</string>
     <string name="catalog_new_topic_name">Nhập tên chủ đề mới</string>
     <string name="catalog_add_topic">Thêm chủ đề</string>
     <string name="admin_csv_description">Nhập hàng loạt từ vựng từ tệp CSV hoặc JSON (UTF-8), hoặc xuất toàn bộ kho từ mẫu hiện tại ra tệp CSV để chỉnh sửa.</string>
+    <string name="admin_csv_read_error_title">Chưa nhập dữ liệu</string>
+    <string name="admin_csv_read_error_message">Không đọc được tệp. Vui lòng chọn lại.</string>
+    <string name="admin_csv_confirm_import_title">Xác nhận nhập</string>
     <string name="admin_csv_format_help">Chọn tệp UTF-8 tối đa 2 MB. CSV cần dòng đầu theo thứ tự:\n%1$s\n\nJSON dùng mảng đối tượng có cùng tên trường. Với CSV, tách nhiều nghĩa hoặc ví dụ bằng ||. Chủ đề chưa có sẽ được tạo tự động.</string>
     <string name="catalog_add_word">Thêm từ</string>
-<string name="catalog_edit">Chỉnh sửa</string>
+    <string name="catalog_edit">Chỉnh sửa</string>
     <string name="catalog_edit_topic">Sửa chủ đề</string>
     <string name="catalog_edit_word">Sửa từ vựng</string>
     <string name="catalog_add_topic_hint">Tạo chủ đề mới để sắp xếp kho từ vựng mẫu.</string>
     <string name="catalog_edit_topic_hint">Cập nhật tên chủ đề đang có trong kho học tập.</string>
-<string name="catalog_word_section">Thông tin từ vựng</string>
+    <string name="catalog_word_section">Thông tin từ vựng</string>
     <string name="catalog_example_section">Ví dụ song ngữ</string>
     <string name="catalog_select_topic">Chủ đề mẫu</string>
     <string name="catalog_topic_name">Tên chủ đề</string>
@@ -118,7 +139,7 @@
     <string name="catalog_save">Lưu</string>
     <string name="catalog_delete">Xóa</string>
     <string name="catalog_cancel">Hủy</string>
-<string name="catalog_total_count">%1$d %2$s</string>
+    <string name="catalog_total_count">%1$d %2$s</string>
     <string name="catalog_word_count">%1$d từ</string>
     <string name="catalog_empty_search">Không tìm thấy kết quả.</string>
     <string name="catalog_empty_topics">Chưa có chủ đề.</string>
@@ -134,7 +155,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textSize">16sp</item>
     </style>
-<style name="AdminUserDetailLabel" parent="">
+    <style name="AdminUserDetailLabel" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">12dp</item>

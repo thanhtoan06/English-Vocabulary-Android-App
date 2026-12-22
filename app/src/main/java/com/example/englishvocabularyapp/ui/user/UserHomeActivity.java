@@ -99,7 +99,7 @@ public class UserHomeActivity extends AppCompatActivity {
         binding.cardStatAccuracy.setOnClickListener(v ->
                 TabNavigation.open(this, PracticeActivity.class));
 
-        binding.tvSeeAllStudy.setOnClickListener(v -> openRecentDeck());
+        binding.tvSeeAllStudy.setOnClickListener(v -> RecentStudy.open(this, vocabularyStore));
         binding.tvSeeLearningStats.setOnClickListener(v ->
                 startActivity(new Intent(this, LearningProgressActivity.class)));
 
@@ -191,7 +191,7 @@ public class UserHomeActivity extends AppCompatActivity {
             int rated = vocabularyStore.sessionRatings(recent).size();
             int percent = rated * 100 / recent.size();
             VocabularyStore.Word currentWord = recent.get(index);
-            binding.tvRecentDeckTitle.setText(resolveRecentTitle(recent));
+            binding.tvRecentDeckTitle.setText(RecentStudy.title(this, vocabularyStore, recent));
             binding.tvRecentDeckPercent.setText(percent + "%");
             binding.tvRecentDeckProgress.setText(getString(
                     R.string.continue_learning_progress,
@@ -262,7 +262,7 @@ public class UserHomeActivity extends AppCompatActivity {
                 .addSnapshotListener((doc, error) -> {
                     if (!uid.equals(firebaseManager.getCurrentUid())) return;
                     if (error != null) {
-                        Toast.makeText(this, "Không thể tải thông tin người dùng.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.home_user_load_error, Toast.LENGTH_SHORT).show();
                         return;
                     }
                     if (doc == null || !doc.exists()) return;
@@ -271,8 +271,9 @@ public class UserHomeActivity extends AppCompatActivity {
                         return;
                     }
 
-                    binding.tvHeaderSubtitle.setText("Xin chào,");
-                    binding.tvHeaderTitle.setText(user.getFullName() != null ? user.getFullName() : "Người học");
+                    binding.tvHeaderSubtitle.setText(R.string.home_greeting);
+                    binding.tvHeaderTitle.setText(user.getFullName() != null
+                            ? user.getFullName() : getString(R.string.learner_label));
                     binding.tvStreak.setText(String.valueOf(user.getCurrentStreak()));
 
                     Bitmap avatarBitmap = ImageUtils.base64ToBitmap(user.getAvatarBase64());
@@ -320,7 +321,7 @@ public class UserHomeActivity extends AppCompatActivity {
     private void updateTodayAccuracy() {
         String uid = firebaseManager.getCurrentUid();
         if (uid == null || vocabularyStore == null) return;
-        JSONArray exams = VocabularyExamActivity.history(this, uid);
+        JSONArray exams = ExamHistory.load(this, uid);
         LearningStatistics.Accuracy accuracy = LearningStatistics.accuracy(
                 exams, vocabularyStore.data.list(LearningData.PRACTICE),
                 StudyClock.date(System.currentTimeMillis()));
@@ -343,7 +344,7 @@ public class UserHomeActivity extends AppCompatActivity {
         if (!todayProgressLoaded || todayProgressError) {
             binding.progressGoal.setProgressCompat(0, false);
             binding.tvGoalPercent.setText(R.string.placeholder_percent);
-            binding.tvGoalMinutes.setText("—");
+            binding.tvGoalMinutes.setText(R.string.placeholder_value);
             binding.tvGoalStatus.setText(todayProgressError
                     ? R.string.home_goal_unavailable : R.string.home_goal_loading);
             renderStreakChip();
@@ -361,19 +362,23 @@ public class UserHomeActivity extends AppCompatActivity {
             long seconds = (goal - studiedMillis + 999) / 1000;
             long remainingMinutes = seconds / 60;
             long remainingSeconds = seconds % 60;
-            String remainingText;
+            int status;
             if (remainingMinutes == 0) {
-                remainingText = remainingSeconds + " giây";
+                status = goalMetToday
+                        ? R.string.home_goal_remaining_seconds_kept_streak
+                        : R.string.home_goal_remaining_seconds;
+                binding.tvGoalStatus.setText(getString(status, remainingSeconds));
             } else if (remainingSeconds == 0) {
-                remainingText = remainingMinutes + " phút";
+                status = goalMetToday
+                        ? R.string.home_goal_remaining_minutes_kept_streak
+                        : R.string.home_goal_remaining_minutes;
+                binding.tvGoalStatus.setText(getString(status, remainingMinutes));
             } else {
-                remainingText = remainingMinutes + " phút " + remainingSeconds + " giây";
+                status = goalMetToday
+                        ? R.string.home_goal_remaining_minutes_seconds_kept_streak
+                        : R.string.home_goal_remaining_minutes_seconds;
+                binding.tvGoalStatus.setText(getString(status, remainingMinutes, remainingSeconds));
             }
-            String status = "Còn " + remainingText;
-            if (goalMetToday) {
-                status = "Còn " + remainingText + " · Đã giữ chuỗi hôm nay";
-            }
-            binding.tvGoalStatus.setText(status);
         } else {
             binding.tvGoalStatus.setText(R.string.not_started);
         }
@@ -423,88 +428,6 @@ public class UserHomeActivity extends AppCompatActivity {
         } else {
             binding.tvNotificationBadge.setVisibility(View.GONE);
         }
-    }
-
-    private String resolveRecentTitle(List<VocabularyStore.Word> recent) {
-        String sourceType = vocabularyStore.lastSourceType();
-        String sourceName = vocabularyStore.lastSourceName();
-        if (VocabularyStore.SOURCE_DECK.equals(sourceType) && !sourceName.isEmpty()) {
-            return sourceName;
-        }
-        if (VocabularyStore.SOURCE_TOPIC.equals(sourceType) && !sourceName.isEmpty()) {
-            return sourceName;
-        }
-        if (VocabularyStore.SOURCE_FAVORITES.equals(sourceType)) {
-            return getString(R.string.vocabulary_source_favorites);
-        }
-        if (VocabularyStore.SOURCE_DAILY.equals(sourceType)) {
-            return getString(R.string.vocabulary_source_daily);
-        }
-        if (VocabularyStore.SOURCE_LIBRARY.equals(sourceType)) {
-            return getString(R.string.vocabulary_source_library);
-        }
-        String sharedTopic = findSharedTopic(recent);
-        if (!sharedTopic.isEmpty()) {
-            return sharedTopic;
-        }
-        return getString(R.string.continue_learning);
-    }
-
-    private String findSharedTopic(List<VocabularyStore.Word> recent) {
-        String shared = "";
-        for (VocabularyStore.Word word : recent) {
-            if (word.topic == null || word.topic.isEmpty()) return "";
-            if (shared.isEmpty()) {
-                shared = word.topic;
-            } else if (!shared.equals(word.topic)) {
-                return "";
-            }
-        }
-        return shared;
-    }
-
-    private void openRecentDeck() {
-        if (vocabularyStore == null) {
-            TabNavigation.open(this, StudyActivity.class);
-            return;
-        }
-        List<VocabularyStore.Word> recent = vocabularyStore.lastWords();
-        if (recent.isEmpty()) {
-            TabNavigation.open(this, StudyActivity.class);
-            return;
-        }
-        String sourceType = vocabularyStore.lastSourceType();
-        String sourceName = vocabularyStore.lastSourceName();
-        if (VocabularyStore.SOURCE_DECK.equals(sourceType)
-                && !sourceName.isEmpty()
-                && vocabularyStore.decks().contains(sourceName)) {
-            startActivity(VocabularyDeckActivity.intent(this, sourceName));
-            return;
-        }
-        if (VocabularyStore.SOURCE_TOPIC.equals(sourceType) && !sourceName.isEmpty()) {
-            startActivity(TopicsActivity.intentForTopic(this, sourceName));
-            return;
-        }
-        if (VocabularyStore.SOURCE_FAVORITES.equals(sourceType)) {
-            startActivity(new Intent(this, FavoritesActivity.class));
-            return;
-        }
-        if (VocabularyStore.SOURCE_DAILY.equals(sourceType)) {
-            startActivity(DailyVocabularyActivity.intent(this));
-            return;
-        }
-        String sharedTopic = findSharedTopic(recent);
-        if (!sharedTopic.isEmpty()) {
-            startActivity(TopicsActivity.intentForTopic(this, sharedTopic));
-            return;
-        }
-        int index = Math.min(vocabularyStore.lastIndex(), recent.size() - 1);
-        VocabularyStore.Word currentWord = recent.get(index);
-        if (currentWord.topic != null && !currentWord.topic.isEmpty()) {
-            startActivity(TopicsActivity.intentForTopic(this, currentWord.topic));
-            return;
-        }
-        TabNavigation.open(this, StudyActivity.class);
     }
 
     private void openProfile() {

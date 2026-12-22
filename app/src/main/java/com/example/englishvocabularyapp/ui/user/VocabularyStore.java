@@ -16,8 +16,6 @@ import com.example.englishvocabularyapp.catalog.WordContent;
 
 import java.io.IOException;
 import java.io.Writer;
-import java.nio.charset.StandardCharsets;
-import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -58,7 +56,7 @@ final class VocabularyStore {
         List<Word> combined = new ArrayList<>(catalogWords);
         List<Word> imported = new ArrayList<>();
         for (Map<String, Object> record : data.list(WORDS)) {
-            if ("csv".equals(record.get("source"))) imported.add(decode(record));
+            if ("csv".equals(record.get("source"))) imported.add(VocabularyRecords.decode(record));
         }
         imported.sort(java.util.Comparator.comparing(item -> item.id));
         combined.addAll(imported);
@@ -74,67 +72,24 @@ final class VocabularyStore {
         return result;
     }
 
-    private static String text(Map<String, Object> row, String field) {
-        return row != null && row.get(field) instanceof String ? (String) row.get(field) : "";
-    }
-
-    private static long number(Map<String, Object> row, String field, long fallback) {
-        Object value = row == null ? null : row.get(field);
-        return value instanceof Number ? ((Number) value).longValue() : fallback;
-    }
-
-    private static List<String> ids(Map<String, Object> row) {
-        List<String> result = new ArrayList<>();
-        Object value = row == null ? null : row.get("wordIds");
-        if (value instanceof List) {
-            for (Object id : (List<?>) value) {
-                if (id instanceof String) result.add((String) id);
-            }
-        }
-        return result;
-    }
-
-    static Map<String, Object> encode(Word item, String source) {
-        return fields("id", item.id, "source", source, "topic", item.topic, "word", item.english,
-                "meaning", item.meaning, "ipa", item.ipa, "partOfSpeech", item.partOfSpeech,
-                "exampleEn", item.exampleEn, "exampleVi", item.exampleVi);
-    }
-
-    private static Word decode(Map<String, Object> row) {
-        return new Word(text(row, "id"), text(row, "topic"), text(row, "word"), text(row, "meaning"),
-                text(row, "ipa"), text(row, "partOfSpeech"), text(row, "exampleEn"), text(row, "exampleVi"));
-    }
-
-    static String identity(Word item) {
-        String key = item.topic + "\n" + item.english + "\n" + item.partOfSpeech + "\n" + item.meaning;
-        return Normalizer.normalize(key, Normalizer.Form.NFC).toLowerCase(Locale.ROOT)
-                .replaceAll("[ \\t]+", " ");
-    }
-
-    static Word imported(Word word) {
-        String id = "@csv:" + UUID.nameUUIDFromBytes(identity(word).getBytes(StandardCharsets.UTF_8));
-        return new Word(id, word.topic, word.english, word.meaning, word.ipa, word.partOfSpeech,
-                word.exampleEn, word.exampleVi);
-    }
-
     int importWords(List<Word> incoming, String deckName) throws IOException {
         synchronized (data) {
             Map<String, Word> existing = new HashMap<>();
-            for (Word item : allWords()) existing.put(identity(item), item);
+            for (Word item : allWords()) existing.put(VocabularyRecords.identity(item), item);
             Map<String, Map<String, Object>> changes = new LinkedHashMap<>();
             String deck = deckName == null ? null : deckKey(deckName);
             Map<String, Object> row = deck == null ? null : data.get(deck);
             if (deck != null && row == null) throw new IOException("Bộ từ đã bị xóa.");
-            Set<String> members = new java.util.LinkedHashSet<>(ids(row));
+            Set<String> members = new java.util.LinkedHashSet<>(VocabularyRecords.ids(row));
             int count = 0;
             for (Word item : incoming) {
-                String match = identity(item);
+                String match = VocabularyRecords.identity(item);
                 Word known = existing.get(match);
                 boolean fresh = known == null;
                 if (fresh) {
-                    known = imported(item);
+                    known = VocabularyRecords.imported(item);
                     existing.put(match, known);
-                    changes.put(key(WORDS, known.id), encode(known, "csv"));
+                    changes.put(key(WORDS, known.id), VocabularyRecords.encode(known, "csv"));
                 }
                 if (deck == null ? fresh : members.add(known.id)) count++;
             }
@@ -162,15 +117,15 @@ final class VocabularyStore {
         for (Word word : allWords()) {
             Map<String, Object> review = data.get(key(PROGRESS, word.id));
             if (review == null) continue;
-            if (masteredOnly ? "mastered".equals(text(review, "status"))
-                    : today == StudyClock.dayOf(number(review, "reviewedAt", 0))) result.add(word);
+            if (masteredOnly ? "mastered".equals(VocabularyRecords.text(review, "status"))
+                    : today == StudyClock.dayOf(VocabularyRecords.number(review, "reviewedAt", 0))) result.add(word);
         }
         return result;
     }
 
     List<Word> difficultWords(List<Word> source) {
         return DifficultWordSelection.select(source, word ->
-                number(data.get(key(PROGRESS, word.id)), "rating", 0));
+                VocabularyRecords.number(data.get(key(PROGRESS, word.id)), "rating", 0));
     }
 
     boolean hasStudied(Word word) {
@@ -181,17 +136,10 @@ final class VocabularyStore {
         return studyStatus(word) == StudyStatus.MASTERED;
     }
 
-    int firstUnstudiedIndex(List<Word> words) {
-        for (int i = 0; i < words.size(); i++) {
-            if (!hasStudied(words.get(i))) return i;
-        }
-        return -1;
-    }
-
     StudyStatus studyStatus(Word word) {
         Map<String, Object> progress = data.get(key(PROGRESS, word.id));
         if (progress == null) return StudyStatus.NOT_STUDIED;
-        return "mastered".equals(text(progress, "status"))
+        return "mastered".equals(VocabularyRecords.text(progress, "status"))
                 ? StudyStatus.MASTERED : StudyStatus.LEARNING;
     }
 
@@ -213,7 +161,7 @@ final class VocabularyStore {
     }
 
     long dueDay(Word word) {
-        return number(data.get(key(PROGRESS, word.id)), "dueDay", Long.MAX_VALUE);
+        return VocabularyRecords.number(data.get(key(PROGRESS, word.id)), "dueDay", Long.MAX_VALUE);
     }
 
     long overdueDays(Word word) {
@@ -247,8 +195,8 @@ final class VocabularyStore {
 
     Map<String, Integer> sessionRatings(List<Word> items) {
         Map<String, Object> session = data.get(RECENT);
-        List<String> original = ids(session);
-        String scores = text(session, "ratings");
+        List<String> original = VocabularyRecords.ids(session);
+        String scores = VocabularyRecords.text(session, "ratings");
         Set<String> active = new HashSet<>();
         for (Word item : items) active.add(item.id);
         Map<String, Integer> ratings = new HashMap<>();
@@ -271,19 +219,19 @@ final class VocabularyStore {
     }
 
     String lastSourceType() {
-        return text(data.get(RECENT), "sourceType");
+        return VocabularyRecords.text(data.get(RECENT), "sourceType");
     }
 
     String lastSourceName() {
-        return text(data.get(RECENT), "sourceName");
+        return VocabularyRecords.text(data.get(RECENT), "sourceName");
     }
 
     int lastIndex() {
         Map<String, Object> session = data.get(RECENT);
-        int index = (int) number(session, "index", 0);
+        int index = (int) VocabularyRecords.number(session, "index", 0);
         Set<String> known = new HashSet<>();
         for (Word word : allWords()) known.add(word.id);
-        List<String> original = ids(session);
+        List<String> original = VocabularyRecords.ids(session);
         int position = 0;
         for (int i = 0; i < index && i < original.size(); i++) {
             if (known.contains(original.get(i))) position++;
@@ -304,7 +252,7 @@ final class VocabularyStore {
     }
 
     private List<Word> selection(String path) {
-        return wordsForIds(ids(data.get(path)));
+        return wordsForIds(VocabularyRecords.ids(data.get(path)));
     }
 
     List<Word> wordsForIds(List<String> wordIds) {
@@ -332,21 +280,21 @@ final class VocabularyStore {
 
     List<String> decks() {
         List<String> result = new ArrayList<>();
-        for (Map<String, Object> deck : data.list(DECKS)) result.add(text(deck, "name"));
+        for (Map<String, Object> deck : data.list(DECKS)) result.add(VocabularyRecords.text(deck, "name"));
         result.sort(String.CASE_INSENSITIVE_ORDER);
         return result;
     }
 
     int deckSize(String name) {
-        return ids(data.get(deckKey(name))).size();
+        return VocabularyRecords.ids(data.get(deckKey(name))).size();
     }
 
     String deckDescription(String name) {
-        return text(data.get(deckKey(name)), "description");
+        return VocabularyRecords.text(data.get(deckKey(name)), "description");
     }
 
     String deckFolder(String name) {
-        return text(data.get(deckKey(name)), "folder");
+        return VocabularyRecords.text(data.get(deckKey(name)), "folder");
     }
 
     private static Map<String, Object> withMembers(Map<String, Object> deck, Set<String> members) {
@@ -364,7 +312,7 @@ final class VocabularyStore {
             Map<String, Map<String, Object>> changes = new LinkedHashMap<>();
             if (previous != null && !previous.equals(target)) changes.put(previous, null);
             changes.put(target, fields("name", name, "description", description,
-                    "folder", folders.resolve(folder, changes), "wordIds", ids(data.get(previous))));
+                    "folder", folders.resolve(folder, changes), "wordIds", VocabularyRecords.ids(data.get(previous))));
             data.write(changes);
             return true;
         }
@@ -377,14 +325,14 @@ final class VocabularyStore {
             if (target == null || data.get(deckKey(sourceName)) == null) {
                 throw new IOException("Bộ từ đã bị xóa. Hãy chọn lại.");
             }
-            Set<String> sourceIds = new HashSet<>(ids(data.get(deckKey(sourceName))));
+            Set<String> sourceIds = new HashSet<>(VocabularyRecords.ids(data.get(deckKey(sourceName))));
             List<Word> valid = new ArrayList<>();
             for (Word word : selected) {
                 if (!sourceIds.contains(word.id)) throw new IOException("Danh sách từ đã thay đổi. Hãy chọn lại.");
                 valid.add(word);
             }
             List<Word> additions = DeckWordTools.additions(savedWords(deckKey(targetName)), valid);
-            Set<String> members = new java.util.LinkedHashSet<>(ids(target));
+            Set<String> members = new java.util.LinkedHashSet<>(VocabularyRecords.ids(target));
             for (Word word : additions) members.add(word.id);
             if (!additions.isEmpty()) {
                 Map<String, Map<String, Object>> changes = new LinkedHashMap<>();
@@ -400,7 +348,7 @@ final class VocabularyStore {
             String path = deckKey(name);
             Map<String, Map<String, Object>> changes = new LinkedHashMap<>();
             changes.put(path, null);
-            removeUnused(changes, ids(data.get(path)), path);
+            removeUnused(changes, VocabularyRecords.ids(data.get(path)), path);
             data.write(changes);
         }
     }
@@ -408,7 +356,7 @@ final class VocabularyStore {
     List<Word> allWords() {
         List<Word> result = new ArrayList<>(words);
         for (Map<String, Object> row : data.list(WORDS)) {
-            if ("manual".equals(row.get("source"))) result.add(decode(row));
+            if ("manual".equals(row.get("source"))) result.add(VocabularyRecords.decode(row));
         }
         return result;
     }
@@ -441,11 +389,11 @@ final class VocabularyStore {
                 throw new IOException("Nội dung mỗi trường không được vượt quá 4.096 ký tự.");
             }
             Word word = new Word(id, "Từ cá nhân", english, meaning, ipa, part, exampleEn, exampleVi);
-            Set<String> members = new java.util.LinkedHashSet<>(ids(row));
+            Set<String> members = new java.util.LinkedHashSet<>(VocabularyRecords.ids(row));
             if (existing != null) members.remove(existing.id);
             members.add(id);
             Map<String, Map<String, Object>> changes = new LinkedHashMap<>();
-            changes.put(key(WORDS, id), encode(word, "manual"));
+            changes.put(key(WORDS, id), VocabularyRecords.encode(word, "manual"));
             changes.put(deck, withMembers(row, members));
             data.write(changes);
         }
@@ -454,7 +402,7 @@ final class VocabularyStore {
     private void removeUnused(Map<String, Map<String, Object>> changes, List<String> removed, String skip) {
         Set<String> retained = new HashSet<>();
         for (Map<String, Object> row : data.list(DECKS)) {
-            if (!deckKey(text(row, "name")).equals(skip)) retained.addAll(ids(row));
+            if (!deckKey(VocabularyRecords.text(row, "name")).equals(skip)) retained.addAll(VocabularyRecords.ids(row));
         }
         for (String id : removed) {
             if (id.startsWith("@custom:") && !retained.contains(id)
@@ -467,9 +415,9 @@ final class VocabularyStore {
     List<Word> savedWords(String path) {
         Set<String> selected = new HashSet<>();
         if (FAVORITES.equals(path)) {
-            for (Map<String, Object> row : data.list(SAVED)) selected.add(text(row, "wordId"));
+            for (Map<String, Object> row : data.list(SAVED)) selected.add(VocabularyRecords.text(row, "wordId"));
         } else {
-            selected.addAll(ids(data.get(path)));
+            selected.addAll(VocabularyRecords.ids(data.get(path)));
         }
         List<Word> result = new ArrayList<>();
         for (Word word : allWords()) if (selected.contains(word.id)) result.add(word);
@@ -478,7 +426,7 @@ final class VocabularyStore {
 
     boolean isSaved(String path, Word word) {
         return FAVORITES.equals(path) ? data.get(key(SAVED, word.id)) != null
-                : ids(data.get(path)).contains(word.id);
+                : VocabularyRecords.ids(data.get(path)).contains(word.id);
     }
 
     void setSaved(String path, Word word, boolean saved) {
@@ -489,7 +437,7 @@ final class VocabularyStore {
             }
             Map<String, Object> row = data.get(path);
             if (row == null) return;
-            Set<String> members = new java.util.LinkedHashSet<>(ids(row));
+            Set<String> members = new java.util.LinkedHashSet<>(VocabularyRecords.ids(row));
             Map<String, Map<String, Object>> changes = new LinkedHashMap<>();
             if (saved) members.add(word.id);
             else {

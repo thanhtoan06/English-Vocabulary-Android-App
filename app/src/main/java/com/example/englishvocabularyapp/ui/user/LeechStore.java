@@ -13,7 +13,7 @@ import java.util.Map;
 
 /**
  * Sổ tay từ hay sai (Leech Words).
- * Màn luyện tập (và bài kiểm tra thử của Sang) gọi {@link #recordWrong(Word)} mỗi khi người dùng trả lời sai.
+ * Màn luyện tập và bài kiểm tra thử gọi {@link #recordWrong(Word)} mỗi khi người dùng trả lời sai.
  */
 final class LeechStore {
     private final VocabularyStore store;

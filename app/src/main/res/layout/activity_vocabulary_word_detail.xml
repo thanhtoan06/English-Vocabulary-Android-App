@@ -85,7 +85,7 @@
                             android:textColor="@color/primary"
                             android:textSize="13sp"
                             android:textStyle="bold"
-                            tools:text="Chủ đề: Du lịch" />
+                            tools:text="Chủ đề: tên chủ đề" />
 
                         <TextView
                             android:id="@+id/tvStudyStatus"
@@ -100,7 +100,7 @@
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp"
                             android:textStyle="bold"
-                            tools:text="Đang học" />
+                            tools:text="Trạng thái học từ vựng" />
                     </LinearLayout>
 
                     <TextView
@@ -112,7 +112,7 @@
                         android:textColor="@color/primary_dark"
                         android:textSize="32sp"
                         android:textStyle="bold"
-                        tools:text="Adventure" />
+                        tools:text="Từ tiếng Anh" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -127,7 +127,7 @@
                             android:layout_height="wrap_content"
                             android:textColor="@color/text_secondary"
                             android:textSize="16sp"
-                            tools:text="Word details" />
+                            tools:text="Chi tiết từ vựng" />
 
                         <TextView
                             android:id="@+id/tvPartOfSpeech"
@@ -142,7 +142,7 @@
                             android:textColor="@color/primary"
                             android:textSize="12sp"
                             android:textStyle="bold"
-                            tools:text="noun" />
+                            tools:text="Loại từ" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -292,7 +292,7 @@
                         android:textColor="@color/text_primary"
                         android:textSize="18sp"
                         android:textStyle="bold"
-                        tools:text="Cuộc phiêu lưu, sự mạo hiểm" />
+                        tools:text="Nghĩa tiếng Việt" />
 
                     <View
                         android:id="@+id/dividerProgress"

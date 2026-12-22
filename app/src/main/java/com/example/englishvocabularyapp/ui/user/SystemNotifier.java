@@ -15,9 +15,6 @@ import com.example.englishvocabularyapp.R;
 
 final class SystemNotifier {
     static final String CHANNEL_ID = "app_notifications";
-    private static final String CHANNEL_NAME = "Thông báo học tập";
-    private static final String CHANNEL_DESC = "Nhắc nhở ôn tập, từ vựng mới, từ hay sai và mục tiêu hằng ngày";
-
     private SystemNotifier() {}
 
     static NotificationManager ensureChannel(Context context) {
@@ -27,8 +24,10 @@ final class SystemNotifier {
             NotificationChannel existing = manager.getNotificationChannel(CHANNEL_ID);
             if (existing == null) {
                 NotificationChannel channel = new NotificationChannel(
-                        CHANNEL_ID, CHANNEL_NAME, NotificationManager.IMPORTANCE_HIGH);
-                channel.setDescription(CHANNEL_DESC);
+                        CHANNEL_ID, context.getString(R.string.notification_channel_learning_title),
+                        NotificationManager.IMPORTANCE_HIGH);
+                channel.setDescription(context.getString(
+                        R.string.notification_channel_learning_description));
                 manager.createNotificationChannel(channel);
             }
         }

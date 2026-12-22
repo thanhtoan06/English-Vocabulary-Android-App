@@ -59,7 +59,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="@string/learner_label"
-                tools:text="Họ tên" />
+                tools:text="Tên người học" />
         </LinearLayout>
 
         <com.google.android.material.card.MaterialCardView
@@ -204,7 +204,7 @@
                                 android:paddingTop="3dp"
                                 android:paddingEnd="10dp"
                                 android:paddingBottom="3dp"
-                                android:text="HÔM NAY"
+                                android:text="@string/home_today_banner"
                                 android:textColor="@color/primary"
                                 android:textSize="11sp"
                                 android:textStyle="bold" />
@@ -342,7 +342,7 @@
                             android:text="@string/home_goal_loading"
                             android:textColor="#36695F"
                             android:textSize="13sp"
-                            tools:text="@string/home_goal_achieved" />
+                            tools:text="Trạng thái mục tiêu học tập" />
                     </LinearLayout>
 
                     <FrameLayout
@@ -446,7 +446,7 @@
                                 android:textColor="@color/text_primary"
                                 android:textSize="17sp"
                                 android:textStyle="bold"
-                                tools:text="Listening" />
+                                tools:text="Tên chế độ học" />
 
                             <TextView
                                 android:id="@+id/tvRecentDeckProgress"
@@ -559,7 +559,7 @@
                             android:textColor="#C3FFED"
                             android:textSize="13sp"
                             android:textStyle="bold"
-                            tools:text="Thời tiết" />
+                            tools:text="Tên chủ đề" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnWotdFavorite"
@@ -629,7 +629,7 @@
                                     app:autoSizeMinTextSize="18sp"
                                     app:autoSizeStepGranularity="1sp"
                                     app:autoSizeTextType="uniform"
-                                    tools:text="snow" />
+                                    tools:text="Từ tiếng Anh" />
 
                                 <TextView
                                     android:id="@+id/tvWotdPhonetic"
@@ -638,7 +638,7 @@
                                     android:layout_marginTop="2dp"
                                     android:textColor="#E0E7FF"
                                     android:textSize="15sp"
-                                    tools:text="Word details" />
+                                    tools:text="Chi tiết từ vựng" />
 
                                 <TextView
                                     android:id="@+id/tvWotdMeaning"
@@ -650,7 +650,7 @@
                                     android:maxLines="3"
                                     android:textColor="@color/white"
                                     android:textSize="17sp"
-                                    tools:text="tuyết" />
+                                    tools:text="Nghĩa tiếng Việt" />
                             </LinearLayout>
 
                             <ImageButton

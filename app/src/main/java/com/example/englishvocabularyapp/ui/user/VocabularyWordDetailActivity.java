@@ -183,7 +183,7 @@ public class VocabularyWordDetailActivity extends AppCompatActivity {
             binding.tvIpa.setVisibility(View.GONE);
         } else {
             binding.tvIpa.setVisibility(View.VISIBLE);
-            binding.tvIpa.setText("/" + word.ipa.trim() + "/");
+            binding.tvIpa.setText(getString(R.string.word_detail_ipa_format, word.ipa.trim()));
         }
         if (word.partOfSpeech == null || word.partOfSpeech.trim().isEmpty()) {
             binding.tvPartOfSpeech.setVisibility(View.GONE);
@@ -315,7 +315,8 @@ public class VocabularyWordDetailActivity extends AppCompatActivity {
         for (int i = 0; i < decks.size(); i++) {
             String deck = decks.get(i);
             boolean exists = store.isSaved(VocabularyStore.deckKey(deck), word);
-            labels[i] = exists ? deck + " (Đã có)" : deck;
+            labels[i] = exists
+                    ? getString(R.string.word_detail_exists_in_deck_option, deck) : deck;
         }
         AppListDialog.show(this, getString(R.string.word_detail_choose_deck), labels, position -> {
                     String deck = decks.get(position);
@@ -325,7 +326,7 @@ public class VocabularyWordDetailActivity extends AppCompatActivity {
                     }
                     String deckKey = VocabularyStore.deckKey(deck);
                     if (store.isSaved(deckKey, word)) {
-                        Toast.makeText(this, "Từ này đã có trong bộ từ " + deck + ".", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, getString(R.string.word_detail_exists_in_deck, deck), Toast.LENGTH_SHORT).show();
                         return;
                     }
                     store.setSaved(deckKey, word, true);

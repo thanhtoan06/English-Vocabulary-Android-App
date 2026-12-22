@@ -1,4 +1,5 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/widgetWordCard"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -49,16 +50,17 @@
 
                 <TextView
                     android:id="@+id/widgetStreak"
-                    style="@style/DailyWidgetText.Streak" />
+                    style="@style/DailyWidgetText.Streak"
+                    tools:text="Trạng thái chuỗi" />
 
                 <TextView
                     android:id="@+id/widgetStreakDetail"
                     style="@style/DailyWidgetText"
                     android:layout_width="wrap_content"
                     android:layout_marginTop="1dp"
-                    android:text="@string/widget_sample_streak"
                     android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
+                    android:textSize="11sp"
+                    tools:text="— ngày" />
             </LinearLayout>
         </LinearLayout>
 
@@ -90,9 +92,9 @@
             <TextView
                 android:id="@+id/widgetProgressText"
                 style="@style/DailyWidgetText"
-                android:text="@string/widget_sample_minutes"
                 android:textColor="@color/text_primary"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                tools:text="— / — phút" />
 
             <ProgressBar
                 android:id="@+id/widgetProgressBar"
@@ -102,7 +104,7 @@
                 android:layout_marginTop="5dp"
                 android:indeterminate="false"
                 android:max="100"
-                android:progress="60"
+                android:progress="0"
                 android:progressDrawable="@drawable/bg_word_widget_progress" />
         </LinearLayout>
     </LinearLayout>
